@@ -69,8 +69,14 @@ export function Composer({
     retry: false,
   });
 
+  // Without a time the request would mean "send now".
+  const needsTime = d.when === 'later' && !d.scheduledFor;
   const canSend =
-    parsed.success && audienceOk && (reach.data?.devices ?? 0) > 0 && !reach.isFetching;
+    parsed.success &&
+    !needsTime &&
+    audienceOk &&
+    (reach.data?.devices ?? 0) > 0 &&
+    !reach.isFetching;
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
@@ -267,6 +273,10 @@ export function Composer({
             </Field>
           ) : null}
         </div>
+
+        {needsTime ? (
+          <p className="mt-2 text-caption text-ink-muted">Pick the day and time to send it.</p>
+        ) : null}
 
         {issues.length && (d.title || d.body) ? (
           <ul

@@ -1,6 +1,7 @@
 'use client';
 /** Add / edit an expense (the earlier app expense-form.tsx, as a dialog). Mount with a key per expense: state is initialised once. */
 import { parseMajor, toDecimalString, type ExpenseDto, type ExpenseOptionDto } from '@dd/shared';
+import { NetworkError } from '@dd/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { Paperclip } from 'lucide-react';
 import { useState } from 'react';
@@ -88,6 +89,8 @@ export function ExpenseForm({
   const [f, setF] = useState<FormState>(() => initial(expense));
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  // Once created, a retry (say the receipt failed to upload) edits that row and never adds a second.
+  const [savedId, setSavedId] = useState(expense?.id ?? null);
   const [error, setError] = useState<string | null>(null);
   const history = useQuery({
     queryKey: ['expense', expense?.id],
@@ -124,10 +127,26 @@ export function ExpenseForm({
     };
     setBusy(true);
     try {
-      const saved = expense
-        ? await expensesApi.update(expense.id, body)
-        : await expensesApi.create(body);
-      if (file) await expensesApi.uploadReceipt(saved.id, file);
+      let saved: ExpenseDto;
+      try {
+        saved = savedId ? await expensesApi.update(savedId, body) : await expensesApi.create(body);
+      } catch (e) {
+        if (!savedId && e instanceof NetworkError)
+          throw new Error(
+            'No answer from the server, so it may already be saved. Close this and look in the list before you add it again.',
+          );
+        throw e;
+      }
+      setSavedId(saved.id);
+      if (file)
+        try {
+          await expensesApi.uploadReceipt(saved.id, file);
+        } catch (e) {
+          onSaved();
+          throw new Error(
+            `The expense is saved, but the receipt is not attached: ${errorMessage(e)} Try again, or close this and attach it later.`,
+          );
+        }
       toast.success(expense ? 'Expense updated' : 'Expense added');
       onSaved();
       onOpenChange(false);
@@ -155,7 +174,7 @@ export function ExpenseForm({
             Cancel
           </Button>
           <Button onClick={save} loading={busy}>
-            {expense ? 'Save changes' : 'Add expense'}
+            {savedId ? 'Save changes' : 'Add expense'}
           </Button>
         </>
       }

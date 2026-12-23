@@ -55,6 +55,7 @@ import {
   type WorkflowDto,
   type WorkflowValidation,
 } from '@dd/shared';
+import { BFF_BASE } from '../config';
 import { api } from './client';
 import * as stub from './stubs';
 
@@ -282,14 +283,16 @@ export const admin = {
         }),
     ),
   /** WIRED POST /v1/cases/:id/transition with an admin override reason. */
-  forceTransition: (id: string, to: string, reason: string) =>
-    act(id, () => api.cases.transition(id, { to, note: reason, reasonCode: 'ADMIN_OVERRIDE' })),
+  forceTransition: (id: string, to: string, reason: string, assigneeUserId?: string) =>
+    act(id, () =>
+      api.cases.transition(id, { to, note: reason, reasonCode: 'ADMIN_OVERRIDE', assigneeUserId }),
+    ),
 
   // Config centre — WIRED (Phase 1)
   settings: (scopeType?: ScopeType, scopeId?: string) => api.admin.settings({ scopeType, scopeId }),
   putSetting: (key: string, body: PutSettingRequest) => api.admin.putSetting(key, body),
-  resetSetting: (key: string, scopeType: ScopeType, scopeId: string) =>
-    api.admin.resetSetting(key, scopeType, scopeId),
+  resetSetting: (key: string, scopeType: ScopeType, scopeId: string, reason: string) =>
+    api.admin.resetSetting(key, scopeType, scopeId, reason),
   modules: () => api.admin.modules(),
   toggleModule: (code: string, enabled: boolean, reason: string) =>
     api.admin.toggleModule(code, enabled, reason),
@@ -472,7 +475,9 @@ export const admin = {
         .replace(/[^A-Z0-9]+/g, '_')
         .replace(/^_+|_+$/g, '');
     return act(null, () =>
-      raw<RoleDto>('PUT', `/v1/admin/roles/${enc(c)}`, { body: { ...body, reason } }),
+      raw<RoleDto>('PUT', `/v1/admin/roles/${enc(c)}`, {
+        body: { ...body, reason, ...(code ? {} : { create: true }) },
+      }),
     );
   },
 
@@ -498,7 +503,9 @@ export const admin = {
     act(id, () => api.admin.verifyPayment(id, body)),
   refund: (id: string, body: RefundRequest) => act(id, () => api.admin.refund(id, body)),
 
-  /** WIRED GET /v1/admin/invoices; PDF at invoice.pdfPath (authenticated → via the BFF). */
+  /** WIRED GET /v1/admin/invoices/:id/pdf through the BFF. The customer route gives staff a 404. */
+  invoicePdfUrl: (id: string) => `${BFF_BASE}/v1/admin/invoices/${enc(id)}/pdf`,
+  /** WIRED GET /v1/admin/invoices */
   invoices: (status?: string) =>
     load(
       () =>

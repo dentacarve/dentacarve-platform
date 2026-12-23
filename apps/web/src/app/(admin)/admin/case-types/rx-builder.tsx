@@ -3,6 +3,7 @@ import type { RxField, RxForm } from '@dd/shared';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox, Input, Select, Textarea } from '@/components/ui/field';
+import { ListInput } from '@/components/ui/list-input';
 
 const TYPES: RxField['type'][] = [
   'select',
@@ -13,6 +14,13 @@ const TYPES: RxField['type'][] = [
   'boolean',
   'shade',
 ];
+
+type RxOption = NonNullable<RxField['options']>[number];
+const parseOption = (line: string): RxOption => {
+  const [v = '', ...rest] = line.split('|');
+  return { value: v.trim(), label: (rest.join('|') || v).trim() };
+};
+const optionLine = (o: RxOption) => `${o.value} | ${o.label}`;
 
 /** Translatable Rx text (keys match the API: <key>.label, <key>.help, <key>.options.<value>). */
 export function rxTranslationFields(
@@ -74,22 +82,14 @@ export function RxBuilder({ form, onChange }: { form: RxForm; onChange: (f: RxFo
               </Select>
             </div>
             {f.type === 'select' || f.type === 'multiselect' ? (
-              <Textarea
+              <ListInput
+                lines
                 aria-label="Options, one per line"
                 className="mt-2 min-h-16 font-mono text-[13px]"
                 placeholder={'value | Label (one per line)'}
-                value={(f.options ?? []).map((o) => `${o.value} | ${o.label}`).join('\n')}
-                onChange={(e) =>
-                  set(i, {
-                    options: e.target.value
-                      .split('\n')
-                      .filter((l) => l.trim())
-                      .map((l) => {
-                        const [v, ...rest] = l.split('|');
-                        return { value: v!.trim(), label: (rest.join('|') || v!).trim() };
-                      }),
-                  })
-                }
+                value={(f.options ?? []).map(optionLine)}
+                transform={(l) => (l ? optionLine(parseOption(l)) : '')}
+                onChange={(lines) => set(i, { options: lines.map(parseOption) })}
               />
             ) : null}
             {f.type === 'number' ? (

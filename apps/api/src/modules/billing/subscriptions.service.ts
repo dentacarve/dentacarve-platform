@@ -268,6 +268,8 @@ export class SubscriptionsService implements OnModuleInit {
       sortOrder: body.sortOrder,
     } satisfies Prisma.PlanUncheckedUpdateInput;
     const current = this.latest(await this.prisma.plan.findMany({ where: { code: planCode } }))[0];
+    if (!code && current)
+      throw new AppError('CONFLICT', `A plan with the code ${planCode} already exists`);
     const translations = translationsInput(body.translations);
     let row: Plan;
     if (!current) {
@@ -300,6 +302,7 @@ export class SubscriptionsService implements OnModuleInit {
       actorUserId: actorId,
       before: current ? this.planDto(current) : null,
       after: this.planDto(row),
+      reason: body.reason ?? null,
     });
     return this.planDto(row);
   }

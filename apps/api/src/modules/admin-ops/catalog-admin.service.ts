@@ -304,6 +304,7 @@ export class CatalogAdminService {
       actorUserId: actorId,
       before: before ?? null,
       after: { ...data, rxFormPublished: Boolean(body.rxForm) },
+      reason: body.reason ?? null,
     });
     return this.caseTypeDto(ct);
   }
@@ -370,7 +371,7 @@ export class CatalogAdminService {
     const before = await this.prisma.turnaroundTier.findUnique({ where: { code: tCode } });
     if (!code && before) throw new AppError('CONFLICT', `Tier ${tCode} already exists`);
     if (code && !before) throw new AppError('NOT_FOUND', 'Tier not found');
-    const { code: _c, translations, ...rest } = body;
+    const { code: _c, translations, reason, ...rest } = body;
     void _c;
     const data = { ...rest, translations: translationsInput(translations) };
     const row = before
@@ -383,6 +384,7 @@ export class CatalogAdminService {
       actorUserId: actorId,
       before: before ? this.tierDto(before) : null,
       after: this.tierDto(row),
+      reason: reason ?? null,
     });
     return this.tierDto(row);
   }

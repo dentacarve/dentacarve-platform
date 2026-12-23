@@ -406,6 +406,9 @@ function GateEditor({
   const [d, setD] = useState(init);
   const [confirm, setConfirm] = useState(false);
   const min = d.minSupportedBuild ?? 0;
+  // The API stores 0 while the latest build is not live, so say so before saving.
+  const effectiveMin = d.latestIsLive ? min : 0;
+  const before = gate?.minSupportedBuild ?? 0;
   // the earlier app rules: min can't exceed latest; forcing everyone onto latest requires it to be live in the store.
   const errors = [
     min > d.latestBuild && 'Minimum build cannot be higher than the latest build.',
@@ -413,6 +416,7 @@ function GateEditor({
       d.latestBuild > 0 &&
       !d.latestIsLive &&
       'You cannot force the latest build until it is live in the store.',
+    effectiveMin > 0 && !d.storeUrl && 'Add the store link before you block older builds.',
   ].filter(Boolean) as string[];
   const dirty = JSON.stringify(d) !== JSON.stringify(init());
   return (
@@ -439,7 +443,7 @@ function GateEditor({
         <Field
           label="Minimum supported build"
           htmlFor={`g-${platform}-m`}
-          hint="Older builds are blocked."
+          hint="Older builds are blocked. Needs a store link."
         >
           <Input
             id={`g-${platform}-m`}
@@ -482,6 +486,13 @@ function GateEditor({
             <li key={e}>{e}</li>
           ))}
         </ul>
+      ) : min > 0 && !d.latestIsLive ? (
+        <p
+          className="mt-3 rounded-md bg-warning-bg px-3 py-2 text-small text-warning"
+          role="status"
+        >
+          The minimum is saved as 0 until the latest build is live in the store.
+        </p>
       ) : null}
       <div className="mt-3 flex items-center justify-between gap-2">
         <span className="text-caption text-ink-muted">
@@ -494,12 +505,14 @@ function GateEditor({
       <ConfirmDialog
         open={confirm}
         onOpenChange={setConfirm}
-        danger={min > (gate?.minSupportedBuild ?? 0)}
+        danger={effectiveMin > before}
         title={`Save ${platform === 'ios' ? 'iOS' : 'Android'} version gate`}
         description={
-          min > (gate?.minSupportedBuild ?? 0)
-            ? `Builds below ${min} will be blocked until they update.`
-            : 'Takes effect on the next version check.'
+          effectiveMin > before
+            ? `Builds below ${effectiveMin} will be blocked until they update.`
+            : before > effectiveMin
+              ? `The minimum goes from ${before} to ${effectiveMin}. Takes effect on the next version check.`
+              : 'Takes effect on the next version check.'
         }
         confirmLabel="Save gate"
         onConfirm={async (reason) => {

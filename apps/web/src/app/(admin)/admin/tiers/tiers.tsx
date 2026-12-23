@@ -5,6 +5,7 @@ import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { TranslationsEditor } from '@/components/admin/translations-editor';
 import { PageHeader } from '@/components/shell/page-header';
+import { useCan } from '@/components/shell/session-context';
 import { TierBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
@@ -27,6 +28,7 @@ type Draft = UpsertTierRequest;
 
 export function Tiers() {
   const qc = useQueryClient();
+  const canEdit = useCan('price.edit');
   const q = useQuery({ queryKey: ['admin-tiers'], queryFn: admin.tiers });
   const [edit, setEdit] = useState<{ code: string | null; d: Draft } | null>(null);
   const [toggle, setToggle] = useState<AdminTierDto | null>(null);
@@ -40,24 +42,26 @@ export function Tiers() {
         eyebrow="Admin console · Configuration"
         title="Turnaround tiers"
         actions={
-          <Button
-            variant="secondary"
-            onClick={() =>
-              setEdit({
-                code: null,
-                d: {
-                  code: '',
-                  name: '',
-                  durationMinutes: 1440,
-                  calendar: '24x7',
-                  whenFull: 'SHOW_NEXT_SLOT',
-                  priceMultiplierBps: 10_000,
-                },
-              })
-            }
-          >
-            <Plus className="size-4" aria-hidden /> New tier
-          </Button>
+          canEdit ? (
+            <Button
+              variant="secondary"
+              onClick={() =>
+                setEdit({
+                  code: null,
+                  d: {
+                    code: '',
+                    name: '',
+                    durationMinutes: 1440,
+                    calendar: '24x7',
+                    whenFull: 'SHOW_NEXT_SLOT',
+                    priceMultiplierBps: 10_000,
+                  },
+                })
+              }
+            >
+              <Plus className="size-4" aria-hidden /> New tier
+            </Button>
+          ) : null
         }
       />
       <Card className="relative">
@@ -84,7 +88,7 @@ export function Tiers() {
                   <Th>When full</Th>
                   <Th className="text-right">Price ×</Th>
                   <Th>On</Th>
-                  <Th className="text-right">Action</Th>
+                  {canEdit ? <Th className="text-right">Action</Th> : null}
                 </tr>
               </THead>
               <tbody>
@@ -108,28 +112,31 @@ export function Tiers() {
                     <Td>
                       <Switch
                         checked={t.enabled}
+                        disabled={!canEdit}
                         onCheckedChange={() => setToggle(t)}
                         label={`${t.enabled ? 'Disable' : 'Enable'} ${t.name}`}
                       />
                     </Td>
-                    <Td className="text-right">
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() =>
-                          setEdit({
-                            code: t.code,
-                            d: {
-                              ...t,
-                              calendar: t.calendar as Draft['calendar'],
-                              whenFull: t.whenFull as Draft['whenFull'],
-                            },
-                          })
-                        }
-                      >
-                        Edit
-                      </Button>
-                    </Td>
+                    {canEdit ? (
+                      <Td className="text-right">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() =>
+                            setEdit({
+                              code: t.code,
+                              d: {
+                                ...t,
+                                calendar: t.calendar as Draft['calendar'],
+                                whenFull: t.whenFull as Draft['whenFull'],
+                              },
+                            })
+                          }
+                        >
+                          Edit
+                        </Button>
+                      </Td>
+                    ) : null}
                   </Tr>
                 ))}
               </tbody>

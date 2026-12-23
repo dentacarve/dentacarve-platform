@@ -1,5 +1,6 @@
 'use client';
 import { Input, Select, Textarea } from '@/components/ui/field';
+import { ListInput } from '@/components/ui/list-input';
 import { Switch } from '@/components/ui/switch';
 import { titleCase } from '@/lib/format';
 
@@ -87,18 +88,11 @@ export function TypedEditor({
     const arr = Array.isArray(value) ? value : [];
     const numeric = ['number', 'integer'].includes(typeOf(schema.items ?? {}) ?? '');
     return (
-      <Input
+      <ListInput
         id={id}
-        value={arr.join(', ')}
-        onChange={(e) =>
-          onChange(
-            e.target.value
-              .split(',')
-              .map((x) => x.trim())
-              .filter(Boolean)
-              .map((x) => (numeric ? Number(x) : x)),
-          )
-        }
+        value={arr.map(String)}
+        transform={numeric ? (x) => x && String(Number(x)) : undefined}
+        onChange={(v) => onChange(numeric ? v.map(Number) : v)}
         aria-label={`${path} (comma separated)`}
         placeholder="Comma separated"
       />

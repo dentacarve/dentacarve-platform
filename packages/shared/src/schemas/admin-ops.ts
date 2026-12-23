@@ -71,6 +71,8 @@ export const UpsertCaseTypeRequestSchema = z.object({
   translations: TranslationsSchema.optional(),
   /** Rx text translations for the current (or newly published) Rx form version. */
   rxFormTranslations: TranslationsSchema.optional(),
+  /** Why; kept in the audit log. */
+  reason: z.string().trim().max(500).optional(),
 });
 export type UpsertCaseTypeRequest = z.input<typeof UpsertCaseTypeRequestSchema>;
 
@@ -113,6 +115,8 @@ export const UpsertTierRequestSchema = z
     sortOrder: z.number().int().default(0),
     /** ar/fr/ru display name. Omit to keep the current translations. */
     translations: TranslationsSchema.optional(),
+    /** Why; kept in the audit log. */
+    reason: z.string().trim().max(500).optional(),
   })
   .refine((t) => t.minDurationMinutes === null || t.minDurationMinutes <= t.durationMinutes, {
     path: ['minDurationMinutes'],
@@ -332,6 +336,10 @@ export const UpsertRoleRequestSchema = z.object({
   description: z.string().max(300).nullable().default(null),
   scope: z.enum(['PLATFORM', 'ORGANIZATION']),
   permissions: z.array(z.string()).max(500),
+  /** A brand new role: refuse when the code is already taken instead of replacing that role. */
+  create: z.boolean().optional(),
+  /** Why; kept in the audit log. */
+  reason: z.string().trim().max(500).optional(),
 });
 export type UpsertRoleRequest = z.input<typeof UpsertRoleRequestSchema>;
 

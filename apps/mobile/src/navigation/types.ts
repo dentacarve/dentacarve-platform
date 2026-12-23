@@ -29,6 +29,8 @@ export type RootStackParamList = {
   NotificationPreferences: undefined;
   DeleteAccount: undefined;
   ConnectedScanners: undefined;
+  /** Hidden staff area (5 taps on the version, listed phones only). */
+  Admin: undefined;
 };
 
 declare global {

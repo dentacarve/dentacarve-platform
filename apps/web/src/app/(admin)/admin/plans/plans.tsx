@@ -24,7 +24,7 @@ import { Table, TableWrap, Td, Th, THead, Tr } from '@/components/ui/table';
 import { admin } from '@/lib/api/adapter';
 import { notify } from '@/lib/api/hooks';
 import { cn } from '@/lib/cn';
-import { credits, money } from '@/lib/format';
+import { credits, money, moneyStep, toMajor, toMinor } from '@/lib/format';
 
 type Draft = UpsertPlanRequest;
 /** Currencies offered in the "add a price" picker (any ISO code works server-side). */
@@ -348,12 +348,12 @@ export function Plans() {
                 id="p-over"
                 type="number"
                 min={0}
-                step="0.01"
-                value={d.overageUnitMinor == null ? '' : d.overageUnitMinor / 100}
+                step={moneyStep(d.currency)}
+                value={d.overageUnitMinor == null ? '' : toMajor(d.overageUnitMinor, d.currency)}
                 onChange={(e) =>
                   p({
                     overageUnitMinor:
-                      e.target.value === '' ? null : Math.round(Number(e.target.value) * 100),
+                      e.target.value === '' ? null : toMinor(e.target.value, d.currency),
                   })
                 }
               />
@@ -421,7 +421,7 @@ export function Plans() {
             amountCenti,
             reason,
             isBonus: adj.bonus,
-            expiresAt: adj.expires ? new Date(adj.expires) : undefined,
+            expiresAt: adj.expires ? new Date(`${adj.expires}T23:59:59`) : undefined,
             idempotencyKey: crypto.randomUUID(),
           });
           notify(r, 'Credits adjusted');
@@ -508,9 +508,9 @@ function PriceEditor({ d, onChange }: { d: Draft; onChange: (x: Partial<Draft>) 
             id="p-price"
             type="number"
             min={0}
-            step="0.01"
-            value={d.priceMinor / 100}
-            onChange={(e) => onChange({ priceMinor: Math.round(Number(e.target.value) * 100) })}
+            step={moneyStep(d.currency)}
+            value={toMajor(d.priceMinor, d.currency)}
+            onChange={(e) => onChange({ priceMinor: toMinor(e.target.value, d.currency) })}
           />
         </Field>
         {others.map(([c, v]) => (
@@ -520,9 +520,9 @@ function PriceEditor({ d, onChange }: { d: Draft; onChange: (x: Partial<Draft>) 
                 id={`p-price-${c}`}
                 type="number"
                 min={0}
-                step="0.01"
-                value={v / 100}
-                onChange={(e) => setOther(c, Math.round(Number(e.target.value) * 100))}
+                step={moneyStep(c)}
+                value={toMajor(v, c)}
+                onChange={(e) => setOther(c, toMinor(e.target.value, c))}
               />
               <Button
                 variant="ghost"

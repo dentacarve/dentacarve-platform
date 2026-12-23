@@ -4,7 +4,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileText, Lock, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { useCanEditSetting } from '@/components/admin/global-setting';
 import { BandNotice, PageHeader } from '@/components/shell/page-header';
+import { useCan } from '@/components/shell/session-context';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
@@ -79,6 +81,8 @@ export function ConfigCentre() {
 }
 
 function SettingsPanel({ settings }: { settings: SettingDto[] }) {
+  const canSecurity = useCan('config.security.edit');
+  const canConfig = useCan('config.edit');
   const [q, setQ] = useState('');
   const [flagsOnly, setFlagsOnly] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
@@ -156,7 +160,7 @@ function SettingsPanel({ settings }: { settings: SettingDto[] }) {
                   </Td>
                   <Td className="text-right">
                     <Button size="sm" variant="secondary" onClick={() => setOpen(s.key)}>
-                      Edit
+                      {canSecurity || (canConfig && !s.sensitive) ? 'Edit' : 'View'}
                     </Button>
                   </Td>
                 </Tr>
@@ -189,6 +193,7 @@ function preview(v: unknown): string {
 
 function SettingEditor({ setting }: { setting: SettingDto }) {
   const qc = useQueryClient();
+  const canEdit = useCanEditSetting(setting.key);
   const [scopeType, setScopeType] = useState<ScopeType>(setting.scopes[0] ?? 'GLOBAL');
   const [scopeId, setScopeId] = useState('*');
   const override = setting.overrides.find(
@@ -255,47 +260,51 @@ function SettingEditor({ setting }: { setting: SettingDto }) {
           />
         </Field>
       </div>
-      {typed ? (
-        <TypedEditor schema={setting.jsonSchema as never} value={draft} onChange={setDraft} />
-      ) : (
-        <JsonEditor
-          value={text}
-          error={jsonError}
-          onChange={(t) => {
-            setText(t);
-            try {
-              JSON.parse(t);
-              setJsonError(null);
-            } catch (e) {
-              setJsonError((e as Error).message);
-            }
-          }}
-        />
-      )}
+      <fieldset disabled={!canEdit} className="min-w-0">
+        {typed ? (
+          <TypedEditor schema={setting.jsonSchema as never} value={draft} onChange={setDraft} />
+        ) : (
+          <JsonEditor
+            value={text}
+            error={jsonError}
+            onChange={(t) => {
+              setText(t);
+              try {
+                JSON.parse(t);
+                setJsonError(null);
+              } catch (e) {
+                setJsonError((e as Error).message);
+              }
+            }}
+          />
+        )}
+      </fieldset>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-caption text-ink-muted">
           {override
             ? `Override v${override.version} · updated ${ago(override.updatedAt)}`
             : 'Using the default for this scope.'}
         </p>
-        <div className="flex gap-2">
-          <Button variant="ghost" disabled={!dirty} onClick={() => resetTo(base)}>
-            Discard
-          </Button>
-          {override ? (
-            <Button variant="secondary" onClick={() => setConfirm('reset')}>
-              <RotateCcw className="size-4" aria-hidden /> Reset to default
+        {canEdit ? (
+          <div className="flex gap-2">
+            <Button variant="ghost" disabled={!dirty} onClick={() => resetTo(base)}>
+              Discard
             </Button>
-          ) : null}
-          <Button
-            disabled={
-              !dirty || !!jsonError || value === undefined || (scopeType !== 'GLOBAL' && !sid)
-            }
-            onClick={() => setConfirm('save')}
-          >
-            Save
-          </Button>
-        </div>
+            {override ? (
+              <Button variant="secondary" onClick={() => setConfirm('reset')}>
+                <RotateCcw className="size-4" aria-hidden /> Reset to default
+              </Button>
+            ) : null}
+            <Button
+              disabled={
+                !dirty || !!jsonError || value === undefined || (scopeType !== 'GLOBAL' && !sid)
+              }
+              onClick={() => setConfirm('save')}
+            >
+              Save
+            </Button>
+          </div>
+        ) : null}
       </div>
 
       {setting.overrides.length ? (
@@ -343,8 +352,8 @@ function SettingEditor({ setting }: { setting: SettingDto }) {
         title={`Reset ${setting.key}`}
         description="Removes this override. The scope falls back to the next level (or the default)."
         confirmLabel="Reset"
-        onConfirm={async () => {
-          await admin.resetSetting(setting.key, scopeType, sid);
+        onConfirm={async (reason) => {
+          await admin.resetSetting(setting.key, scopeType, sid, reason);
           notify(null, 'Override removed');
           await qc.invalidateQueries({ queryKey: ['settings'] });
         }}
@@ -354,6 +363,7 @@ function SettingEditor({ setting }: { setting: SettingDto }) {
 }
 
 function ModulesPanel({ modules }: { modules: ModuleDto[] }) {
+  const canToggle = useCan('module.toggle');
   const qc = useQueryClient();
   const [pending, setPending] = useState<{ m: ModuleDto; enabled: boolean } | null>(null);
   const byCode = new Map(modules.map((m) => [m.code, m]));
@@ -397,7 +407,7 @@ function ModulesPanel({ modules }: { modules: ModuleDto[] }) {
               </div>
               <Switch
                 checked={m.enabled}
-                disabled={m.core || (!m.enabled && missing.length > 0)}
+                disabled={!canToggle || m.core || (!m.enabled && missing.length > 0)}
                 onCheckedChange={(v) => setPending({ m, enabled: v })}
                 label={`${m.enabled ? 'Disable' : 'Enable'} ${m.name}`}
               />

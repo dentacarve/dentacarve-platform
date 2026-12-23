@@ -48,6 +48,8 @@ export const UpsertDesignerProfileRequestSchema = z.object({
   active: z.boolean().optional(),
   /** Platform role to give (DESIGNER / FREELANCER / QC_REVIEWER); creates the membership if missing. */
   roleCode: z.enum(['DESIGNER', 'FREELANCER', 'QC_REVIEWER']).optional(),
+  /** Why; kept in the audit log. */
+  reason: z.string().trim().max(500).optional(),
 });
 export type UpsertDesignerProfileRequest = z.infer<typeof UpsertDesignerProfileRequestSchema>;
 

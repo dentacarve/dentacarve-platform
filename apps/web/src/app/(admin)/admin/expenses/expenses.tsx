@@ -28,8 +28,8 @@ import { ConfirmDialog } from '@/components/ui/dialog';
 import { Input, Select } from '@/components/ui/field';
 import { EmptyState, ErrorState, LoadingBlock, errorMessage } from '@/components/ui/states';
 import { Table, TableWrap, Td, Th, THead, Tr } from '@/components/ui/table';
-import { money } from '@/lib/format';
-import { expensesApi } from './api';
+import { money, toMajor, toMinor } from '@/lib/format';
+import { allOwed, expensesApi } from './api';
 import { ImportDialog, MarkPaidDialog, OptionsDialog } from './dialogs';
 import { ExpenseForm, optionLabels } from './expense-form';
 
@@ -110,11 +110,18 @@ export function Expenses() {
   const settleable = items.filter((e) => e.status === 'PAID' && e.reimbursable && !e.settledAt);
   const monthData = useMemo(
     () =>
-      (s?.byMonth ?? []).map((b) => ({ month: monthLabel(b.key), amount: b.amountMinor / 100 })),
+      (s?.byMonth ?? []).map((b) => ({
+        month: monthLabel(b.key),
+        amount: toMajor(b.amountMinor, s!.currency),
+      })),
     [s],
   );
   const catData = useMemo(
-    () => (s?.byCategory ?? []).map((b) => ({ category: b.key, amount: b.amountMinor / 100 })),
+    () =>
+      (s?.byCategory ?? []).map((b) => ({
+        category: b.key,
+        amount: toMajor(b.amountMinor, s!.currency),
+      })),
     [s],
   );
   const open = (e: ExpenseDto | null) => {
@@ -133,18 +140,26 @@ export function Expenses() {
     }
   }
 
-  async function settleEverythingOwed() {
-    const all = await expensesApi.list({
-      ...summaryFilter,
-      status: 'PAID',
-      reimbursable: 'true',
-      settled: 'false',
-      pageSize: 200,
-    });
-    const payers = new Set(
-      options.data?.filter((o) => o.field === 'PAID_BY' && o.isCompany).map((o) => o.label),
+  /** Settles exactly the total on screen, or nothing. Errors stay in the dialog. */
+  async function settleEverythingOwed(note: string) {
+    if (!s || !options.data)
+      throw new Error('The list of payers has not loaded yet. Close this and try again.');
+    const rows = await allOwed(summaryFilter, cur, options.data);
+    const total = rows.reduce((sum, e) => sum + e.amountMinor, 0);
+    if (total !== s.owedTotalMinor) {
+      void refresh();
+      throw new Error(
+        `Nothing was changed: ${money(total, cur)} is owed now, not ${money(s.owedTotalMinor, cur)}. Check the new total and try again.`,
+      );
+    }
+    const r = await expensesApi.settle(
+      rows.map((e) => e.id),
+      true,
+      note,
     );
-    await settle(all.items.filter((e) => !payers.has(e.paidBy ?? '')).map((e) => e.id));
+    toast.success(`${r.updated} marked as reimbursed`);
+    setSelected(new Set());
+    await refresh();
   }
 
   async function openReceipt(id: string) {
@@ -335,9 +350,9 @@ export function Expenses() {
                   <YAxis
                     {...AXIS}
                     width={72}
-                    tickFormatter={(v: number) => money(v * 100, cur, true)}
+                    tickFormatter={(v: number) => money(toMinor(v, cur), cur, true)}
                   />
-                  <Tooltip {...TOOLTIP} formatter={(v) => money(Number(v) * 100, cur)} />
+                  <Tooltip {...TOOLTIP} formatter={(v) => money(toMinor(Number(v), cur), cur)} />
                   <Bar dataKey="amount" name="Spend" fill={SERIES[0]} radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -361,10 +376,10 @@ export function Expenses() {
                   <XAxis
                     type="number"
                     {...AXIS}
-                    tickFormatter={(v: number) => money(v * 100, cur, true)}
+                    tickFormatter={(v: number) => money(toMinor(v, cur), cur, true)}
                   />
                   <YAxis type="category" dataKey="category" width={160} interval={0} {...AXIS} />
-                  <Tooltip {...TOOLTIP} formatter={(v) => money(Number(v) * 100, cur)} />
+                  <Tooltip {...TOOLTIP} formatter={(v) => money(toMinor(Number(v), cur), cur)} />
                   <Bar dataKey="amount" name="Spend" fill={SERIES[1]} radius={[0, 8, 8, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -664,11 +679,9 @@ export function Expenses() {
             ? `${money(s.owedTotalMinor, cur)} across the current filters will be marked as paid back. You can reopen rows later.`
             : undefined
         }
+        reasonLabel="Note (kept in the edit history)"
         confirmLabel="Mark reimbursed"
-        onConfirm={async () => {
-          await settleEverythingOwed();
-          setSettleAll(false);
-        }}
+        onConfirm={settleEverythingOwed}
       />
     </>
   );

@@ -20,7 +20,7 @@ import { Card, CardHeader, Meter, StatCard } from '@/components/ui/card';
 import { ErrorState, LoadingBlock, StubBadge, EmptyState } from '@/components/ui/states';
 import { Segmented } from '@/components/ui/tabs';
 import { admin } from '@/lib/api/adapter';
-import { money, titleCase } from '@/lib/format';
+import { money, titleCase, toMajor, toMinor } from '@/lib/format';
 
 export function Overview() {
   const [days, setDays] = useState<'7' | '14' | '30'>('14');
@@ -41,7 +41,7 @@ export function Overview() {
     () =>
       (k?.revenueByDay ?? [])
         .filter((r) => r.currency === cur)
-        .map((r) => ({ day: r.day.slice(5), amount: r.amountMinor / 100 })),
+        .map((r) => ({ day: r.day.slice(5), amount: toMajor(r.amountMinor, cur) })),
     [k, cur],
   );
   const statuses = (k?.casesByStatus ?? [])
@@ -88,7 +88,7 @@ export function Overview() {
             />
             <StatCard
               label={`Revenue · ${days} days`}
-              value={money(Math.round(total * 100), cur)}
+              value={money(toMinor(total, cur), cur)}
               hint={currencies.length > 1 ? `Showing ${cur}` : undefined}
             />
             <StatCard
@@ -129,9 +129,12 @@ export function Overview() {
                       <YAxis
                         {...AXIS}
                         width={70}
-                        tickFormatter={(v: number) => money(v * 100, cur, true)}
+                        tickFormatter={(v: number) => money(toMinor(v, cur), cur, true)}
                       />
-                      <Tooltip {...TOOLTIP} formatter={(v) => money(Number(v) * 100, cur)} />
+                      <Tooltip
+                        {...TOOLTIP}
+                        formatter={(v) => money(toMinor(Number(v), cur), cur)}
+                      />
                       <Line
                         type="monotone"
                         dataKey="amount"

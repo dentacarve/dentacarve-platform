@@ -5,6 +5,7 @@ import { Copy, Send } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useCatalog } from '@/components/domain/catalog';
 import { PageHeader } from '@/components/shell/page-header';
+import { useCan } from '@/components/shell/session-context';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
@@ -16,7 +17,7 @@ import { Segmented } from '@/components/ui/tabs';
 import { admin } from '@/lib/api/adapter';
 import { notify, useAction } from '@/lib/api/hooks';
 import { cn } from '@/lib/cn';
-import { date, money, titleCase } from '@/lib/format';
+import { date, money, moneyStep, titleCase, toMajor, toMinor } from '@/lib/format';
 
 const TIERS = ['STANDARD', 'EXPRESS', 'RUSH'];
 const TONE = { DRAFT: 'warning', PUBLISHED: 'success', ARCHIVED: 'neutral' } as const;
@@ -25,6 +26,7 @@ const isBase = (r: PricingRuleDto) =>
 
 export function Pricing() {
   const qc = useQueryClient();
+  const canEdit = useCan('price.edit');
   const { caseTypes, tiers } = useCatalog();
   const sets = useQuery({ queryKey: ['rule-sets'], queryFn: admin.ruleSets });
   const list = useMemo(() => sets.data?.data ?? [], [sets.data]);
@@ -65,14 +67,14 @@ export function Pricing() {
   const tierName = (t: string) => tiers.find((x) => x.code === t)?.name ?? titleCase(t);
   const find = (rs: PricingRuleDto[], c: string, t: string) =>
     rs.filter(isBase).find((r) => r.caseTypeCode === c && r.tierCode === t);
-  const editable = shown?.status === 'DRAFT';
+  const editable = canEdit && shown?.status === 'DRAFT';
   const setPrice = (r: PricingRuleDto, major: string) =>
     shown &&
     setEdited({
       id: shown.id,
       rules: rules.map((x) =>
         x.id === r.id
-          ? { ...x, unitAmountMinor: major === '' ? null : Math.round(Number(major) * 100) }
+          ? { ...x, unitAmountMinor: major === '' ? null : toMinor(major, currency) }
           : x,
       ),
     });
@@ -93,7 +95,7 @@ export function Pricing() {
           <>
             {live ? <Badge tone="success">v{live.version} live</Badge> : null}
             {draft ? <Badge tone="warning">v{draft.version} draft</Badge> : null}
-            {!draft ? (
+            {!draft && canEdit ? (
               <Button variant="secondary" onClick={() => setNewDraft(true)}>
                 <Copy className="size-4" aria-hidden /> New draft
               </Button>
@@ -108,7 +110,9 @@ export function Pricing() {
       ) : list.length === 0 || !shown ? (
         <EmptyState
           title="No price lists yet"
-          action={<Button onClick={() => setNewDraft(true)}>Create a draft</Button>}
+          action={
+            canEdit ? <Button onClick={() => setNewDraft(true)}>Create a draft</Button> : undefined
+          }
         />
       ) : (
         <>
@@ -177,13 +181,13 @@ export function Pricing() {
                                   <Input
                                     type="number"
                                     min={0}
-                                    step="0.01"
+                                    step={moneyStep(currency)}
                                     aria-label={`${name(c)} ${t} price in ${currency}`}
                                     className="h-9 w-28 text-right"
                                     value={
                                       r.unitAmountMinor === null
                                         ? ''
-                                        : (r.unitAmountMinor ?? 0) / 100
+                                        : toMajor(r.unitAmountMinor ?? 0, currency)
                                     }
                                     onChange={(e) => setPrice(r, e.target.value)}
                                   />
@@ -268,7 +272,7 @@ export function Pricing() {
                   </li>
                 ))}
               </ul>
-              {draft ? (
+              {draft && canEdit ? (
                 <div className="mt-4 flex flex-wrap items-end gap-3">
                   <Field label="Effective from" htmlFor="pr-eff" className="min-w-48 flex-1">
                     <Input
@@ -293,7 +297,9 @@ export function Pricing() {
                               : undefined,
                           }),
                         { success: 'Draft saved', invalidate: [['rule-set'], ['rule-sets']] },
-                      ).then(() => {
+                      ).then((saved) => {
+                        // A failed save keeps the typed prices.
+                        if (saved === undefined) return;
                         setEdited(null);
                         setEffective(null);
                       })

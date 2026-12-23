@@ -165,6 +165,7 @@ export class AdminService {
     key: string,
     scopeType: ScopeType,
     scopeId: string,
+    reason?: string,
   ): Promise<void> {
     if (!isKey(key)) throw new AppError('NOT_FOUND', 'Unknown setting');
     this.guardSensitive(key, perms);
@@ -182,6 +183,7 @@ export class AdminService {
           entityId: `${key}@${scopeType}:${id}`,
           actorUserId: userId,
           before: row.value,
+          reason: reason ?? null,
         },
         tx,
       );
@@ -375,7 +377,12 @@ export class AdminService {
           before: before
             ? { subject: before.subject, body: before.body, active: before.active }
             : null,
-          after: body,
+          after: {
+            subject: body.subject ?? null,
+            body: body.body,
+            active: body.active,
+          },
+          reason: body.reason ?? null,
         },
         tx,
       );

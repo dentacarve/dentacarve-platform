@@ -494,6 +494,22 @@
     },
     {
       "method": "GET",
+      "path": "/v1/admin/trusted-devices"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/trusted-devices"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/admin/trusted-devices/:id"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/trusted-devices/:id"
+    },
+    {
+      "method": "GET",
       "path": "/v1/admin/users"
     },
     {
@@ -531,6 +547,10 @@
     {
       "method": "POST",
       "path": "/v1/admin/workflows/:id/validate"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/app/device-trust"
     },
     {
       "method": "GET",

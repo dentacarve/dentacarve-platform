@@ -204,6 +204,8 @@ export const UpsertPlanRequestSchema = z.object({
   sortOrder: z.number().int().default(0),
   /** ar/fr/ru {"name": …, "perks": "one perk per line"}. Omit to keep the current translations. */
   translations: TranslationsSchema.optional(),
+  /** Why; kept in the audit log. */
+  reason: z.string().trim().max(500).optional(),
 });
 export type UpsertPlanRequest = z.input<typeof UpsertPlanRequestSchema>;
 

@@ -69,6 +69,11 @@ export const account: Messages['account'] = {
     reviewGoogleDetail: 'Расскажите другим клиникам о своём опыте',
     app: 'Приложение',
     version: 'Версия',
+    deviceIdTitle: 'ID устройства',
+    deviceIdBody:
+      'Отправьте этот ID администратору DentaCarve, чтобы открыть раздел для сотрудников на этом телефоне.',
+    deviceIdCopy: 'Скопировать ID',
+    deviceIdCopied: 'Скопировано',
     otaChannel: 'Канал OTA',
     runtime: 'среда {{version}}',
     pushOn: 'Обновления по кейсам и уведомления об оплате',

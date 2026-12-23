@@ -16,7 +16,7 @@ import { admin } from '@/lib/api/adapter';
 import { browserUrl } from '@/lib/api/client';
 import { notify } from '@/lib/api/hooks';
 import { cn } from '@/lib/cn';
-import { ago, dateTime, money, titleCase } from '@/lib/format';
+import { ago, dateTime, money, moneyStep, parseAmount, titleCase, toMajor } from '@/lib/format';
 
 const TONE: Record<string, 'warning' | 'success' | 'danger' | 'neutral'> = {
   VERIFYING: 'warning',
@@ -36,14 +36,24 @@ export function Payments() {
   const rows = q.data?.data ?? [];
   const [sel, setSel] = useState<string | null>(null);
   const p = rows.find((r) => r.id === sel) ?? (view === 'queue' ? rows[0] : undefined);
-  const [received, setReceived] = useState('');
-  const [force, setForce] = useState(false);
-  const [decision, setDecision] = useState<'VERIFY' | 'REJECT' | null>(null);
+  // Belongs to one payment: when another one comes up, the amount and the tick start empty.
+  const [entry, setEntry] = useState({ id: '', received: '', force: false });
+  const { received, force } = p && entry.id === p.id ? entry : { received: '', force: false };
+  // Fixed when the button is pressed, so a refreshed list cannot swap the payment being decided.
+  const [decision, setDecision] = useState<{
+    kind: 'VERIFY' | 'REJECT';
+    p: AdminPaymentDto;
+    receivedMinor: number;
+    force: boolean;
+  } | null>(null);
   const [refund, setRefund] = useState<AdminPaymentDto | null>(null);
   const [refundAmt, setRefundAmt] = useState('');
   const [cancelCases, setCancelCases] = useState(false);
-  const recMinor = received === '' ? undefined : Math.round(Number(received) * 100);
-  const mismatch = p && recMinor !== undefined && recMinor !== p.amountMinor;
+  const recMinor = p && (received === '' ? p.amountMinor : parseAmount(received, p.currency));
+  const mismatch = !!p && recMinor !== undefined && recMinor !== p.amountMinor;
+  const decide = (kind: 'VERIFY' | 'REJECT') =>
+    p &&
+    setDecision({ kind, p, receivedMinor: recMinor ?? p.amountMinor, force: mismatch && force });
   const refresh = () => qc.invalidateQueries({ queryKey: ['admin-payments'] });
 
   return (
@@ -135,8 +145,7 @@ export function Payments() {
                             onClick={() => {
                               setView('queue');
                               setSel(r.id);
-                              setReceived('');
-                              setForce(false);
+                              setEntry({ id: r.id, received: '', force: false });
                             }}
                           >
                             Review
@@ -147,7 +156,10 @@ export function Payments() {
                             variant="secondary"
                             onClick={() => {
                               setRefund(r);
-                              setRefundAmt(String((r.amountMinor - r.refundedMinor) / 100));
+                              setRefundAmt(
+                                String(toMajor(r.amountMinor - r.refundedMinor, r.currency)),
+                              );
+                              setCancelCases(false);
                             }}
                           >
                             Refund
@@ -205,15 +217,19 @@ export function Payments() {
               label={`Amount received (${p.currency})`}
               htmlFor="pm-rec"
               hint="As shown on the bank statement."
+              error={
+                recMinor === undefined ? 'Enter the amount as it is on the statement.' : undefined
+              }
             >
               <Input
                 id="pm-rec"
                 type="number"
-                step="0.01"
+                step={moneyStep(p.currency)}
                 min={0}
                 value={received}
-                onChange={(e) => setReceived(e.target.value)}
-                placeholder={String(p.amountMinor / 100)}
+                // A new amount needs a new decision, so the tick is cleared.
+                onChange={(e) => setEntry({ id: p.id, received: e.target.value, force: false })}
+                placeholder={String(toMajor(p.amountMinor, p.currency))}
               />
             </Field>
             {mismatch ? (
@@ -224,15 +240,18 @@ export function Payments() {
                   className="mt-1"
                   label="Verify anyway (audited)"
                   checked={force}
-                  onChange={(e) => setForce(e.target.checked)}
+                  onChange={(e) => setEntry({ id: p.id, received, force: e.target.checked })}
                 />
               </div>
             ) : null}
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <Button variant="danger" onClick={() => setDecision('REJECT')}>
+              <Button variant="danger" onClick={() => decide('REJECT')}>
                 Reject
               </Button>
-              <Button disabled={!!mismatch && !force} onClick={() => setDecision('VERIFY')}>
+              <Button
+                disabled={recMinor === undefined || (mismatch && !force)}
+                onClick={() => decide('VERIFY')}
+              >
                 Verify
               </Button>
             </div>
@@ -243,33 +262,39 @@ export function Payments() {
       <ConfirmDialog
         open={!!decision}
         onOpenChange={(v) => !v && setDecision(null)}
-        danger={decision === 'REJECT'}
+        danger={decision?.kind === 'REJECT'}
         title={
-          decision === 'VERIFY'
-            ? `Verify ${p ? money(recMinor ?? p.amountMinor, p.currency) : ''}`
+          decision?.kind === 'VERIFY'
+            ? `Verify ${money(decision.receivedMinor, decision.p.currency)}`
             : 'Reject this transfer'
         }
         description={
-          decision === 'VERIFY'
+          decision?.kind === 'VERIFY'
             ? 'Marks the payment captured, releases the files and issues the invoice.'
             : 'The customer is told why and can submit again.'
         }
         reasonLabel={
-          decision === 'REJECT'
+          decision?.kind === 'REJECT'
             ? 'Reason (shown to the customer and saved to the audit log)'
             : undefined
         }
-        confirmLabel={decision === 'VERIFY' ? 'Verify payment' : 'Reject'}
+        confirmLabel={decision?.kind === 'VERIFY' ? 'Verify payment' : 'Reject'}
         onConfirm={async (reason) => {
-          if (!p || !decision) return;
+          if (!decision) return;
+          const verify = decision.kind === 'VERIFY';
           notify(
-            await admin.verifyPayment(p.id, {
-              decision,
-              receivedMinor: recMinor ?? p.amountMinor,
-              force,
-              reason,
-            }),
-            decision === 'VERIFY' ? 'Payment verified' : 'Transfer rejected',
+            await admin.verifyPayment(
+              decision.p.id,
+              verify
+                ? {
+                    decision: 'VERIFY',
+                    receivedMinor: decision.receivedMinor,
+                    force: decision.force,
+                    reason,
+                  }
+                : { decision: 'REJECT', reason },
+            ),
+            verify ? 'Payment verified' : 'Transfer rejected',
           );
           setSel(null);
           await refresh();
@@ -288,8 +313,12 @@ export function Payments() {
         confirmLabel="Issue refund"
         onConfirm={async (reason) => {
           if (!refund) return;
-          const amountMinor = Math.round(Number(refundAmt) * 100);
-          if (!amountMinor || amountMinor > refund.amountMinor - refund.refundedMinor)
+          const amountMinor = parseAmount(refundAmt, refund.currency);
+          if (
+            !amountMinor ||
+            amountMinor < 0 ||
+            amountMinor > refund.amountMinor - refund.refundedMinor
+          )
             throw new Error('Enter an amount up to the refundable balance.');
           notify(
             await admin.refund(refund.id, { amountMinor, reason, cancelCases }),
@@ -304,7 +333,7 @@ export function Payments() {
               id="rf-amt"
               type="number"
               min={0}
-              step="0.01"
+              step={refund ? moneyStep(refund.currency) : undefined}
               value={refundAmt}
               onChange={(e) => setRefundAmt(e.target.value)}
             />
