@@ -239,7 +239,7 @@ function css(): string {
   const f = (name: string, file: string, weight: number) =>
     `@font-face{font-family:'${name}';src:url('${pathToFileURL(path.join(FONTS, file)).href}');font-weight:${weight}}`;
   return `
-${f('Hind', 'Hind-Bold.ttf', 700)}${f('Hind', 'Hind-SemiBold.ttf', 600)}
+${f('Hind', 'Hind-Regular.ttf', 400)}${f('Hind', 'Hind-Medium.ttf', 500)}${f('Hind', 'Hind-Bold.ttf', 700)}${f('Hind', 'Hind-SemiBold.ttf', 600)}
 ${f('Inter', 'Inter-Regular.ttf', 400)}${f('Inter', 'Inter-Medium.ttf', 500)}${f('Inter', 'Inter-SemiBold.ttf', 600)}${f('Inter', 'Inter-Bold.ttf', 700)}
 @page{size:A4;margin:14mm 13mm 16mm}
 *{box-sizing:border-box}

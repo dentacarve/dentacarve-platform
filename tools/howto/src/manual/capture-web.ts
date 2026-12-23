@@ -319,9 +319,14 @@ async function signIn(browser: Browser, email: string): Promise<BrowserContext['
 async function shoot(page: Page, spec: Spec, audience: Audience, id: string, title: string, at: string): Promise<CapturedScreen> {
   await page.evaluate(() => scrollTo(0, 0));
   await sleep(300);
-  // Resizing makes the charts draw themselves in again.
-  if (await page.locator('.recharts-surface').count()) await sleep(2500);
   const full = await page.evaluate(() => document.documentElement.scrollHeight);
+  // A tall screenshot resizes the page, which makes charts draw themselves in again:
+  // resize first and wait, so they are complete in the picture.
+  const charts = !spec.viewport && (await page.locator('.recharts-surface').count()) > 0;
+  if (charts) {
+    await page.setViewportSize({ width: VIEW.w, height: Math.min(MAX_H, Math.max(VIEW.h, full)) });
+    await sleep(2500);
+  }
   const height = spec.viewport ? VIEW.h : Math.min(MAX_H, Math.max(VIEW.h, full));
   const ctas = (await page.evaluate(collect, {
     scope: spec.scope ?? (spec.viewport ? '[role=dialog]' : null),
