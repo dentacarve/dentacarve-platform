@@ -14,6 +14,7 @@ const FILTERS: { value: AdminChatFilter; label: string }[] = [
   { value: 'ALL', label: 'All' },
   { value: 'BREACH', label: 'Breach (red)' },
   { value: 'WARN', label: 'Warnings' },
+  { value: 'REPORTED', label: 'Reported' },
   { value: 'UNREVIEWED', label: 'Unreviewed' },
 ];
 
@@ -51,8 +52,8 @@ export function ChatsScreen() {
       }
       top={
         <Note>
-          Every chat is kept. RED = contact details or an off-platform offer that nobody has
-          reviewed yet.
+          Every chat is kept. RED = a reported message, contact details or an off-platform offer
+          that nobody has reviewed yet.
         </Note>
       }
       query={usePullOnly(q)}
@@ -70,8 +71,11 @@ export function ChatsScreen() {
           <ChipRow>
             {t.breaches ? <Chip label={`${t.breaches} breach`} tone="danger" /> : null}
             {t.warnings ? <Chip label={`${t.warnings} warn`} tone="warning" /> : null}
+            {t.reports ? <Chip label={`${t.reports} reported`} tone="danger" /> : null}
             {t.unreviewed ? <Chip label={`${t.unreviewed} to review`} /> : null}
-            {!t.breaches && !t.warnings ? <Chip label="Clean" tone="success" /> : null}
+            {!t.breaches && !t.warnings && !t.reports ? (
+              <Chip label="Clean" tone="success" />
+            ) : null}
             {t.designerStrikes ? (
               <Chip
                 label={`Designer: ${t.designerStrikes} strike${t.designerStrikes === 1 ? '' : 's'}`}

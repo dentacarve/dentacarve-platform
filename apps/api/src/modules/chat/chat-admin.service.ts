@@ -1,5 +1,5 @@
 /**
- * Admin view of every case chat: RED (unreviewed BREACH) threads first,
+ * Admin view of every case chat: RED (unreviewed BREACH or report) threads first,
  * unmasked originals, reasons, AI verdicts, designer strike counts, review.
  * Needs the platform permission chat.moderate.
  */
@@ -12,6 +12,7 @@ import {
   type AdminChatThreadSummary,
   CHAT_MODERATION_REASONS,
   type ChatModerationReason,
+  ChatReportReasonSchema,
 } from '@dd/shared';
 import { AppError } from '../../common/app-error';
 import { PRISMA, type Db } from '../../db/prisma.module';
@@ -23,6 +24,7 @@ interface Counts {
   messages: number;
   breaches: number;
   warnings: number;
+  reports: number;
   unreviewed: number;
   red: boolean;
   lastMessageAt: Date | null;
@@ -43,11 +45,12 @@ export function sortThreads<
 }
 
 export function matchesFilter(
-  t: Pick<AdminChatThreadSummary, 'breaches' | 'warnings' | 'unreviewed'>,
+  t: Pick<AdminChatThreadSummary, 'breaches' | 'warnings' | 'unreviewed' | 'reports'>,
   f: AdminChatFilter,
 ): boolean {
   if (f === 'BREACH') return t.breaches > 0;
   if (f === 'WARN') return t.warnings > 0;
+  if (f === 'REPORTED') return (t.reports ?? 0) > 0;
   if (f === 'UNREVIEWED') return t.unreviewed > 0;
   return true;
 }
@@ -82,7 +85,7 @@ export class ChatAdminService {
       ...this.baseWhere(),
       ...(caseIds ? { caseId: { in: caseIds } } : {}),
     };
-    const [all, flagged, unreviewed] = await Promise.all([
+    const [all, flagged, unreviewed, reported] = await Promise.all([
       this.prisma.comment.groupBy({
         by: ['caseId'],
         where,
@@ -102,6 +105,15 @@ export class ChatAdminService {
         where: { ...where, moderation: { in: ['WARN', 'BREACH'] }, reviewedAt: null },
         _count: { _all: true },
       }),
+      this.prisma.comment.findMany({
+        where: { ...where, reports: { some: {} } },
+        select: {
+          caseId: true,
+          moderation: true,
+          reviewedAt: true,
+          reports: { select: { createdAt: true, reviewedAt: true } },
+        },
+      }),
     ]);
     const out = new Map<string, Counts>();
     for (const r of all)
@@ -109,6 +121,7 @@ export class ChatAdminService {
         messages: r._count._all,
         breaches: 0,
         warnings: 0,
+        reports: 0,
         unreviewed: 0,
         red: false,
         lastMessageAt: r._max.createdAt,
@@ -127,6 +140,17 @@ export class ChatAdminService {
       if (!c) continue;
       c.unreviewed += r._count._all;
       if (r.moderation === 'BREACH') c.red = true;
+    }
+    for (const m of reported) {
+      const c = out.get(m.caseId);
+      if (!c) continue;
+      c.reports += 1;
+      for (const r of m.reports)
+        if (!c.lastFlagAt || r.createdAt > c.lastFlagAt) c.lastFlagAt = r.createdAt;
+      if (m.reports.every((r) => r.reviewedAt)) continue;
+      c.red = true;
+      // An unreviewed flag on the same message is already counted.
+      if (m.moderation === 'OK' || m.reviewedAt) c.unreviewed += 1;
     }
     return out;
   }
@@ -168,6 +192,7 @@ export class ChatAdminService {
         messages: n.messages,
         breaches: n.breaches,
         warnings: n.warnings,
+        reports: n.reports,
         unreviewed: n.unreviewed,
         red: n.red,
         lastMessageAt: n.lastMessageAt?.toISOString() ?? null,
@@ -198,6 +223,7 @@ export class ChatAdminService {
         messages: 0,
         breaches: 0,
         warnings: 0,
+        reports: 0,
         unreviewed: 0,
         red: false,
         lastMessageAt: null,
@@ -213,11 +239,15 @@ export class ChatAdminService {
       where: threadWhere(caseId),
       orderBy: { createdAt: 'asc' },
       take: 2000,
+      include: { reports: { orderBy: { createdAt: 'asc' } } },
     });
     const userIds = [
       ...new Set([
         ...rows.map((r) => r.authorId),
         ...rows.map((r) => r.reviewedById).filter((x): x is string => !!x),
+        ...rows
+          .flatMap((r) => r.reports.flatMap((x) => [x.reporterId, x.reviewedById]))
+          .filter((x): x is string => !!x),
       ]),
     ];
     const [users, members] = await Promise.all([
@@ -249,27 +279,42 @@ export class ChatAdminService {
         hiddenAt: r.hiddenAt?.toISOString() ?? null,
         reviewedAt: r.reviewedAt?.toISOString() ?? null,
         reviewedByName: r.reviewedById ? (names.get(r.reviewedById) ?? null) : null,
+        reports: r.reports.map((x) => ({
+          id: x.id,
+          reason: ChatReportReasonSchema.catch('OTHER').parse(x.reason),
+          note: x.note,
+          reporterName: names.get(x.reporterId) ?? null,
+          createdAt: x.createdAt.toISOString(),
+          reviewedAt: x.reviewedAt?.toISOString() ?? null,
+          reviewedByName: x.reviewedById ? (names.get(x.reviewedById) ?? null) : null,
+        })),
       };
     });
     return { summary: summary!, messages };
   }
 
   async review(caseId: string, adminId: string, messageIds?: string[]): Promise<AdminChatThread> {
+    const now = new Date();
+    const byId = messageIds?.length ? { id: { in: messageIds } } : {};
     const res = await this.prisma.comment.updateMany({
       where: {
         ...threadWhere(caseId),
         moderation: { in: ['WARN', 'BREACH'] },
         reviewedAt: null,
-        ...(messageIds?.length ? { id: { in: messageIds } } : {}),
+        ...byId,
       },
-      data: { reviewedAt: new Date(), reviewedById: adminId },
+      data: { reviewedAt: now, reviewedById: adminId },
+    });
+    const reports = await this.prisma.commentReport.updateMany({
+      where: { reviewedAt: null, comment: { ...threadWhere(caseId), ...byId } },
+      data: { reviewedAt: now, reviewedById: adminId },
     });
     await this.audit.record({
       action: 'chat.reviewed',
       entityType: 'Case',
       entityId: caseId,
       actorUserId: adminId,
-      after: { count: res.count, messageIds: messageIds ?? 'ALL_FLAGGED' },
+      after: { count: res.count, reports: reports.count, messageIds: messageIds ?? 'ALL_FLAGGED' },
     });
     return this.thread(caseId);
   }

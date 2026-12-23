@@ -438,8 +438,8 @@ export const articles: HelpArticle[] = [
       },
       {
         id: 'filter',
-        say: 'Choisissez un « Filter » : « Breach (red) », « Warnings », « Unreviewed » ou « All ».',
-        more: 'Une infraction (breach) : des coordonnées ou une offre hors plateforme. Un avertissement : quelque chose qui pourrait en être une.',
+        say: 'Choisissez un « Filter » : « Breach (red) », « Warnings », « Reported », « Unreviewed » ou « All ».',
+        more: 'Une infraction (breach) : des coordonnées ou une offre hors plateforme. Un avertissement : quelque chose qui pourrait en être une. « Reported » : un dentiste ou un designer a signalé un message.',
       },
       {
         id: 'search',

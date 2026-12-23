@@ -433,8 +433,8 @@ export const articles: HelpArticle[] = [
       },
       {
         id: 'filter',
-        say: 'Выберите «Filter»: «Breach (red)», «Warnings», «Unreviewed» или «All».',
-        more: 'Нарушение (breach) — это контакты или предложение вне платформы. Предупреждение — что-то, что может им быть.',
+        say: 'Выберите «Filter»: «Breach (red)», «Warnings», «Reported», «Unreviewed» или «All».',
+        more: 'Нарушение (breach) — это контакты или предложение вне платформы. Предупреждение — что-то, что может им быть. «Reported» — врач или дизайнер пожаловался на сообщение.',
       },
       {
         id: 'search',

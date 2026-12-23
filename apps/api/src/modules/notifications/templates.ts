@@ -314,6 +314,14 @@ export const NOTIFICATION_TEMPLATES: TemplateDef[] = [
     body: '{who} tried to share contact details or move the case off the platform ({reasons}). The message was hidden.',
     channels: ['IN_APP', 'PUSH', 'EMAIL'],
   },
+  {
+    eventCode: 'CHAT_REPORT',
+    description: 'Admin alert: somebody reported a chat message',
+    variables: ['caseRef', 'who', 'reason'],
+    title: 'Chat message reported on {caseRef}',
+    body: '{who} reported a message: {reason}. Please review the chat.',
+    channels: ['IN_APP', 'PUSH', 'EMAIL'],
+  },
 ];
 
 /**

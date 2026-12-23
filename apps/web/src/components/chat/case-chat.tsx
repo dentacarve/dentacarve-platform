@@ -9,6 +9,7 @@ import { type ChatMessageDto, type ChatThread, moderateChatMessage } from '@dd/s
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
+  Flag,
   ImagePlus,
   Languages,
   ListChecks,
@@ -24,6 +25,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/field';
 import { errorMessage, ErrorState, LoadingBlock } from '@/components/ui/states';
 import { api, browserUrl } from '@/lib/api/client';
+import { ReportDialog } from './report-dialog';
 import { cn } from '@/lib/cn';
 import { fmt, useFormat, useT } from '@/lib/i18n/client';
 
@@ -62,6 +64,7 @@ function Bubble({ m, thread, caseId }: { m: ChatMessageDto; thread: ChatThread; 
   const [checklist, setChecklist] = useState<string[] | null>(null);
   const [translation, setTranslation] = useState<string | null>(null);
   const [busy, setBusy] = useState<'clarify' | 'translate' | null>(null);
+  const [reporting, setReporting] = useState(false);
   const system = m.authorRole === 'SYSTEM';
   const canClarify = thread.ai.clarify && !m.mine && m.authorRole === 'DOCTOR' && m.body.length > 0;
   const canTranslate = thread.ai.translate && !m.mine && m.body.length > 0;
@@ -155,6 +158,22 @@ function Bubble({ m, thread, caseId }: { m: ChatMessageDto; thread: ChatThread; 
             )}
             {t.translate}
           </button>
+        ) : null}
+        {m.mine || thread.viewer === 'admin' ? null : m.reported ? (
+          <span className="inline-flex items-center gap-1 font-semibold">
+            <Flag className="size-3.5" aria-hidden /> {t.reported}
+          </span>
+        ) : (
+          <button
+            type="button"
+            className="inline-flex items-center gap-1 hover:text-ink hover:underline"
+            onClick={() => setReporting(true)}
+          >
+            <Flag className="size-3.5" aria-hidden /> {t.report}
+          </button>
+        )}
+        {reporting ? (
+          <ReportDialog caseId={caseId} messageId={m.id} onClose={() => setReporting(false)} />
         ) : null}
       </div>
     </div>

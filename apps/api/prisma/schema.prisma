@@ -739,26 +739,26 @@ model Revision {
 
 /// Case thread message or 3D-pinned comment.
 model Comment {
-  id                String         @id @default(cuid())
+  id                String          @id @default(cuid())
   caseId            String
-  case              Case           @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  case              Case            @relation(fields: [caseId], references: [id], onDelete: Cascade)
   designVersionId   String?
-  designVersion     DesignVersion? @relation(fields: [designVersionId], references: [id])
+  designVersion     DesignVersion?  @relation(fields: [designVersionId], references: [id])
   revisionId        String?
-  revision          Revision?      @relation(fields: [revisionId], references: [id])
+  revision          Revision?       @relation(fields: [revisionId], references: [id])
   authorId          String
   body              String
   /// Optional 3D anchor {meshId, position[3], normal[3], cameraPosition[3]}
   anchor            Json?
   /// CUSTOMER | INTERNAL
-  visibility        String         @default("CUSTOMER")
+  visibility        String          @default("CUSTOMER")
   attachments       Json?
   /// TEXT | VOICE | SYSTEM (chat message kind; VOICE → attachments[0] is a VOICE_NOTE CaseFile)
-  kind              String         @default("TEXT")
+  kind              String          @default("TEXT")
   /// Chat moderation (contact sharing / off-platform offers): OK | WARN | BREACH
-  moderation        String         @default("OK")
+  moderation        String          @default("OK")
   /// Reason codes, e.g. PHONE, EMAIL, URL, UPI, SOCIAL_HANDLE, OFF_PLATFORM_OFFER, AI_FLAG
-  moderationReasons String[]       @default([])
+  moderationReasons String[]        @default([])
   /// Unmasked text as typed — admin only, never returned to the other party
   originalBody      String?
   /// AI moderation verdict {verdict, reasons, model, at}
@@ -767,11 +767,29 @@ model Comment {
   hiddenAt          DateTime?
   reviewedById      String?
   reviewedAt        DateTime?
-  createdAt         DateTime       @default(now())
+  createdAt         DateTime        @default(now())
   editedAt          DateTime?
+  reports           CommentReport[]
 
   @@index([caseId, createdAt])
   @@index([moderation, createdAt])
+}
+
+/// "Report message": one per person per chat message, reviewed in Admin → Chats.
+model CommentReport {
+  id           String    @id @default(cuid())
+  commentId    String
+  comment      Comment   @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  reporterId   String
+  /// ABUSIVE | SPAM | PRIVACY | OTHER
+  reason       String
+  note         String?
+  createdAt    DateTime  @default(now())
+  reviewedById String?
+  reviewedAt   DateTime?
+
+  @@unique([commentId, reporterId])
+  @@index([reviewedAt, createdAt])
 }
 
 model Approval {

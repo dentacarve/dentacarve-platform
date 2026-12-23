@@ -1,7 +1,7 @@
 'use client';
-import { CHAT_REASON_LABELS, type AdminChatMessage } from '@dd/shared';
+import { CHAT_REASON_LABELS, CHAT_REPORT_LABELS, type AdminChatMessage } from '@dd/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bot, CheckCheck, EyeOff, ShieldAlert } from 'lucide-react';
+import { Bot, CheckCheck, EyeOff, Flag, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/shell/page-header';
 import { Badge } from '@/components/ui/badge';
@@ -23,11 +23,13 @@ function Message({
   busy: boolean;
 }) {
   const flagged = m.moderation !== 'OK';
+  const reports = m.reports ?? [];
+  const open = (flagged && !m.reviewedAt) || reports.some((r) => !r.reviewedAt);
   return (
     <li
       className={cn(
         'rounded-xl border p-3',
-        m.moderation === 'BREACH'
+        m.moderation === 'BREACH' || reports.some((r) => !r.reviewedAt)
           ? 'border-danger/50 bg-danger-bg/60'
           : m.moderation === 'WARN'
             ? 'border-warning/40 bg-warning-bg/50'
@@ -51,17 +53,15 @@ function Message({
         ) : null}
         {m.kind !== 'TEXT' ? <Badge tone="outline">{m.kind}</Badge> : null}
         <span className="ml-auto">
-          {flagged ? (
-            m.reviewedAt ? (
-              <span className="text-ink-muted">
-                Reviewed {dateTime(m.reviewedAt)}
-                {m.reviewedByName ? ` by ${m.reviewedByName}` : ''}
-              </span>
-            ) : (
-              <Button size="sm" variant="secondary" onClick={onReview} loading={busy}>
-                <CheckCheck className="size-3.5" /> Mark reviewed
-              </Button>
-            )
+          {open ? (
+            <Button size="sm" variant="secondary" onClick={onReview} loading={busy}>
+              <CheckCheck className="size-3.5" /> Mark reviewed
+            </Button>
+          ) : flagged && m.reviewedAt ? (
+            <span className="text-ink-muted">
+              Reviewed {dateTime(m.reviewedAt)}
+              {m.reviewedByName ? ` by ${m.reviewedByName}` : ''}
+            </span>
           ) : null}
         </span>
       </div>
@@ -80,6 +80,24 @@ function Message({
           {m.attachments.map((a) => a.kind.toLowerCase()).join(', ')})
         </p>
       ) : null}
+      {reports.map((r) => (
+        <div
+          key={r.id}
+          className="mt-2 rounded-md border border-border bg-surface p-2 text-caption"
+        >
+          <p className="flex flex-wrap items-center gap-1.5">
+            <Flag className="size-3.5 text-danger" aria-hidden />
+            <span className="font-semibold">Reported: {CHAT_REPORT_LABELS[r.reason]}</span>
+            <span className="text-ink-muted">
+              {r.reporterName ?? 'Unknown'} · {dateTime(r.createdAt)}
+              {r.reviewedAt
+                ? ` · Reviewed ${dateTime(r.reviewedAt)}${r.reviewedByName ? ` by ${r.reviewedByName}` : ''}`
+                : ''}
+            </span>
+          </p>
+          {r.note ? <p className="mt-1 whitespace-pre-wrap break-words">{r.note}</p> : null}
+        </div>
+      ))}
       {m.moderationReasons.length || m.aiVerdict ? (
         <div className="mt-2 flex flex-wrap items-center gap-1">
           {m.moderationReasons.map((r) => (
@@ -203,6 +221,8 @@ export function ChatThreadView({ caseId }: { caseId: string }) {
               <dd className="tabular-nums">{s?.breaches}</dd>
               <dt className="text-ink-muted">Warnings</dt>
               <dd className="tabular-nums">{s?.warnings}</dd>
+              <dt className="text-ink-muted">Reported</dt>
+              <dd className="tabular-nums">{s?.reports ?? 0}</dd>
               <dt className="text-ink-muted">To review</dt>
               <dd className="tabular-nums">{s?.unreviewed}</dd>
             </dl>

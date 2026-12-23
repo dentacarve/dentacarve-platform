@@ -21,8 +21,21 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { File } from 'expo-file-system';
-import { AlertTriangle, ImagePlus, Mic, SendHorizontal, ShieldAlert, X } from 'lucide-react-native';
-import { type ChatMessageDto, type ChatThread, moderateChatMessage } from '@dd/shared';
+import {
+  AlertTriangle,
+  Flag,
+  ImagePlus,
+  Mic,
+  SendHorizontal,
+  ShieldAlert,
+  X,
+} from 'lucide-react-native';
+import {
+  type ChatMessageDto,
+  type ChatReportReason,
+  type ChatThread,
+  moderateChatMessage,
+} from '@dd/shared';
 import { DetailHeader } from '../../components/DetailHeader';
 import { VoiceNotePlayer, VoiceNoteRecorder, type VoiceNoteClip } from '../../components/VoiceNote';
 import { Button, EmptyState, Screen, Text } from '../../components/ui';
@@ -32,6 +45,7 @@ import { pickImages } from '../../lib/pickImages';
 import { color, font, HIT, radius, spacing } from '../../theme';
 import type { RootStackParamList } from '../../navigation/types';
 import { flipX, t as tr, useI18n } from '../../i18n';
+import { ReportSheet } from './ReportSheet';
 
 /** Same rule as @dd/shared chatWarningText, in the active language. */
 function chatWarning(level: string): string | null {
@@ -98,7 +112,7 @@ function AttachmentView({
   );
 }
 
-function Bubble({ m }: { m: ChatMessageDto }) {
+function Bubble({ m, onReport }: { m: ChatMessageDto; onReport?: (id: string) => void }) {
   const { t } = useI18n();
   if (m.authorRole === 'SYSTEM')
     return (
@@ -142,6 +156,27 @@ function Bubble({ m }: { m: ChatMessageDto }) {
             {t('chat.someHidden')}
           </Text>
         ) : null}
+        {m.mine || !onReport ? null : m.reported ? (
+          <View style={styles.inline}>
+            <Flag size={12} color={color.inkMuted} />
+            <Text variant="caption" color={color.inkMuted} weight="600">
+              {t('chat.reported')}
+            </Text>
+          </View>
+        ) : (
+          <Pressable
+            onPress={() => onReport(m.id)}
+            hitSlop={14}
+            style={styles.inline}
+            accessibilityRole="button"
+            accessibilityLabel={t('chat.reportTitle')}
+          >
+            <Flag size={12} color={color.inkMuted} />
+            <Text variant="caption" color={color.inkMuted}>
+              {t('chat.report')}
+            </Text>
+          </Pressable>
+        )}
       </View>
     </View>
   );
@@ -158,6 +193,9 @@ export function CaseChatScreen({ route }: NativeStackScreenProps<RootStackParamL
   const [recording, setRecording] = useState(false);
   const [sending, setSending] = useState(false);
   const { t: tx } = useI18n();
+  const [reportId, setReportId] = useState<string | null>(null);
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
 
   const q = useQuery({
     queryKey: ['chat', caseId],
@@ -231,6 +269,36 @@ export function CaseChatScreen({ route }: NativeStackScreenProps<RootStackParamL
     }
   }
 
+  function openReport(id: string) {
+    setReportError(null);
+    setReportId(id);
+  }
+
+  async function sendReport(reason: ChatReportReason, note: string) {
+    if (!reportId) return;
+    setReportBusy(true);
+    setReportError(null);
+    try {
+      await api().chat.report(caseId, reportId, { reason, note: note || undefined });
+      qc.setQueryData<ChatThread>(['chat', caseId], (x) =>
+        x
+          ? {
+              ...x,
+              messages: x.messages.map((m) => (m.id === reportId ? { ...m, reported: true } : m)),
+            }
+          : x,
+      );
+      void qc.invalidateQueries({ queryKey: ['chat', caseId] });
+      setReportId(null);
+      // iOS drops an alert shown while the sheet is still closing.
+      setTimeout(() => Alert.alert(tx('chat.reported'), tx('chat.reportDone')), 400);
+    } catch (e) {
+      setReportError(isApiError(e) ? e.message : tx('chat.pleaseRetry'));
+    } finally {
+      setReportBusy(false);
+    }
+  }
+
   function confirmSend() {
     if (check.level === 'BREACH')
       Alert.alert(tx('chat.contactTitle'), warning ?? '', [
@@ -274,7 +342,9 @@ export function CaseChatScreen({ route }: NativeStackScreenProps<RootStackParamL
             ref={list}
             data={t!.messages}
             keyExtractor={(m) => m.id}
-            renderItem={({ item }) => <Bubble m={item} />}
+            renderItem={({ item }) => (
+              <Bubble m={item} onReport={t!.viewer === 'admin' ? undefined : openReport} />
+            )}
             contentContainerStyle={styles.list}
             ListEmptyComponent={
               <Text
@@ -390,6 +460,13 @@ export function CaseChatScreen({ route }: NativeStackScreenProps<RootStackParamL
           </Text>
         ) : null}
       </KeyboardAvoidingView>
+      <ReportSheet
+        open={reportId !== null}
+        busy={reportBusy}
+        error={reportError}
+        onClose={() => setReportId(null)}
+        onSubmit={(reason, note) => void sendReport(reason, note)}
+      />
     </Screen>
   );
 }

@@ -153,6 +153,10 @@ const ar: Record<string, LocalizedTemplate> = {
     title: 'تنبيه أحمر في المحادثة بشأن {caseRef}',
     body: 'حاول {who} مشاركة بيانات اتصال أو نقل الحالة خارج المنصة ({reasons}). تم إخفاء الرسالة.',
   },
+  CHAT_REPORT: {
+    title: 'الإبلاغ عن رسالة في محادثة {caseRef}',
+    body: 'أبلغ {who} عن رسالة: {reason}. يُرجى مراجعة المحادثة.',
+  },
 };
 
 const fr: Record<string, LocalizedTemplate> = {
@@ -292,6 +296,10 @@ const fr: Record<string, LocalizedTemplate> = {
     title: 'Alerte rouge dans la messagerie du cas {caseRef}',
     body: '{who} a tenté de partager des coordonnées ou de traiter le cas hors de la plateforme ({reasons}). Le message a été masqué.',
   },
+  CHAT_REPORT: {
+    title: 'Message signalé dans la messagerie du cas {caseRef}',
+    body: '{who} a signalé un message : {reason}. Veuillez vérifier la discussion.',
+  },
 };
 
 const ru: Record<string, LocalizedTemplate> = {
@@ -430,6 +438,10 @@ const ru: Record<string, LocalizedTemplate> = {
   CHAT_BREACH: {
     title: 'Красный флаг в чате {caseRef}',
     body: '{who} пытается передать контактные данные или увести кейс с платформы ({reasons}). Сообщение скрыто.',
+  },
+  CHAT_REPORT: {
+    title: 'Жалоба на сообщение в чате {caseRef}',
+    body: '{who}: жалоба на сообщение ({reason}). Проверьте чат.',
   },
 };
 

@@ -102,7 +102,8 @@ export const caseKit = {
     designTime: '≈ {minutes} min design time',
     blocked:
       'These scans can’t be submitted yet. Please rescan or upload better files — the issues are listed below.',
-    staffWarn: 'The dentist was warned about these scans and sent them anyway. If you can’t design from them, ask for a rescan.',
+    staffWarn:
+      'The dentist was warned about these scans and sent them anyway. If you can’t design from them, ask for a rescan.',
     blockWarn:
       'You can still submit, but our designers may ask for a rescan, which delays your case.',
     title: 'Scan check',
@@ -189,6 +190,18 @@ export const caseKit = {
     send: 'Send',
     sendAnyway: 'Send anyway',
     closed: 'This case is closed; the chat is read-only.',
+    report: 'Report',
+    reported: 'Reported',
+    reportTitle: 'Report this message',
+    reportBody: 'The DentaCarve team will review it. The other person is not told who reported it.',
+    reportAbusive: 'Rude or abusive',
+    reportSpam: 'Spam or advertising',
+    reportPrivacy: 'Shares private details',
+    reportOther: 'Something else',
+    reportNote: 'Anything to add? (optional)',
+    reportSend: 'Send report',
+    reportCancel: 'Cancel',
+    reportDone: 'Thank you. The DentaCarve team will review this message.',
   },
   viewer: {
     couldNotLoad: 'Could not load',

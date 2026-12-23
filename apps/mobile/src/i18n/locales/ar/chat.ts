@@ -31,4 +31,16 @@ export const chat: Messages['chat'] = {
   warnBreach:
     'لا يُسمح ببيانات الاتصال في المحادثة. اجعل الحديث مقتصرًا على الحالة. لن تُسلَّم هذه الرسالة.',
   warnHidden: 'تُخفى بيانات الاتصال والروابط والعروض خارج المنصة. اجعل الحديث مقتصرًا على الحالة.',
+  report: 'إبلاغ',
+  reported: 'تم الإبلاغ',
+  reportTitle: 'الإبلاغ عن هذه الرسالة',
+  reportBody: 'سيراجعها فريق DentaCarve. لن يُخبر الطرف الآخر بمن أبلغ عنها.',
+  reportAbusive: 'مسيئة أو غير لائقة',
+  reportSpam: 'رسالة مزعجة أو إعلان',
+  reportPrivacy: 'تكشف بيانات خاصة',
+  reportOther: 'سبب آخر',
+  reportNote: 'هل تود إضافة شيء؟ (اختياري)',
+  reportSend: 'إرسال البلاغ',
+  reportCancel: 'إلغاء',
+  reportDone: 'شكرًا لك. سيراجع فريق DentaCarve هذه الرسالة.',
 };

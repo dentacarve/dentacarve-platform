@@ -244,7 +244,9 @@ describe('admin chat list', () => {
     expect(rows.map((r) => r.id)).toEqual(['red', 'warn', 'new', 'old']);
   });
   it('filters', () => {
-    const x = { breaches: 1, warnings: 0, unreviewed: 0 };
+    const x = { breaches: 1, warnings: 0, unreviewed: 0, reports: 0 };
+    expect(matchesFilter(x, 'REPORTED')).toBe(false);
+    expect(matchesFilter({ ...x, reports: 1 }, 'REPORTED')).toBe(true);
     expect(matchesFilter(x, 'BREACH')).toBe(true);
     expect(matchesFilter(x, 'WARN')).toBe(false);
     expect(matchesFilter(x, 'UNREVIEWED')).toBe(false);
@@ -258,6 +260,7 @@ function fakeService(opts: { ai?: ChatAi; assignedDesignerId?: string | null } =
   const comments: Record<string, unknown>[] = [];
   const strikes = new Map<string, number>([['des', 0]]);
   const notified: { users: string[]; event: string }[] = [];
+  const reports: Record<string, unknown>[] = [];
   const kase = {
     id: 'c1',
     reference: 'DC-10016',
@@ -287,6 +290,10 @@ function fakeService(opts: { ai?: ChatAi; assignedDesignerId?: string | null } =
         async ({ where }: { where: { id: string } }) =>
           comments.find((c) => c.id === where.id) ?? null,
       ),
+      findFirst: vi.fn(
+        async ({ where }: { where: { id: string; caseId: string } }) =>
+          comments.find((c) => c.id === where.id && c.caseId === where.caseId) ?? null,
+      ),
       update: vi.fn(
         async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
           const c = comments.find((x) => x.id === where.id)!;
@@ -294,6 +301,15 @@ function fakeService(opts: { ai?: ChatAi; assignedDesignerId?: string | null } =
           return c;
         },
       ),
+    },
+    commentReport: {
+      createMany: vi.fn(async ({ data }: { data: Record<string, unknown>[] }) => {
+        const fresh = data.filter(
+          (d) => !reports.some((r) => r.commentId === d.commentId && r.reporterId === d.reporterId),
+        );
+        reports.push(...fresh);
+        return { count: fresh.length };
+      }),
     },
     designerProfile: {
       updateMany: vi.fn(async ({ where }: { where: { userId: string } }) => {
@@ -332,7 +348,7 @@ function fakeService(opts: { ai?: ChatAi; assignedDesignerId?: string | null } =
     notifications as never,
     audit as never,
   );
-  return { svc, comments, strikes, notified, audit };
+  return { svc, comments, reports, strikes, notified, audit };
 }
 
 const designerAccess = { orgId: 'org', isStaff: true, permissions: new Set(['case.design']) };
@@ -415,5 +431,52 @@ describe('ChatService.send', () => {
     });
     expect(f.comments[0]!.hiddenAt).toBeInstanceOf(Date);
     expect(f.strikes.get('des')).toBe(1);
+  });
+});
+
+describe('ChatService.report', () => {
+  const send = async (from: 'doc' | 'des', body: string) => {
+    const f = fakeService();
+    const r = await f.svc.send('c1', from, from === 'doc' ? doctorAccess : designerAccess, {
+      body,
+    });
+    f.notified.length = 0;
+    return { ...f, id: r.message.id };
+  };
+
+  it('saves the report, alerts moderators once, and a repeat changes nothing', async () => {
+    const f = await send('des', 'You have no idea what you are doing');
+    const body = { reason: 'ABUSIVE' as const, note: '  not nice ' };
+    expect(await f.svc.report('c1', f.id, 'doc', doctorAccess, body)).toEqual({ reported: true });
+    expect(await f.svc.report('c1', f.id, 'doc', doctorAccess, body)).toEqual({ reported: true });
+    expect(f.reports).toEqual([
+      { commentId: f.id, reporterId: 'doc', reason: 'ABUSIVE', note: 'not nice' },
+    ]);
+    expect(f.notified).toEqual([{ users: ['admin1'], event: 'CHAT_REPORT' }]);
+    expect(f.audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'chat.reported' }),
+    );
+  });
+
+  it('the designer can report the doctor too', async () => {
+    const f = await send('doc', 'Rude words');
+    await f.svc.report('c1', f.id, 'des', designerAccess, { reason: 'OTHER' });
+    expect(f.reports).toHaveLength(1);
+  });
+
+  it('your own message cannot be reported', async () => {
+    const f = await send('doc', 'Hello');
+    await expect(
+      f.svc.report('c1', f.id, 'doc', doctorAccess, { reason: 'SPAM' }),
+    ).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
+  });
+
+  it('a hidden, missing or other-case message is "not found"', async () => {
+    const f = await send('des', 'call me on 98765 43210');
+    for (const id of [f.id, 'nope'])
+      await expect(
+        f.svc.report('c1', id, 'doc', doctorAccess, { reason: 'SPAM' }),
+      ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    expect(f.reports).toEqual([]);
   });
 });

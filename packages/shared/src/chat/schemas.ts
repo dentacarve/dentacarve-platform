@@ -40,6 +40,8 @@ export const ChatMessageDtoSchema = z.object({
   attachments: z.array(ChatAttachmentSchema),
   designVersionId: z.string().nullable(),
   createdAt: z.string(),
+  /** The viewer reported this message. */
+  reported: z.boolean().optional(),
 });
 export type ChatMessageDto = z.infer<typeof ChatMessageDtoSchema>;
 
@@ -89,6 +91,26 @@ export const SendChatMessageResponseSchema = z.object({
   warning: z.string().nullable(),
 });
 export type SendChatMessageResponse = z.infer<typeof SendChatMessageResponseSchema>;
+
+/** Why somebody reports a chat message to the DentaCarve team. */
+export const CHAT_REPORT_REASONS = ['ABUSIVE', 'SPAM', 'PRIVACY', 'OTHER'] as const;
+export const ChatReportReasonSchema = z.enum(CHAT_REPORT_REASONS);
+export type ChatReportReason = z.infer<typeof ChatReportReasonSchema>;
+/** Admin wording (the apps translate their own). */
+export const CHAT_REPORT_LABELS: Record<ChatReportReason, string> = {
+  ABUSIVE: 'Rude or abusive',
+  SPAM: 'Spam or advertising',
+  PRIVACY: 'Shares private details',
+  OTHER: 'Something else',
+};
+
+export const ReportChatMessageRequestSchema = z.object({
+  reason: ChatReportReasonSchema,
+  note: z.string().trim().max(500).optional(),
+});
+export type ReportChatMessageRequest = z.input<typeof ReportChatMessageRequestSchema>;
+export const ReportChatMessageResponseSchema = z.object({ reported: z.literal(true) });
+export type ReportChatMessageResponse = z.infer<typeof ReportChatMessageResponseSchema>;
 
 export const ChatAttachmentUploadRequestSchema = z.object({
   kind: ChatAttachmentKindSchema,
@@ -143,7 +165,7 @@ export const ChatAiDraftSummaryResponseSchema = z.object({ summary: z.string() }
 export type ChatAiDraftSummaryResponse = z.infer<typeof ChatAiDraftSummaryResponseSchema>;
 
 // ── admin ──
-export const AdminChatFilterSchema = z.enum(['BREACH', 'WARN', 'ALL', 'UNREVIEWED']);
+export const AdminChatFilterSchema = z.enum(['BREACH', 'WARN', 'ALL', 'UNREVIEWED', 'REPORTED']);
 export type AdminChatFilter = z.infer<typeof AdminChatFilterSchema>;
 
 export const AdminChatThreadsQuerySchema = z.object({
@@ -163,8 +185,10 @@ export const AdminChatThreadSummarySchema = z.object({
   messages: z.number().int(),
   breaches: z.number().int(),
   warnings: z.number().int(),
+  /** Messages somebody reported. */
+  reports: z.number().int().optional(),
   unreviewed: z.number().int(),
-  /** RED: at least one unreviewed BREACH. */
+  /** RED: at least one unreviewed BREACH or report. */
   red: z.boolean(),
   lastMessageAt: z.string().nullable(),
   lastFlagAt: z.string().nullable(),
@@ -187,6 +211,19 @@ export const AdminChatMessageSchema = ChatMessageDtoSchema.extend({
   hiddenAt: z.string().nullable(),
   reviewedAt: z.string().nullable(),
   reviewedByName: z.string().nullable(),
+  reports: z
+    .array(
+      z.object({
+        id: z.string(),
+        reason: ChatReportReasonSchema,
+        note: z.string().nullable(),
+        reporterName: z.string().nullable(),
+        createdAt: z.string(),
+        reviewedAt: z.string().nullable(),
+        reviewedByName: z.string().nullable(),
+      }),
+    )
+    .optional(),
 });
 export type AdminChatMessage = z.infer<typeof AdminChatMessageSchema>;
 
