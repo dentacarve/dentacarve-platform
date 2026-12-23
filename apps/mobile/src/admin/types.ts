@@ -1,0 +1,35 @@
+/** Screens inside the admin area. */
+export type AdminStackParamList = {
+  Menu: undefined;
+  Overview: undefined;
+  Monitoring: undefined;
+  Cases: undefined;
+  Designers: undefined;
+  Chats: undefined;
+  Payments: undefined;
+  Invoices: undefined;
+  PaymentRouting: undefined;
+  CreditPacks: undefined;
+  Reports: undefined;
+  Expenses: undefined;
+  Analytics: undefined;
+  Config: undefined;
+  CaseTypes: undefined;
+  Tiers: undefined;
+  Pricing: undefined;
+  Workflow: undefined;
+  Plans: undefined;
+  Templates: undefined;
+  WhatsApp: undefined;
+  Integrations: undefined;
+  Ai: undefined;
+  Releases: undefined;
+  Push: undefined;
+  Orgs: undefined;
+  Users: undefined;
+  Roles: undefined;
+  TrustedDevices: undefined;
+  Audit: undefined;
+  CaseAdmin: { caseId: string };
+  ChatThread: { caseId: string };
+};

@@ -13,13 +13,18 @@ export function ListInput({
   onChange,
   lines,
   transform = (x) => x,
+  ...rest
 }: {
-  id: string;
+  id?: string;
   value: string[];
   onChange: (v: string[]) => void;
   /** One item per line (textarea) instead of comma separated. */
   lines?: boolean;
+  /** Tidies one item. Must return '' for '' and give the same result when applied twice. */
   transform?: (item: string) => string;
+  className?: string;
+  placeholder?: string;
+  'aria-label'?: string;
 }) {
   const sep = lines ? '\n' : ',';
   const parse = (text: string) =>
@@ -41,8 +46,8 @@ export function ListInput({
     onChange(parse(t));
   };
   return lines ? (
-    <Textarea id={id} value={text} onChange={(e) => change(e.target.value)} />
+    <Textarea {...rest} id={id} value={text} onChange={(e) => change(e.target.value)} />
   ) : (
-    <Input id={id} value={text} onChange={(e) => change(e.target.value)} />
+    <Input {...rest} id={id} value={text} onChange={(e) => change(e.target.value)} />
   );
 }

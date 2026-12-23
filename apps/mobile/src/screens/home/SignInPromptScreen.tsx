@@ -5,6 +5,7 @@ import { Button, GradientHeader, Logo, Text } from '../../components/ui';
 import { gatePrompt, type TabName } from '../../navigation/guestGate';
 import { color, radius, spacing } from '../../theme';
 import { useI18n } from '../../i18n';
+import { VersionLine } from '../../admin/AdminEntry';
 import { LanguageChip } from '../../components/LanguagePicker';
 
 const ICONS = { Cases: List, New: CirclePlus, Alerts: Bell, Account: UserRound, Home: List };
@@ -54,6 +55,7 @@ export function SignInPromptScreen() {
         <Text variant="caption" color={color.inkMuted} align="center">
           {t('home.gate.quick')}
         </Text>
+        {tab === 'Account' ? <VersionLine /> : null}
       </View>
     </View>
   );

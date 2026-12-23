@@ -15,13 +15,10 @@ import { Card, CardHeader } from '@/components/ui/card';
 import { Field, Input } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
 import { EmptyState, ErrorState, LoadingBlock } from '@/components/ui/states';
-import { money } from '@/lib/format';
+import { money, toMajor, toMinor } from '@/lib/format';
 
 type Packs = SettingValue<'credits.topUpPacks'>;
 type Pack = Packs['packs'][number];
-
-const toMajor = (minor: number, cur: string) => String(minor / 10 ** minorDigits(cur));
-const toMinor = (major: string, cur: string) => Math.round(Number(major) * 10 ** minorDigits(cur));
 
 export function CreditPacks() {
   const info = useGlobalSetting('credits.topUpPacks');

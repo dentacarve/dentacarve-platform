@@ -529,9 +529,15 @@ export function createEndpoints(http: HttpClient) {
           body,
           schema: SettingDtoSchema,
         }),
-      resetSetting: (key: string, scopeType: ScopeType = 'GLOBAL', scopeId = '*') =>
+      resetSetting: (
+        key: string,
+        scopeType: ScopeType = 'GLOBAL',
+        scopeId = '*',
+        reason?: string,
+      ) =>
         http.request<void>('DELETE', `/v1/admin/settings/${enc(key)}`, {
           query: { scopeType, scopeId },
+          body: reason ? { reason } : undefined,
         }),
       modules: () =>
         http.request<ModuleDto[]>('GET', '/v1/admin/modules', { schema: z.array(ModuleDtoSchema) }),

@@ -41,6 +41,7 @@ import * as Updates from 'expo-updates';
 import { maskEmail, maskPhone } from '@dd/shared';
 import { Card, Chip, GradientHeader, Text } from '../../components/ui';
 import { LanguageSetting } from '../../components/LanguagePicker';
+import { AdminEntry } from '../../admin/AdminEntry';
 import { LogoMark } from '../../components/ui/Logo';
 import { useOrgs, useSubscription } from '../../hooks/queries';
 import { formatCredits } from '../../lib/paymentState';
@@ -455,11 +456,13 @@ export function AccountScreen() {
           {t('account.main.app')}
         </Text>
         <Card style={styles.group}>
-          <Row
-            icon={<Smartphone size={20} color={color.primary} />}
-            title={t('account.main.version')}
-            detail={versionLabel()}
-          />
+          <AdminEntry>
+            <Row
+              icon={<Smartphone size={20} color={color.primary} />}
+              title={t('account.main.version')}
+              detail={versionLabel()}
+            />
+          </AdminEntry>
           <Row
             icon={<CloudDownload size={20} color={color.primary} />}
             title={t('account.main.otaChannel')}

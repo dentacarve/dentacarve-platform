@@ -69,6 +69,11 @@ export const account: Messages['account'] = {
     reviewGoogleDetail: 'Partagez votre expérience avec d’autres cabinets',
     app: 'Application',
     version: 'Version',
+    deviceIdTitle: 'Identifiant de l’appareil',
+    deviceIdBody:
+      'Envoyez cet identifiant à votre administrateur DentaCarve pour utiliser l’espace équipe sur ce téléphone.',
+    deviceIdCopy: 'Copier l’identifiant',
+    deviceIdCopied: 'Copié',
     otaChannel: 'Canal OTA',
     runtime: 'runtime {{version}}',
     pushOn: 'Mises à jour des cas et alertes de paiement',

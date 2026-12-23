@@ -107,7 +107,7 @@ export function Invoices() {
                           if (isStubId(i.id))
                             return toast.info('Preview data — no PDF to download');
                           // Authenticated download through the BFF (cookie → bearer); PDF streams with content-disposition.
-                          window.open(`/api/bff${i.pdfPath}`, '_blank', 'noopener');
+                          window.open(admin.invoicePdfUrl(i.id), '_blank', 'noopener');
                         }}
                       >
                         <Download className="size-4" />

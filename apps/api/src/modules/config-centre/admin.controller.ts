@@ -11,6 +11,8 @@ import {
   type PutNotificationTemplateRequest,
   PutSettingRequestSchema,
   type PutSettingRequest,
+  ResetSettingRequestSchema,
+  type ResetSettingRequest,
   ScopeTypeSchema,
   SettingDtoSchema,
   SettingsQuerySchema,
@@ -84,13 +86,22 @@ export class AdminController {
   @RequirePermission(['config.edit', 'config.security.edit'], 'platform')
   @ApiOperation({ summary: 'Remove an override (falls back to the next scope / code default)' })
   @ApiZodQuery(DeleteQuery)
+  @ApiZodBody(ResetSettingRequestSchema)
   async reset(
     @CurrentAuth() auth: AuthContext,
     @CurrentAccess() access: AccessContext,
     @Param('key') key: string,
     @Query(new ZodPipe(DeleteQuery)) q: z.infer<typeof DeleteQuery>,
+    @Body(new ZodPipe(ResetSettingRequestSchema)) body: ResetSettingRequest,
   ): Promise<void> {
-    await this.admin.deleteSetting(auth.userId, access.permissions, key, q.scopeType, q.scopeId);
+    await this.admin.deleteSetting(
+      auth.userId,
+      access.permissions,
+      key,
+      q.scopeType,
+      q.scopeId,
+      body.reason,
+    );
   }
 
   @Get('modules')

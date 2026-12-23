@@ -5,6 +5,7 @@ import { CheckCircle2, CopyPlus, Send, Trash2 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { PageHeader } from '@/components/shell/page-header';
+import { useCan } from '@/components/shell/session-context';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
@@ -24,6 +25,7 @@ const WorkflowGraph = dynamic(() => import('./graph').then((m) => m.WorkflowGrap
 
 export function WorkflowEditor() {
   const qc = useQueryClient();
+  const canEdit = useCan('config.edit');
   const q = useQuery({ queryKey: ['workflows'], queryFn: admin.workflows });
   const list = q.data?.data ?? [];
   const [id, setId] = useState<string | null>(null);
@@ -40,7 +42,8 @@ export function WorkflowEditor() {
   const [validation, setValidation] = useState<WorkflowValidation | null>(null);
   const [publish, setPublish] = useState(false);
   const { run, busy } = useAction();
-  const editable = wf?.status === 'DRAFT';
+  const isDraft = wf?.status === 'DRAFT';
+  const editable = canEdit && isDraft;
   const dirty = !!wf && !!def && JSON.stringify(def) !== JSON.stringify(wf.definition);
   const update = (d: WorkflowDefinition) => {
     setDef(d);
@@ -69,7 +72,7 @@ export function WorkflowEditor() {
                 ))}
               </Select>
             ) : null}
-            {!editable && wf ? (
+            {!isDraft && canEdit && wf ? (
               <Button
                 variant="secondary"
                 loading={busy === 'draft'}
@@ -105,7 +108,7 @@ export function WorkflowEditor() {
               actions={
                 <>
                   <StubBadge show={q.data?.source === 'stub'} />
-                  <Badge tone={editable ? 'warning' : 'success'}>{wf.status.toLowerCase()}</Badge>
+                  <Badge tone={isDraft ? 'warning' : 'success'}>{wf.status.toLowerCase()}</Badge>
                 </>
               }
             />
@@ -215,6 +218,7 @@ export function WorkflowEditor() {
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="secondary"
+                  disabled={dirty}
                   loading={busy === 'validate'}
                   onClick={() =>
                     run(
@@ -240,6 +244,9 @@ export function WorkflowEditor() {
                         run('save', () => admin.updateWorkflowDraft(wf.id, def), {
                           success: 'Draft saved',
                           invalidate: [['workflows']],
+                        }).then((r) => {
+                          // Drop the local copy once saved: the server may order the keys differently.
+                          if (r) setEdited((e) => (e?.def === def ? null : e));
                         })
                       }
                     >
@@ -254,6 +261,11 @@ export function WorkflowEditor() {
                   </>
                 ) : null}
               </div>
+              {dirty ? (
+                <p className="mt-3 text-caption text-ink-muted">
+                  Save the draft first. Validate and Publish use the saved draft.
+                </p>
+              ) : null}
               {validation ? (
                 <div className="mt-3 text-small" role="status">
                   {validation.valid ? (

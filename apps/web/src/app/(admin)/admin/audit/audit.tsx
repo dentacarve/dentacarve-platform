@@ -27,7 +27,7 @@ export function Audit() {
         entityType: f.entityType || undefined,
         action: f.action || undefined,
         actorUserId: f.actorUserId || undefined,
-        from: f.from ? new Date(f.from) : undefined,
+        from: f.from ? new Date(`${f.from}T00:00:00`) : undefined,
         to: f.to ? new Date(`${f.to}T23:59:59`) : undefined,
       }),
     getNextPageParam: (p) => p.nextCursor ?? undefined,

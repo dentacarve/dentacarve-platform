@@ -13,7 +13,7 @@ import { EmptyState, ErrorState, LoadingBlock, StubBadge } from '@/components/ui
 import { Table, TableWrap, Td, Th, THead, Tr } from '@/components/ui/table';
 import { admin } from '@/lib/api/adapter';
 import { notify } from '@/lib/api/hooks';
-import { money, titleCase } from '@/lib/format';
+import { money, moneyStep, titleCase, toMajor, toMinor } from '@/lib/format';
 
 const hm = (m: number | null) =>
   m == null
@@ -32,6 +32,7 @@ export function Designers() {
     d: UpsertDesignerProfileRequest;
   } | null>(null);
   const d = edit?.d;
+  const payout = edit?.p.payoutCurrency ?? 'USD';
   const set = (x: Partial<UpsertDesignerProfileRequest>) =>
     setEdit((e) => (e ? { ...e, d: { ...e.d, ...x } } : e));
   return (
@@ -211,13 +212,13 @@ export function Designers() {
                 id="d-rate"
                 type="number"
                 min={0}
-                step="0.01"
-                value={(d.rateCard?.defaultPerCreditMinor ?? 0) / 100}
+                step={moneyStep(payout)}
+                value={toMajor(d.rateCard?.defaultPerCreditMinor ?? 0, payout)}
                 onChange={(e) =>
                   set({
                     rateCard: {
                       byCaseType: d.rateCard?.byCaseType ?? {},
-                      defaultPerCreditMinor: Math.round(Number(e.target.value) * 100),
+                      defaultPerCreditMinor: toMinor(e.target.value, payout),
                     },
                   })
                 }

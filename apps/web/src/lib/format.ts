@@ -1,4 +1,4 @@
-import { formatMoney } from '@dd/shared';
+import { formatMoney, minorDigits, parseMajor } from '@dd/shared';
 
 export function money(
   amountMinor: number | null | undefined,
@@ -7,6 +7,25 @@ export function money(
 ) {
   if (amountMinor === null || amountMinor === undefined || !currency) return '—';
   return formatMoney({ amountMinor, currency }, 'en-US', { compact });
+}
+
+/** Minor units to the plain number shown in a price box, using the currency's own decimals. */
+export const toMajor = (minor: number, currency: string) => minor / 10 ** minorDigits(currency);
+
+/** A typed price back to minor units (rounded to what the currency allows). */
+export const toMinor = (major: string | number, currency: string) =>
+  Math.round(Number(major) * 10 ** minorDigits(currency));
+
+/** Step of a price box: 0.01 for USD, 1 for JPY, 0.001 for KWD. */
+export const moneyStep = (currency: string) => String(10 ** -minorDigits(currency));
+
+/** Money that is about to move: exact, and undefined when the text is not a clear amount. */
+export function parseAmount(text: string, currency: string): number | undefined {
+  try {
+    return parseMajor(text, currency).amountMinor;
+  } catch {
+    return undefined;
+  }
 }
 
 export function credits(centi: number | null | undefined) {

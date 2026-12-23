@@ -39,6 +39,7 @@ import { AccountScreen } from '../screens/account/AccountScreen';
 import { DeleteAccountScreen } from '../screens/account/DeleteAccountScreen';
 import { NotificationPreferencesScreen } from '../screens/account/NotificationPreferencesScreen';
 import { ConnectedScannersScreen } from '../screens/account/ConnectedScannersScreen';
+import { AdminNavigator } from '../admin/AdminNavigator';
 import { flushPendingConsent, recordSignupConsent } from '../lib/privacy';
 import { api } from '../lib/api';
 import { legal } from '../config/legal';
@@ -271,6 +272,8 @@ export function RootNavigator() {
             <Stack.Screen name="ConnectedScanners" component={ConnectedScannersScreen} />
           </>
         )}
+        {/* In every mode: staff do not need a customer account to open it. */}
+        <Stack.Screen name="Admin" component={AdminNavigator} />
       </Stack.Navigator>
       <OfflineBanner />
       <AnalyticsConsentPrompt enabled={state.status === 'signedIn' && termsSettled} />

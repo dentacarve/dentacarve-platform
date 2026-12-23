@@ -278,7 +278,7 @@ export class DesignersService implements OnModuleInit {
       include: { designerProfile: true },
     });
     if (!user) throw new AppError('NOT_FOUND', 'User not found');
-    const { roleCode, ...fields } = body;
+    const { roleCode, reason, ...fields } = body;
     const data: Prisma.DesignerProfileUncheckedUpdateInput = {
       ...fields,
       rateCard:
@@ -319,7 +319,8 @@ export class DesignersService implements OnModuleInit {
           entityId: userId,
           actorUserId: actorId,
           before: user.designerProfile ?? null,
-          after: body,
+          after: { ...fields, ...(roleCode ? { roleCode } : {}) },
+          reason: reason ?? null,
         },
         tx,
       );

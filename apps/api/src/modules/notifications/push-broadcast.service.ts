@@ -53,6 +53,8 @@ import {
 
 export const PUSH_BROADCAST_JOB = 'push.broadcast';
 const BATCH = 500;
+/** An identical broadcast from the same person inside this window counts as a repeat. */
+const REPEAT_WINDOW_MS = 5 * 60_000;
 const MAX_DEVICES = 50_000;
 const DAY_MS = 86_400_000;
 const CAMPAIGN_EVENTS = [PUSH_BROADCAST_EVENT, PUSH_BROADCAST_TEST_EVENT];
@@ -177,6 +179,33 @@ export class PushBroadcastService implements OnModuleInit {
     if (body.dryRun) return { campaign: null, preview };
     if (preview.devices === 0)
       throw new AppError('UNPROCESSABLE', 'No registered devices match this audience');
+
+    // A retry after a timeout must not reach everyone's phone twice.
+    const recent = await this.prisma.notificationDispatch.findMany({
+      where: {
+        channel: 'PUSH',
+        eventCode: PUSH_BROADCAST_EVENT,
+        createdAt: { gt: new Date(Date.now() - REPEAT_WINDOW_MS) },
+        status: { not: 'FAILED' },
+      },
+      select: { providerResponse: true },
+      take: 50,
+    });
+    const same = recent.some(({ providerResponse }) => {
+      const m = providerResponse as unknown as CampaignMeta | null;
+      return (
+        m?.sentById === actorId &&
+        m.title === body.title &&
+        m.body === body.body &&
+        m.audienceLabel === audienceLabel(body.audience, names) &&
+        m.scheduledFor === (schedule.at?.toISOString() ?? null)
+      );
+    });
+    if (same)
+      throw new AppError(
+        'CONFLICT',
+        'The same broadcast was just sent. Check Campaigns before sending it again.',
+      );
 
     const meta: CampaignMeta = {
       title: body.title,

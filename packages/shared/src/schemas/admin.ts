@@ -44,6 +44,15 @@ export const PutSettingRequestSchema = z.object({
 });
 export type PutSettingRequest = z.infer<typeof PutSettingRequestSchema>;
 
+/** DELETE /v1/admin/settings/:key. The body is optional. */
+export const ResetSettingRequestSchema = z
+  .object({
+    /** Why; kept in the audit log. */
+    reason: z.string().trim().max(500).optional(),
+  })
+  .default({});
+export type ResetSettingRequest = z.infer<typeof ResetSettingRequestSchema>;
+
 export const ModuleDtoSchema = z.object({
   code: z.string(),
   name: z.string(),
@@ -118,5 +127,7 @@ export const PutNotificationTemplateRequestSchema = z.object({
   body: z.string().min(1).max(4000),
   /** false = this event/channel is switched off. */
   active: z.boolean().default(true),
+  /** Why; kept in the audit log. */
+  reason: z.string().trim().max(500).optional(),
 });
 export type PutNotificationTemplateRequest = z.infer<typeof PutNotificationTemplateRequestSchema>;

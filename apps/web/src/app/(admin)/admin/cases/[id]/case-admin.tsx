@@ -20,15 +20,26 @@ import { admin, caseWork } from '@/lib/api/adapter';
 import { notify } from '@/lib/api/hooks';
 import { bytes, credits, dateTime, money, titleCase } from '@/lib/format';
 
+/** The API refuses these for staff: only the doctor's own submit, approve and change request set them. */
+const DOCTOR_ONLY = ['SUBMITTED', 'APPROVED', 'REVISION_REQUESTED'];
+
 export function CaseAdmin({ id }: { id: string }) {
   const qc = useQueryClient();
-  const canAssign = useCan('case.assign', 'case.view.all');
+  const canAssign = useCan('case.assign');
   const q = useQuery({ queryKey: ['case', id], queryFn: () => caseWork.get(id) });
   const designers = useQuery({ queryKey: ['admin-designers'], queryFn: admin.designers });
   const [reassign, setReassign] = useState(false);
   const [force, setForce] = useState(false);
   const [designer, setDesigner] = useState('');
   const [to, setTo] = useState('');
+  const canMove = useCan(
+    'case.intake',
+    'case.assign',
+    'case.design',
+    'case.qc',
+    'payment.verify',
+    'case.cancel.any',
+  );
 
   if (q.isPending)
     return (
@@ -65,9 +76,11 @@ export function CaseAdmin({ id }: { id: string }) {
                 <UserCog className="size-4" aria-hidden /> Reassign
               </Button>
             ) : null}
-            <Button variant="secondary" onClick={() => setForce(true)}>
-              <ArrowRightLeft className="size-4" aria-hidden /> Force transition
-            </Button>
+            {canMove ? (
+              <Button variant="secondary" onClick={() => setForce(true)}>
+                <ArrowRightLeft className="size-4" aria-hidden /> Force transition
+              </Button>
+            ) : null}
           </>
         }
       />
@@ -205,7 +218,13 @@ export function CaseAdmin({ id }: { id: string }) {
         confirmLabel="Force transition"
         onConfirm={async (reason) => {
           if (!to) throw new Error('Pick a target status.');
-          const r = await admin.forceTransition(id, to, reason);
+          if (to === 'ASSIGNED' && !designer) throw new Error('Pick a designer.');
+          const r = await admin.forceTransition(
+            id,
+            to,
+            reason,
+            to === 'ASSIGNED' ? designer : undefined,
+          );
           notify(r, 'Status changed');
           await refresh();
         }}
@@ -214,7 +233,12 @@ export function CaseAdmin({ id }: { id: string }) {
           <Select id="ft-to" value={to} onChange={(e) => setTo(e.target.value)}>
             <option value="">Choose…</option>
             {DEFAULT_WORKFLOW.transitions
-              .filter((t) => t.from === c.status)
+              .filter(
+                (t) =>
+                  t.from === c.status &&
+                  !DOCTOR_ONLY.includes(t.to) &&
+                  (t.to !== 'ASSIGNED' || canAssign),
+              )
               .map((t) => (
                 <option key={t.to} value={t.to}>
                   {DEFAULT_WORKFLOW.statuses.find((s) => s.code === t.to)?.label ?? t.to}

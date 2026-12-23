@@ -42,7 +42,7 @@ export const ADMIN_NAV: NavItem[] = [
     label: 'Designers',
     icon: 'users',
     group: 'Operations',
-    permissions: ['case.assign', 'user.manage'],
+    permissions: ['designer.manage', 'case.assign'],
   },
   {
     href: '/admin/chats',
@@ -147,7 +147,7 @@ export const ADMIN_NAV: NavItem[] = [
     label: 'Notification templates',
     icon: 'mail',
     group: 'Configuration',
-    permissions: ['config.edit', 'config.view'],
+    permissions: ['config.view', 'notification.template.edit'],
   },
   {
     href: '/admin/whatsapp',

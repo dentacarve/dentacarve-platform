@@ -10,6 +10,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { useCan } from '@/components/shell/session-context';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/dialog';
@@ -32,6 +33,14 @@ export function useGlobalSetting<K extends SettingKey>(key: K) {
     global,
     scoped: setting?.overrides.filter((o) => o.scopeType !== 'GLOBAL') ?? [],
   };
+}
+
+/** May this person save the setting? Sensitive ones need the security permission. */
+export function useCanEditSetting(key: string): boolean {
+  const security = useCan('config.security.edit');
+  const config = useCan('config.edit');
+  const def = (SETTINGS as Record<string, { sensitive?: boolean } | undefined>)[key];
+  return security || (config && !def?.sensitive);
 }
 
 /** Zod issues as "path: message" lines (empty = valid). */
@@ -59,9 +68,16 @@ export function SettingSaveBar<K extends SettingKey>({
   extraErrors?: string[];
 }) {
   const qc = useQueryClient();
+  const canEdit = useCanEditSetting(settingKey);
   const [open, setOpen] = useState(false);
   const dirty = JSON.stringify(value) !== JSON.stringify(base);
   const errors = [...issuesOf(settingKey, value), ...extraErrors];
+  if (!canEdit)
+    return (
+      <p className="mt-5 border-t border-border pt-4 text-small text-ink-muted">
+        You can look at this, but not change it.
+      </p>
+    );
   return (
     <div className="mt-5 flex flex-col gap-3 border-t border-border pt-4">
       {dirty && errors.length ? (

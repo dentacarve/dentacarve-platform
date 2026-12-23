@@ -45,7 +45,8 @@ export function fromRequest(r?: Partial<PushBroadcastRequest>): Draft {
     imageUrl: r?.imageUrl ?? '',
     destination: known ? (r?.link ?? '') : 'custom',
     customLink: known ? '' : (r?.link ?? ''),
-    kind: a.kind === 'org' || a.kind === 'user' ? 'all' : a.kind,
+    // One clinic / one person: keep the kind and make the sender pick again (never widen to everyone).
+    kind: a.kind,
     target: null,
     ios: !a.platforms?.length || a.platforms.includes('ios'),
     android: !a.platforms?.length || a.platforms.includes('android'),

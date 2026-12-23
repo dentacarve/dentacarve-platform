@@ -15,6 +15,7 @@ import {
   SettingMeta,
   SettingSaveBar,
   issuesOf,
+  useCanEditSetting,
   useGlobalSetting,
 } from '@/components/admin/global-setting';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
@@ -66,6 +67,7 @@ export function PaymentRouting() {
 }
 
 function Editor({ info }: { info: ReturnType<typeof useGlobalSetting<'payments.routing'>> }) {
+  const canEdit = useCanEditSetting('payments.routing');
   const [v, setV] = useState<Routing>(info.value);
   const setRule = (i: number, patch: Partial<Rule>) =>
     setV((x) => ({
@@ -102,134 +104,143 @@ function Editor({ info }: { info: ReturnType<typeof useGlobalSetting<'payments.r
             title="Rules"
             description="Match on currency, on the customer organisation's country, or both."
             actions={
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() =>
-                  setV((x) => ({
-                    ...x,
-                    rules: [...x.rules, { currency: 'USD', provider: 'STRIPE' }],
-                  }))
-                }
-              >
-                <Plus className="size-4" aria-hidden /> Add rule
-              </Button>
+              canEdit ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() =>
+                    setV((x) => ({
+                      ...x,
+                      rules: [...x.rules, { currency: 'USD', provider: 'STRIPE' }],
+                    }))
+                  }
+                >
+                  <Plus className="size-4" aria-hidden /> Add rule
+                </Button>
+              ) : null
             }
           />
-          {v.rules.length === 0 ? (
-            <EmptyState title="No rules: every payment uses the default provider" />
-          ) : (
-            <ol className="flex flex-col gap-2">
-              {v.rules.map((r, i) => (
-                <li
-                  key={i}
-                  className="grid grid-cols-[auto_1fr_1fr_1.2fr_auto] items-end gap-2 rounded-card border border-border bg-surface-raised p-3"
-                  data-testid={`rule-${i}`}
-                >
-                  <span className="pb-2.5 font-heading text-h-3 font-semibold text-ink-muted tabular-nums">
-                    {i + 1}
-                  </span>
-                  <Field label="Currency" htmlFor={`r-cur-${i}`}>
-                    <Input
-                      id={`r-cur-${i}`}
-                      className="font-mono uppercase"
-                      placeholder="any"
-                      maxLength={3}
-                      value={r.currency ?? ''}
-                      onChange={(e) =>
-                        setRule(i, {
-                          currency: e.target.value.toUpperCase().replace(/[^A-Z]/g, ''),
-                        })
-                      }
-                    />
-                  </Field>
-                  <Field label="Country" htmlFor={`r-cty-${i}`}>
-                    <Input
-                      id={`r-cty-${i}`}
-                      className="font-mono uppercase"
-                      placeholder="any"
-                      maxLength={2}
-                      value={r.country ?? ''}
-                      onChange={(e) =>
-                        setRule(i, { country: e.target.value.toUpperCase().replace(/[^A-Z]/g, '') })
-                      }
-                    />
-                  </Field>
-                  <Field label="Provider" htmlFor={`r-prov-${i}`}>
-                    <Select
-                      id={`r-prov-${i}`}
-                      value={r.provider}
-                      onChange={(e) => setRule(i, { provider: e.target.value as RoutedProvider })}
-                    >
-                      {PROVIDERS.map((p) => (
-                        <option key={p.code} value={p.code}>
-                          {p.label}
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
-                  <div className="flex gap-0.5 pb-0.5">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      aria-label={`Move rule ${i + 1} up`}
-                      disabled={i === 0}
-                      onClick={() => move(i, -1)}
-                    >
-                      <ArrowUp className="size-4" aria-hidden />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      aria-label={`Move rule ${i + 1} down`}
-                      disabled={i === v.rules.length - 1}
-                      onClick={() => move(i, 1)}
-                    >
-                      <ArrowDown className="size-4" aria-hidden />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      aria-label={`Remove rule ${i + 1}`}
-                      onClick={() =>
-                        setV((x) => ({ ...x, rules: x.rules.filter((_, k) => k !== i) }))
-                      }
-                    >
-                      <Trash2 className="size-4" aria-hidden />
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <Field label="Default provider" htmlFor="r-default" hint="Used when no rule matches.">
-              <Select
-                id="r-default"
-                value={v.defaultProvider}
-                onChange={(e) => setV({ ...v, defaultProvider: e.target.value as RoutedProvider })}
-              >
-                {PROVIDERS.map((p) => (
-                  <option key={p.code} value={p.code}>
-                    {p.label}
-                  </option>
+          <fieldset disabled={!canEdit} className="min-w-0">
+            {v.rules.length === 0 ? (
+              <EmptyState title="No rules: every payment uses the default provider" />
+            ) : (
+              <ol className="flex flex-col gap-2">
+                {v.rules.map((r, i) => (
+                  <li
+                    key={i}
+                    className="grid grid-cols-[auto_1fr_1fr_1.2fr_auto] items-end gap-2 rounded-card border border-border bg-surface-raised p-3"
+                    data-testid={`rule-${i}`}
+                  >
+                    <span className="pb-2.5 font-heading text-h-3 font-semibold text-ink-muted tabular-nums">
+                      {i + 1}
+                    </span>
+                    <Field label="Currency" htmlFor={`r-cur-${i}`}>
+                      <Input
+                        id={`r-cur-${i}`}
+                        className="font-mono uppercase"
+                        placeholder="any"
+                        maxLength={3}
+                        value={r.currency ?? ''}
+                        onChange={(e) =>
+                          setRule(i, {
+                            currency: e.target.value.toUpperCase().replace(/[^A-Z]/g, ''),
+                          })
+                        }
+                      />
+                    </Field>
+                    <Field label="Country" htmlFor={`r-cty-${i}`}>
+                      <Input
+                        id={`r-cty-${i}`}
+                        className="font-mono uppercase"
+                        placeholder="any"
+                        maxLength={2}
+                        value={r.country ?? ''}
+                        onChange={(e) =>
+                          setRule(i, {
+                            country: e.target.value.toUpperCase().replace(/[^A-Z]/g, ''),
+                          })
+                        }
+                      />
+                    </Field>
+                    <Field label="Provider" htmlFor={`r-prov-${i}`}>
+                      <Select
+                        id={`r-prov-${i}`}
+                        value={r.provider}
+                        onChange={(e) => setRule(i, { provider: e.target.value as RoutedProvider })}
+                      >
+                        {PROVIDERS.map((p) => (
+                          <option key={p.code} value={p.code}>
+                            {p.label}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                    <div className="flex gap-0.5 pb-0.5">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label={`Move rule ${i + 1} up`}
+                        disabled={i === 0}
+                        onClick={() => move(i, -1)}
+                      >
+                        <ArrowUp className="size-4" aria-hidden />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label={`Move rule ${i + 1} down`}
+                        disabled={i === v.rules.length - 1}
+                        onClick={() => move(i, 1)}
+                      >
+                        <ArrowDown className="size-4" aria-hidden />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label={`Remove rule ${i + 1}`}
+                        onClick={() =>
+                          setV((x) => ({ ...x, rules: x.rules.filter((_, k) => k !== i) }))
+                        }
+                      >
+                        <Trash2 className="size-4" aria-hidden />
+                      </Button>
+                    </div>
+                  </li>
                 ))}
-              </Select>
-            </Field>
-            <label className="flex items-center justify-between gap-4 self-center text-small">
-              <span>
-                <span className="font-semibold">Fall back to bank transfer</span>
-                <span className="block text-caption text-ink-muted">
-                  In production, when the routed provider has no keys or can’t charge the currency.
+              </ol>
+            )}
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <Field label="Default provider" htmlFor="r-default" hint="Used when no rule matches.">
+                <Select
+                  id="r-default"
+                  value={v.defaultProvider}
+                  onChange={(e) =>
+                    setV({ ...v, defaultProvider: e.target.value as RoutedProvider })
+                  }
+                >
+                  {PROVIDERS.map((p) => (
+                    <option key={p.code} value={p.code}>
+                      {p.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <label className="flex items-center justify-between gap-4 self-center text-small">
+                <span>
+                  <span className="font-semibold">Fall back to bank transfer</span>
+                  <span className="block text-caption text-ink-muted">
+                    In production, when the routed provider has no keys or can’t charge the
+                    currency.
+                  </span>
                 </span>
-              </span>
-              <Switch
-                label="Fall back to bank transfer"
-                checked={v.fallbackToBankTransfer}
-                onCheckedChange={(x) => setV({ ...v, fallbackToBankTransfer: x })}
-              />
-            </label>
-          </div>
+                <Switch
+                  label="Fall back to bank transfer"
+                  checked={v.fallbackToBankTransfer}
+                  onCheckedChange={(x) => setV({ ...v, fallbackToBankTransfer: x })}
+                />
+              </label>
+            </div>
+          </fieldset>
           <SettingSaveBar
             settingKey="payments.routing"
             value={v}

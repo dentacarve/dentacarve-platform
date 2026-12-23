@@ -377,6 +377,8 @@ export class PeopleAdminService {
       description: string | null;
       scope: 'PLATFORM' | 'ORGANIZATION';
       permissions: string[];
+      create?: boolean;
+      reason?: string;
     },
   ): Promise<RoleDto> {
     if (!/^[A-Z][A-Z0-9_]{1,40}$/.test(code))
@@ -393,6 +395,8 @@ export class PeopleAdminService {
       where: { code },
       include: { permissions: { include: { permission: true } } },
     });
+    if (before && body.create)
+      throw new AppError('CONFLICT', `A role called ${before.name} already exists`);
     if (before && before.scope !== body.scope)
       throw new AppError('PRECONDITION_FAILED', 'A role cannot change scope');
     const role = await this.prisma.$transaction(async (tx) => {
@@ -426,6 +430,7 @@ export class PeopleAdminService {
         ? { permissions: before.permissions.map((p) => p.permission.code).sort() }
         : null,
       after: { permissions: [...body.permissions].sort() },
+      reason: body.reason ?? null,
     });
     return this.roleDto(role.id);
   }
