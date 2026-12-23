@@ -40,7 +40,6 @@ export const common: Messages['common'] = {
   footer: {
     tagline:
       '{category} pour les laboratoires et cabinets dentaires. Nous livrons les fichiers de conception ; vous les imprimez ou les usinez.',
-    workingName: '{brand} est un nom provisoire.',
     services: 'Services',
     learnMore: 'En savoir plus',
     legal: 'Mentions légales',

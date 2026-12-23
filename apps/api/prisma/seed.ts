@@ -414,7 +414,7 @@ async function seedAdmin(roleIds: Map<string, string>): Promise<void> {
       data: {
         typeCode: 'INTERNAL',
         displayName: 'DentaCarve Platform',
-        legalName: 'DentaCarve (working name)',
+        legalName: 'DentaCarve',
         countryCode: 'IN',
         billingCurrency: 'INR',
         isInternal: true,

@@ -31,8 +31,6 @@ export const SITE = {
   locale: 'en_IN',
   /** Country where the design team works (used in copy and JSON-LD `areaServed` notes). */
   basedIn: 'India',
-  /** The brand is a working name until the founder confirms it. */
-  workingName: true,
 } as const;
 
 /** Absolute URL for a site path ("/pricing" → "https://…/pricing"). */

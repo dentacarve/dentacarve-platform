@@ -31,11 +31,6 @@ export async function SiteFooter() {
               {SITE.supportEmail}
             </a>
           </p>
-          {SITE.workingName ? (
-            <p className="mt-2 text-caption text-on-dark-muted">
-              {fmt(footer.workingName, { brand: SITE.name })}
-            </p>
-          ) : null}
           <div className="mt-5">
             <LanguageSwitcher />
           </div>

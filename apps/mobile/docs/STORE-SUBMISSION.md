@@ -13,7 +13,7 @@ paste into App Store Connect and the Play Console.
 | iOS privacy manifest | `ios/DentaCarve/PrivacyInfo.xcprivacy` |
 | Android signing | `android/app/build.gradle` (reads `DF_UPLOAD_*` from env or Gradle properties) |
 | Store listing copy | `fastlane/metadata/ios/…`, `fastlane/metadata/android/…` |
-| Screenshots | `fastlane/screenshots/ios/en-US/`, `fastlane/screenshots/android/en-US/phoneScreenshots/` (1496×2992, 2:1) |
+| Screenshots | `fastlane/screenshots/ios/en-US/`, `fastlane/screenshots/android/en-US/phoneScreenshots/` (1080×1920, 9:16) |
 | Upload lanes | `fastlane/Fastfile` |
 
 Placeholders still in use: `com.dentacarve.app` (bundle id + application id),
@@ -48,7 +48,7 @@ reviewer phone + code.
      the retention periods, the grace period, and the contact email).
    - `https://<domain>/terms` — Terms of Service.
    - `https://<domain>/support` — support page with an email address.
-   - `https://<domain>/account/delete` — **Google Play requires a web page**
+   - `https://<domain>/delete-account` — **Google Play requires a web page**
      where users can request deletion without the app (form or instructions +
      email). Apple requires the in-app path, which exists.
 5. **Mailboxes**: `support@` and `privacy@` on the domain.
@@ -170,11 +170,14 @@ data, names, phones or emails.
 | Data type (Apple) | Collected | Linked to user | Tracking | Purpose |
 | --- | --- | --- | --- | --- |
 | Contact Info → Name | Yes | Yes | No | App Functionality |
-| Contact Info → Email Address | Yes | Yes | No | App Functionality |
+| Contact Info → Email Address | Yes | Yes | No | App Functionality, Developer's Marketing (opt-in) |
 | Contact Info → Phone Number | Yes | Yes | No | App Functionality |
 | Health & Fitness → Health (dental scans, case notes, tooth chart) | Yes | Yes | No | App Functionality |
 | Purchases → Purchase History (cases, plans, credits, invoices) | Yes | Yes | No | App Functionality |
-| User Content → Other User Content (change requests, payment proofs) | Yes | Yes | No | App Functionality |
+| User Content → Photos or Videos (pictures sent to the designer) | Yes | Yes | No | App Functionality |
+| User Content → Audio Data (voice notes) | Yes | Yes | No | App Functionality |
+| User Content → Other User Content (chat, change requests, payment proofs) | Yes | Yes | No | App Functionality |
+| Identifiers → User ID | Yes | Yes | No | App Functionality, Analytics |
 | Identifiers → Device ID (push token when push is on; random analytics install id when analytics is on) | Yes | Yes | No | App Functionality, Analytics |
 | Usage Data → Product Interaction (screens opened, order / payment funnel steps; opt-in) | Yes | Yes | No | Analytics |
 | Diagnostics → Crash Data (in-house error reporting) | Yes | Yes | No | App Functionality |
@@ -182,9 +185,7 @@ data, names, phones or emails.
 Not collected: location, contacts, browsing/search history, financial info
 (card/UPI details go to Razorpay, which is the data controller for them —
 declare "Financial Info: No" unless the bank-transfer proof upload is treated
-as financial info by your privacy counsel), photos (the app uses the system
-file picker, no photo-library read access), audio, advertising data, other
-usage data.
+as financial info by your privacy counsel), advertising data, other usage data.
 
 Privacy Policy URL: `https://<domain>/privacy`.
 
@@ -195,7 +196,7 @@ Privacy Policy URL: `https://<domain>/privacy`.
   block cleartext — `res/xml/network_security_config.xml`).
 - Do you provide a way for users to request that their data be deleted?
   **Yes** — in-app (Account → Privacy & data → Delete account) and
-  `https://<domain>/account/delete`.
+  `https://<domain>/delete-account`.
 - Data shared with third parties: **No** (service providers acting for us —
   hosting, Razorpay payments, MSG91 SMS, Resend email — are "service
   providers", not sharing, under Play's definition).
@@ -207,8 +208,13 @@ Privacy Policy URL: `https://<domain>/privacy`.
 | Personal info → Phone number | Yes | Optional (phone or email) | App functionality, Account management |
 | Health and fitness → Health info (dental scans/notes) | Yes | Required for orders | App functionality |
 | Financial info → Purchase history | Yes | Required for orders | App functionality |
-| Messages / Other user-generated content | Yes | Optional | App functionality |
-| App info and performance → Crash logs | Yes | Required | App functionality (diagnostics) |
+| Personal info → User IDs | Yes | Required | App functionality, Analytics, Account management |
+| Messages → Other in-app messages | Yes | Optional | App functionality |
+| Photos and videos → Photos | Yes | Optional | App functionality |
+| Audio files → Voice or sound recordings | Yes | Optional | App functionality |
+| Files and docs | Yes | Required for orders | App functionality |
+| App activity → Other user-generated content | Yes | Optional | App functionality |
+| App info and performance → Crash logs | Yes | Required | Analytics (Google's word for diagnosing faults) |
 | Device or other IDs → Device ID (push token; random analytics install id) | Yes | Optional | App functionality, Analytics |
 | App activity → App interactions (screens, order / payment funnel steps) | Yes | Optional (opt-in toggle) | Analytics |
 
@@ -226,15 +232,15 @@ interaction + device id data (still "not used for tracking", "not shared").
 ## 7. Questionnaires
 
 **Age rating (Apple)** — all "None"; no unrestricted web access (WebViews only
-load our 3D viewer and Razorpay checkout); no gambling, contests, user
-messaging between users. Result: **4+**. Tick "Medical/treatment information:
+load our 3D viewer and Razorpay checkout); no gambling or contests.
+Messaging and Chat: **Yes** (dentist and designer). Result: **4+**. Tick "Medical/treatment information:
 None" — the app shares design files, not medical advice. Set *Made for Kids*:
 No.
 
 **Content rating (Play, IARC)** — category *Reference, News or Educational* →
 or *Utility/Productivity*; answer No to violence, sexuality, language,
-controlled substances, gambling, user interaction/sharing (no user-to-user
-chat), location sharing: No; digital purchases: Yes. Expect **Everyone /
+controlled substances, gambling, location sharing. Users can interact:
+**Yes** (chat between dentist and designer); digital purchases: Yes. Expect **Everyone /
 PEGI 3**.
 
 **Target audience (Play)**: 18+ only (professional users). Not designed for children.
@@ -271,20 +277,19 @@ or via the API:
 
 ```http
 PUT /v1/admin/settings/otp.reviewer
-{ "value": { "enabled": true, "identifier": "+91XXXXXXXXXX", "code": "XXXXXX" },
+{ "value": { "enabled": true, "identifier": "review@dentacarve.com", "code": "XXXXXX" },
   "reason": "App Store / Play review" }
 ```
 
 Steps:
-1. Create a dedicated reviewer clinic in production (sample cases in each
-   state: in design, awaiting approval, ready to download; a plan with credits
-   so "Covered by credits" shows). Use a number you control but that is not a
-   real customer.
-2. Enable `otp.reviewer` for that number with a 6-digit code **only while a
+1. Create the "Sample Dental Clinic" with
+   `apps/api/prisma/seed-store-review.ts` (cases in each state, plan credits,
+   no payments; safe to run again, it resets only that clinic).
+2. Enable `otp.reviewer` for review@dentacarve.com with a 6-digit code **only while a
    review is running**; disable it afterwards (setting is `sensitive`; needs
    `config.security.edit`).
-3. Put the number and code in `fastlane/metadata/ios/review_information/demo_user.txt`
-   / `demo_password.txt` and in Play Console → App access. The review notes in
+3. Type the email and code in App Store Connect → version page → Sign-In
+   Information and in Play Console → App content → Sign in details. Never commit the code. The review notes in
    `review_information/notes.txt` walk the reviewer through cases, 3D preview,
    approval, plan & credits, invoices, data export and account deletion.
 
@@ -329,13 +334,14 @@ Verified locally: with `otp.reviewer` enabled for the seeded demo dentist,
 - Icons: App Store 1024 (`fastlane/metadata/app_store_icon.png`, also inside
   the asset catalog), Play 512 (`…/android/en-US/images/icon.png`), Play
   feature graphic 1024×500 (`…/images/featureGraphic.png`).
-- Screenshots: 6.9" (1320×2868, iPhone 17 Pro Max), 6.5" (1284×2778, iPhone
-  14 Plus) and Android phone — see `fastlane/screenshots/`. Re-capture after
-  UI changes (status bar 9:41, full battery; reviewer clinic data).
+- Screenshots: iPhone 1206×2622 (App Store Connect scales them to the other
+  sizes; the app is iPhone only, so no iPad set) and Android 1080×1920. They are
+  framed pictures made from raw captures of the sample clinic (status bar 9:41).
+  Re-capture after UI changes.
   Capture recipe (simulator Release build pointed at a local API):
   `DF_API_URL=http://localhost:4000 xcodebuild … -configuration Release -sdk iphonesimulator`
   then `xcrun simctl status_bar <udid> override --time 9:41 --batteryState charged --batteryLevel 100`
-  and `xcrun simctl io <udid> screenshot fastlane/screenshots/ios/en-US/<n>_<screen>.png`.
+  and `xcrun simctl io <udid> screenshot <raw folder>/<screen>.png`.
   Note: a simulator build linked with `CODE_SIGNING_ALLOWED=NO` has no
   entitlements, so the Keychain refuses the session tokens (-34018) and sign-in
   shows "Couldn't verify the code". Build simulator binaries with signing
@@ -347,10 +353,8 @@ Verified locally: with `otp.reviewer` enabled for the seeded demo dentist,
   a clean status bar with `adb shell settings put global sysui_demo_allowed 1` and
   `adb shell am broadcast -a com.android.systemui.demo -e command enter` / `clock -e hhmm 0941` /
   `battery -e level 100 -e plugged false` / `network -e mobile hide` / `notifications -e visible false`,
-  and `adb exec-out screencap -p > fastlane/screenshots/android/en-US/phoneScreenshots/<n>_<screen>.png`.
-  Play rejects screenshots whose long side is more than 2x the short side; the
-  Pixel 10 Pro XL emulator is 1344x2992 (2.23:1), so pad each to 1496x2992
-  with brand deep teal: `sips -p 2992 1496 --padColor 134744 <file>`.
+  and `adb exec-out screencap -p > <raw folder>/<screen>.png`.
+  Play needs exactly 9:16 for phone pictures to be eligible for promotion.
   Reviewer/demo logins on a release build: `devCode` is never auto-filled
   outside `__DEV__`, so either use the `otp.reviewer` setting (then DELETE it)
   or sign in on a debug build.

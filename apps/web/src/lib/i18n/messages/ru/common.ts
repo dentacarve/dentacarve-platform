@@ -40,7 +40,6 @@ export const common: Messages['common'] = {
   footer: {
     tagline:
       '{category} для зуботехнических лабораторий и клиник. Мы передаём файлы дизайна, а печать или фрезеровку выполняете вы.',
-    workingName: '{brand} — рабочее название.',
     services: 'Услуги',
     learnMore: 'Подробнее',
     legal: 'Правовая информация',

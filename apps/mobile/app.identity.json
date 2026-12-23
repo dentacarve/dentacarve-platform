@@ -9,8 +9,8 @@
   "paths": {
     "privacy": "/privacy",
     "terms": "/terms",
-    "support": "/support",
+    "support": "/contact",
     "marketing": "/",
-    "accountDeletion": "/account/delete"
+    "accountDeletion": "/delete-account"
   }
 }
