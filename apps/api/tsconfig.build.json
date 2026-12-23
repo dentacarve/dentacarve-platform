@@ -1,0 +1,13 @@
+{
+  "extends": "@dd/config/tsconfig/node.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "noEmit": false,
+    "declaration": false,
+    "declarationMap": false,
+    "customConditions": [],
+    "types": ["node"]
+  },
+  "include": ["src"]
+}

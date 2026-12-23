@@ -1,0 +1,10 @@
+# Copy to <env>.tfvars (gitignored). No account ids or secrets belong here.
+region              = "ap-south-1"
+environment         = "staging"
+domain              = "dentaforge.example"
+acm_certificate_arn = "arn:aws:acm:ap-south-1:<account-id>:certificate/<id>"
+image_tag           = "<git-sha>"
+cors_origins        = ["https://app.dentaforge.example"]
+email_from          = "DentaCarve <no-reply@dentaforge.example>"
+alarm_email         = "ops@dentaforge.example"
+db_multi_az         = false

@@ -1,0 +1,28 @@
+# Never upload these with a deployment.
+# Real patient scans, secrets and local data
+/sample-data
+/.secrets
+.env
+.env.*
+/apps/api/.data
+# Internal documents (partner names, expenses) and research
+/docs
+/reports
+/research_notes
+/QUESTIONNAIRE.md
+/design
+# How-to videos stay on the founder's computer (later: YouTube / Instagram)
+/apps/web/public/help/videos
+/tools
+# Not needed to build the API, website or workers
+/apps/mobile/*
+!/apps/mobile/app.identity.json
+/infra
+node_modules
+dist
+.next
+.turbo
+.venv
+coverage
+test-results
+/apps/web/e2e

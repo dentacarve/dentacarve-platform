@@ -1,0 +1,1893 @@
+// DentaCarve data model (BRD §9). Rules:
+//  - Money: Int minor units + 3-letter currency. Never Float/Decimal for money.
+//  - Configurable vocabularies (case types, statuses, tiers, plans, roles,
+//    reason codes, org types) are DATA ROWS or String codes — not enums.
+//    Prisma enums are used only for truly fixed technical vocabularies.
+//  - Schema changes go through `prisma migrate dev` (never `db push`).
+//  - Partial unique indexes (verified identifiers) live in hand-written SQL
+//    migrations; see prisma/migrations/*_identifier_partial_unique.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────────── Fixed enums ─────────────────────────────
+
+enum IdentifierType {
+  PHONE
+  EMAIL
+}
+
+enum ScopeType {
+  GLOBAL
+  COUNTRY
+  PLAN
+  ORGANIZATION
+  ROLE
+  USER
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  DEAD
+  CANCELLED
+}
+
+enum LedgerEntryType {
+  GRANT
+  DEBIT
+  REFUND
+  EXPIRY
+  ROLLOVER
+  ADJUSTMENT
+}
+
+// ───────────────────────────── Identity ─────────────────────────────
+
+model User {
+  id                String    @id @default(cuid())
+  name              String?
+  countryCode       String?   @db.Char(2)
+  timeZone          String    @default("UTC")
+  locale            String    @default("en")
+  preferredCurrency String?   @db.Char(3)
+  /// ACTIVE | SUSPENDED | DELETED (data, validated in app)
+  status            String    @default("ACTIVE")
+  professional      Json?
+  notificationPrefs Json?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  deletedAt         DateTime?
+
+  identifiers       UserIdentifier[]
+  sessions          Session[]
+  memberships       Membership[]
+  pushDevices       PushDevice[]
+  notifications     Notification[]
+  designerProfile   DesignerProfile?
+  policyAcceptances PolicyAcceptance[]
+  deletionRequests  DeletionRequest[]
+  dataExports       DataExport[]
+}
+
+/// Phone (E.164) or email (lower-case). Uniqueness applies to VERIFIED rows
+/// only (partial unique index in SQL migration); unverified rows expire.
+model UserIdentifier {
+  id         String         @id @default(cuid())
+  userId     String
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       IdentifierType
+  value      String
+  verifiedAt DateTime?
+  isPrimary  Boolean        @default(false)
+  /// Unverified identifiers expire (FR-005, default 24 h).
+  expiresAt  DateTime?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  @@index([type, value])
+  @@index([userId])
+}
+
+model Session {
+  id            String         @id @default(cuid())
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// ios | android | web
+  platform      String
+  deviceId      String?
+  deviceName    String?
+  appVersion    String?
+  ip            String?
+  userAgent     String?
+  /// Last successful step-up OTP (FR-012).
+  stepUpAt      DateTime?
+  lastSeenAt    DateTime       @default(now())
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  revokedReason String?
+  createdAt     DateTime       @default(now())
+  refreshTokens RefreshToken[]
+  pushDevices   PushDevice[]
+
+  @@index([userId, revokedAt])
+}
+
+/// Rotating refresh tokens; reuse of a used token revokes the session (theft detection).
+model RefreshToken {
+  id           String    @id @default(cuid())
+  sessionId    String
+  session      Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  tokenHash    String    @unique
+  expiresAt    DateTime
+  usedAt       DateTime?
+  revokedAt    DateTime?
+  replacedById String?
+  createdAt    DateTime  @default(now())
+
+  @@index([sessionId])
+}
+
+/// Server-generated OTP; only the hash is stored. Session issued only after
+/// the server verifies the code itself (BR-36).
+model OtpChallenge {
+  id              String         @id @default(cuid())
+  identifierType  IdentifierType
+  identifierValue String
+  /// LOGIN | ADD_IDENTIFIER | CHANGE_IDENTIFIER | STEP_UP | MERGE
+  purpose         String
+  /// SMS | EMAIL
+  channel         String
+  /// MSG91 | RESEND | DEV
+  provider        String
+  codeHash        String
+  userId          String?
+  countryCode     String?        @db.Char(2)
+  attempts        Int            @default(0)
+  maxAttempts     Int            @default(5)
+  expiresAt       DateTime
+  consumedAt      DateTime?
+  providerRef     String?
+  ip              String?
+  createdAt       DateTime       @default(now())
+
+  @@index([identifierType, identifierValue, createdAt])
+  @@index([expiresAt])
+}
+
+/// Fixed-window counters and lockouts (ported from the earlier app RateLimit).
+model RateLimit {
+  id          String    @id @default(cuid())
+  key         String
+  action      String
+  count       Int       @default(1)
+  windowStart DateTime  @default(now())
+  lockedUntil DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([key, action])
+}
+
+// ───────────────────────────── Organisations & access ─────────────────────────────
+
+model Organization {
+  id                               String    @id @default(cuid())
+  /// Reference list ORG_TYPE (CLINIC, LAB, INDIVIDUAL, OTHER, INTERNAL)
+  typeCode                         String
+  displayName                      String
+  legalName                        String?
+  countryCode                      String    @db.Char(2)
+  billingCurrency                  String    @db.Char(3)
+  taxId                            String?
+  address                          Json?
+  /// ACTIVE | SUSPENDED | BLOCKED
+  status                           String    @default("ACTIVE")
+  /// PAY_PER_CASE | POSTPAID
+  paymentTerms                     String    @default("PAY_PER_CASE")
+  creditLimitMinor                 Int?
+  requireCardOrCreditsBeforeSubmit Boolean   @default(false)
+  preferences                      Json      @default("{}")
+  isInternal                       Boolean   @default(false)
+  createdByStaff                   Boolean   @default(false)
+  createdById                      String?
+  createdAt                        DateTime  @default(now())
+  updatedAt                        DateTime  @updatedAt
+  deletedAt                        DateTime?
+
+  memberships        Membership[]
+  orders             Order[]
+  cases              Case[]
+  subscriptions      Subscription[]
+  creditLedger       CreditLedger[]
+  payments           Payment[]
+  invoices           Invoice[]
+  scannerConnections ScannerConnection[] // Phase 4: integrations-ai
+
+  @@index([countryCode])
+}
+
+model Membership {
+  id             String       @id @default(cuid())
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  roleId         String
+  role           Role         @relation(fields: [roleId], references: [id])
+  /// INVITED | ACTIVE | REMOVED
+  status         String       @default("ACTIVE")
+  invitedById    String?
+  invitedAt      DateTime?
+  joinedAt       DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([userId, organizationId])
+  @@index([organizationId])
+}
+
+/// Pending invite to an identifier that may not have an account yet.
+model Invitation {
+  id              String         @id @default(cuid())
+  organizationId  String
+  identifierType  IdentifierType
+  identifierValue String
+  roleId          String
+  invitedById     String
+  expiresAt       DateTime
+  acceptedAt      DateTime?
+  revokedAt       DateTime?
+  createdAt       DateTime       @default(now())
+
+  @@index([identifierType, identifierValue])
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  code        String           @unique
+  name        String
+  description String?
+  /// PLATFORM | ORGANIZATION
+  scope       String
+  isSystem    Boolean          @default(false)
+  /// Monetary limits in minor units of USD, e.g. {"refundMinor": 10000}
+  limits      Json?
+  active      Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  permissions RolePermission[]
+  memberships Membership[]
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  code        String           @unique
+  description String
+  moduleCode  String
+  createdAt   DateTime         @default(now())
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permissionId String
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now())
+
+  @@id([roleId, permissionId])
+}
+
+model DesignerProfile {
+  id                String    @id @default(cuid())
+  userId            String    @unique
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isFreelancer      Boolean   @default(false)
+  skills            String[]
+  seniority         String?
+  shift             String?
+  capacityPerDay    Int?
+  /// Payout per credit in minor units (freelancers)
+  payoutRateMinor   Int?
+  payoutCurrency    String?   @db.Char(3)
+  agreementSignedAt DateTime?
+  accessExpiresAt   DateTime?
+  active            Boolean   @default(true)
+  /// IANA zone the shift is expressed in
+  timeZone          String    @default("Asia/Kolkata")
+  /// Shift window in minutes after local midnight (null = any time)
+  shiftStartMinute  Int?
+  shiftEndMinute    Int?
+  /// Max cases in production at once (claim / auto-assign cap)
+  maxActiveCases    Int       @default(3)
+  /// {"defaultPerCreditMinor": 30000, "byCaseType": {"CROWN": 30000}} (minor units of payoutCurrency)
+  rateCard          Json?
+  /// Round-robin cursor
+  lastAssignedAt    DateTime?
+  /// Chat moderation breaches (contact sharing / off-platform offers)
+  chatStrikes       Int       @default(0)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+/// Designer earnings ledger (append-only; reversals are negative rows).
+model DesignerEarning {
+  id              String    @id @default(cuid())
+  designerUserId  String
+  caseId          String?
+  designVersionId String?
+  /// CASE | ADJUSTMENT | REVERSAL
+  type            String
+  creditsCenti    Int       @default(0)
+  amountMinor     Int
+  currency        String    @db.Char(3)
+  /// PENDING | APPROVED | PAID | VOID
+  status          String    @default("PENDING")
+  note            String?
+  idempotencyKey  String?   @unique
+  paidAt          DateTime?
+  createdById     String?
+  createdAt       DateTime  @default(now())
+
+  @@index([designerUserId, createdAt])
+  @@index([caseId])
+}
+
+// ───────────────────────────── Catalogue & pricing ─────────────────────────────
+
+/// Generic reference lists (materials, machines, reason codes, org types…).
+model ReferenceListItem {
+  id           String   @id @default(cuid())
+  listCode     String
+  code         String
+  label        String
+  active       Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  meta         Json?
+  /// Per-language display text {"ar": {"name": "…"}, "fr": {…}, "ru": {…}} (English stays in the columns)
+  translations Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([listCode, code])
+}
+
+model CaseType {
+  id                       String   @id @default(cuid())
+  code                     String   @unique
+  name                     String
+  category                 String
+  /// PER_UNIT | PER_ARCH | PER_CASE
+  basis                    String
+  enabled                  Boolean  @default(true)
+  /// Credit weight in centi-credits (100 = 1 crown-equivalent)
+  creditWeightCenti        Int
+  eligibleTierCodes        String[]
+  /// InputSlot[] (see @dd/shared InputSlotSchema)
+  inputs                   Json
+  outputs                  Json?
+  minUnits                 Int?
+  maxUnits                 Int?
+  requiresConsecutiveTeeth Boolean  @default(false)
+  skill                    String?
+  /// NONE | DRAFT | ASSIST
+  aiExpectation            String   @default("NONE")
+  qcChecklist              Json?
+  regulatoryNotes          String?
+  icon                     String?
+  sortOrder                Int      @default(0)
+  /// Per-language display text {"ar": {"name": "…"}, "fr": {…}, "ru": {…}} (English stays in the columns)
+  translations             Json?
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  rxForms RxFormVersion[]
+  cases   Case[]
+}
+
+model RxFormVersion {
+  id           String    @id @default(cuid())
+  caseTypeId   String
+  caseType     CaseType  @relation(fields: [caseTypeId], references: [id])
+  version      Int
+  /// Form definition (fields, types, options, required, conditions)
+  schema       Json
+  publishedAt  DateTime?
+  /// Per-language Rx text {"ar": {"<fieldKey>.label": "…", "<fieldKey>.help": "…", "<fieldKey>.options.<value>": "…"}}
+  translations Json?
+  createdById  String?
+  createdAt    DateTime  @default(now())
+  cases        Case[]
+
+  @@unique([caseTypeId, version])
+}
+
+model TurnaroundTier {
+  id                 String   @id @default(cuid())
+  code               String   @unique
+  name               String
+  durationMinutes    Int
+  minDurationMinutes Int?
+  /// 24x7 | BUSINESS_HOURS | STAFFED_HOURS
+  calendar           String
+  timeZone           String   @default("UTC")
+  /// Staffed / business hours definition
+  availability       Json?
+  capacityLimit      Int?
+  /// HIDE | WAITLIST | SHOW_NEXT_SLOT
+  whenFull           String   @default("SHOW_NEXT_SLOT")
+  priceMultiplierBps Int      @default(10000)
+  /// Per-language display text {"ar": {"name": "…"}, "fr": {…}, "ru": {…}} (English stays in the columns)
+  translations       Json?
+  enabled            Boolean  @default(true)
+  sortOrder          Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  cases              Case[]
+}
+
+/// Versioned price book for one currency. Published versions are immutable.
+model PricingRuleSet {
+  id            String        @id @default(cuid())
+  code          String
+  version       Int
+  currency      String        @db.Char(3)
+  /// DRAFT | PUBLISHED | ARCHIVED
+  status        String        @default("DRAFT")
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  notes         String?
+  publishedAt   DateTime?
+  createdById   String?
+  createdAt     DateTime      @default(now())
+  rules         PricingRule[]
+
+  @@unique([code, version])
+  @@index([currency, status, effectiveFrom])
+}
+
+model PricingRule {
+  id              String         @id @default(cuid())
+  ruleSetId       String
+  ruleSet         PricingRuleSet @relation(fields: [ruleSetId], references: [id], onDelete: Cascade)
+  /// BASE | MODIFIER
+  kind            String
+  code            String?
+  label           String?
+  caseTypeCode    String?
+  tierCode        String?
+  planCode        String?
+  countryCode     String?        @db.Char(2)
+  organizationId  String?
+  /// PER_UNIT | PER_ARCH | PER_CASE (BASE)
+  basis           String?
+  unitAmountMinor Int?
+  minimumMinor    Int?
+  adjustmentBps   Int?
+  adjustmentMinor Int?
+  /// CASE | UNIT
+  fixedPer        String?
+  priority        Int            @default(0)
+  stackGroup      String?
+  minUnits        Int?
+  active          Boolean        @default(true)
+  createdAt       DateTime       @default(now())
+
+  @@index([ruleSetId, kind])
+}
+
+model TaxRule {
+  id            String    @id @default(cuid())
+  sellerEntity  String
+  /// Customer country (or * for any other)
+  countryCode   String
+  regionCode    String?
+  name          String
+  rateBps       Int
+  invoiceText   String?
+  /// e.g. {"split":[{"name":"CGST","bps":900},{"name":"SGST","bps":900}]}
+  components    Json?
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  active        Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+}
+
+model Promotion {
+  id                String    @id @default(cuid())
+  code              String    @unique
+  name              String
+  /// PERCENT | FIXED | FIRST_CASE_FREE | BONUS_CREDITS
+  type              String
+  valueBps          Int?
+  valueMinor        Int?
+  currency          String?   @db.Char(3)
+  bonusCreditsCenti Int?
+  eligibility       Json?
+  maxUses           Int?
+  maxUsesPerOrg     Int?
+  validFrom         DateTime?
+  validTo           DateTime?
+  active            Boolean   @default(false)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+// ───────────────────────────── Orders & cases ─────────────────────────────
+
+model Order {
+  id               String       @id @default(cuid())
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id])
+  /// WEB | MOBILE | ADMIN | SCANNER_CLOUD | WHATSAPP | EMAIL | API
+  channel          String
+  channelDetail    String?
+  createdById      String
+  onBehalfOfUserId String?
+  createdByStaff   Boolean      @default(false)
+  /// Client retry key ("<userId>:<Idempotency-Key header>") — same key returns the same order
+  idempotencyKey   String?      @unique
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  cases            Case[]
+}
+
+model Case {
+  id                   String             @id @default(cuid())
+  /// Human reference, e.g. DF-24812
+  reference            String             @unique
+  orderId              String
+  order                Order              @relation(fields: [orderId], references: [id])
+  organizationId       String
+  organization         Organization       @relation(fields: [organizationId], references: [id])
+  prescriberUserId     String?
+  /// RESTRICTED: never returned to designer/QC roles (FR-026/FR-178).
+  /// PHI: stored envelope-encrypted ("enc:v1:…", FieldCryptoService); legacy rows may be plaintext.
+  patientReference     String?
+  /// HMAC blind index of the patient reference (exact-match search without decrypting)
+  patientReferenceHash String?
+  endClientName        String?
+  /// Doctor's free-text comment entered with the upload (intake step)
+  intakeNote           String?
+  caseTypeId           String
+  caseType             CaseType           @relation(fields: [caseTypeId], references: [id])
+  rxFormVersionId      String?
+  rxFormVersion        RxFormVersion?     @relation(fields: [rxFormVersionId], references: [id])
+  rx                   Json               @default("{}")
+  tierId               String
+  tier                 TurnaroundTier     @relation(fields: [tierId], references: [id])
+  /// Status code from the workflow definition (string, not enum)
+  status               String             @default("DRAFT")
+  workflowDefinitionId String
+  workflowDefinition   WorkflowDefinition @relation(fields: [workflowDefinitionId], references: [id])
+  intakeChannel        String             @default("WEB")
+  // SLA
+  intakeAcceptedAt     DateTime?
+  slaDueAt             DateTime?
+  slaPausedSeconds     Int                @default(0)
+  slaPausedAt          DateTime?
+  slaStoppedAt         DateTime?
+  slaBreached          Boolean            @default(false)
+  // Price (snapshot is immutable once submitted; requotes append to priceHistory)
+  priceSnapshot        Json?
+  priceHistory         Json?
+  amountMinor          Int?
+  currency             String?            @db.Char(3)
+  creditsCenti         Int?
+  // Lifecycle
+  assignedDesignerId   String?
+  approvedVersionId    String?
+  submittedAt          DateTime?
+  approvedAt           DateTime?
+  paidAt               DateTime?
+  releasedAt           DateTime?
+  completedAt          DateTime?
+  cancelledAt          DateTime?
+  remakeOfCaseId       String?
+  createdById          String
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  teeth          CaseTooth[]
+  files          CaseFile[]
+  designVersions DesignVersion[]
+  revisions      Revision[]
+  comments       Comment[]
+  assignments    Assignment[]
+  qcReviews      QcReview[]
+  approvals      Approval[]
+  statusEvents   CaseStatusEvent[]
+  allocations    PaymentAllocation[]
+
+  @@index([organizationId, status])
+  @@index([organizationId, patientReferenceHash])
+  @@index([status, slaDueAt])
+  @@index([assignedDesignerId, status])
+  @@index([createdAt])
+  @@index([submittedAt]) // Phase 4: reports-infra
+  @@index([slaStoppedAt]) // Phase 4: reports-infra
+}
+
+model CaseTooth {
+  id     String @id @default(cuid())
+  caseId String
+  case   Case   @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  /// FDI tooth number (storage system)
+  fdi    Int
+  /// Reference list TOOTH_ROLE
+  role   String @default("PREP")
+
+  @@unique([caseId, fdi])
+}
+
+model CaseStatusEvent {
+  id         String   @id @default(cuid())
+  caseId     String
+  case       Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  fromStatus String?
+  toStatus   String
+  actorId    String?
+  /// USER | SYSTEM
+  actorType  String   @default("USER")
+  reasonCode String?
+  note       String?
+  requestId  String?
+  createdAt  DateTime @default(now())
+
+  @@index([caseId, createdAt])
+}
+
+model CaseFile {
+  id               String         @id @default(cuid())
+  caseId           String
+  case             Case           @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  designVersionId  String?
+  designVersion    DesignVersion? @relation(fields: [designVersionId], references: [id])
+  /// FileKind (fixed vocabulary in @dd/shared)
+  kind             String
+  /// Case-type input slot code (prep, opposing, bite…)
+  slot             String?
+  storageKey       String         @unique
+  /// RESTRICTED: original client file name (may contain patient name)
+  originalName     String?
+  /// De-identified display name (CaseRef_slot_n.ext)
+  displayName      String
+  contentType      String?
+  sizeBytes        BigInt
+  sha256           String?
+  deidentified     Boolean        @default(false)
+  /// Original (restricted) vs de-identified working copy
+  isOriginal       Boolean        @default(true)
+  derivedFromId    String?
+  /// PENDING | UPLOADED | FAILED | ABORTED
+  uploadStatus     String         @default("PENDING")
+  uploadId         String?
+  /// PENDING | CLEAN | INFECTED | SKIPPED
+  virusStatus      String         @default("PENDING")
+  /// PENDING | PROCESSING | READY | FAILED
+  processingStatus String         @default("PENDING")
+  meta             Json?
+  uploadedById     String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  deletedAt        DateTime?
+  scanAnalysis     ScanAnalysis? // Phase 4: integrations-ai
+
+  @@index([caseId, kind])
+}
+
+model DesignVersion {
+  id          String     @id @default(cuid())
+  caseId      String
+  case        Case       @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  number      Int
+  designerId  String
+  aiUsed      Boolean    @default(false)
+  aiTool      String?
+  aiCredits   Int?
+  checklist   Json?
+  notes       String?
+  /// DRAFT | SUBMITTED | QC_PASSED | QC_FAILED | PREVIEW_READY | APPROVED | SUPERSEDED
+  status      String     @default("DRAFT")
+  submittedAt DateTime?
+  createdAt   DateTime   @default(now())
+  files       CaseFile[]
+  previews    Preview[]
+  qcReviews   QcReview[]
+  comments    Comment[]
+  revisions   Revision[]
+  approvals   Approval[]
+
+  @@unique([caseId, number])
+}
+
+model Preview {
+  id              String        @id @default(cuid())
+  designVersionId String
+  designVersion   DesignVersion @relation(fields: [designVersionId], references: [id], onDelete: Cascade)
+  /// Protected asset storage keys (decimated GLB, margin overlay…)
+  assetKeys       Json
+  /// Protection settings used (C-31)
+  protection      Json
+  watermarkKey    String?
+  createdAt       DateTime      @default(now())
+}
+
+model Revision {
+  id              String        @id @default(cuid())
+  caseId          String
+  case            Case          @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  designVersionId String
+  designVersion   DesignVersion @relation(fields: [designVersionId], references: [id])
+  requestedById   String
+  categories      String[]
+  comment         String
+  rootCauseTag    String?
+  dueAt           DateTime?
+  resolvedAt      DateTime?
+  createdAt       DateTime      @default(now())
+  comments        Comment[]
+}
+
+/// Case thread message or 3D-pinned comment.
+model Comment {
+  id                String         @id @default(cuid())
+  caseId            String
+  case              Case           @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  designVersionId   String?
+  designVersion     DesignVersion? @relation(fields: [designVersionId], references: [id])
+  revisionId        String?
+  revision          Revision?      @relation(fields: [revisionId], references: [id])
+  authorId          String
+  body              String
+  /// Optional 3D anchor {meshId, position[3], normal[3], cameraPosition[3]}
+  anchor            Json?
+  /// CUSTOMER | INTERNAL
+  visibility        String         @default("CUSTOMER")
+  attachments       Json?
+  /// TEXT | VOICE | SYSTEM (chat message kind; VOICE → attachments[0] is a VOICE_NOTE CaseFile)
+  kind              String         @default("TEXT")
+  /// Chat moderation (contact sharing / off-platform offers): OK | WARN | BREACH
+  moderation        String         @default("OK")
+  /// Reason codes, e.g. PHONE, EMAIL, URL, UPI, SOCIAL_HANDLE, OFF_PLATFORM_OFFER, AI_FLAG
+  moderationReasons String[]       @default([])
+  /// Unmasked text as typed — admin only, never returned to the other party
+  originalBody      String?
+  /// AI moderation verdict {verdict, reasons, model, at}
+  aiVerdict         Json?
+  /// Hidden from the other party (BREACH); admin still sees it
+  hiddenAt          DateTime?
+  reviewedById      String?
+  reviewedAt        DateTime?
+  createdAt         DateTime       @default(now())
+  editedAt          DateTime?
+
+  @@index([caseId, createdAt])
+  @@index([moderation, createdAt])
+}
+
+model Approval {
+  id              String        @id @default(cuid())
+  caseId          String
+  case            Case          @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  designVersionId String
+  designVersion   DesignVersion @relation(fields: [designVersionId], references: [id])
+  approverId      String
+  ip              String?
+  device          String?
+  termsVersion    String?
+  createdAt       DateTime      @default(now())
+}
+
+model Assignment {
+  id           String    @id @default(cuid())
+  caseId       String
+  case         Case      @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  userId       String
+  /// DESIGNER | QC
+  role         String
+  assignedById String?
+  reason       String?
+  assignedAt   DateTime  @default(now())
+  acceptedAt   DateTime?
+  endedAt      DateTime?
+
+  @@index([userId, endedAt])
+  @@index([caseId])
+}
+
+model QcReview {
+  id              String        @id @default(cuid())
+  caseId          String
+  case            Case          @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  designVersionId String
+  designVersion   DesignVersion @relation(fields: [designVersionId], references: [id])
+  reviewerId      String
+  /// PASS | FAIL
+  result          String
+  checklist       Json?
+  reasonCodes     String[]
+  notes           String?
+  createdAt       DateTime      @default(now())
+}
+
+model RemakeRequest {
+  id             String   @id @default(cuid())
+  originalCaseId String
+  newCaseId      String?
+  requestedById  String
+  reasonCode     String
+  description    String?
+  evidence       Json?
+  /// DESIGN | SCAN | PREP | MANUFACTURING | OTHER
+  classification String?
+  classifiedById String?
+  outcome        String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model DownloadEvent {
+  id        String   @id @default(cuid())
+  fileId    String
+  caseId    String
+  userId    String
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([caseId, createdAt])
+}
+
+// ───────────────────────────── Billing ─────────────────────────────
+
+model Plan {
+  id                    String         @id @default(cuid())
+  code                  String
+  version               Int            @default(1)
+  name                  String
+  currency              String         @db.Char(3)
+  priceMinor            Int
+  /// MONTH | YEAR
+  period                String
+  includedCreditsCenti  Int
+  overageUnitMinor      Int?
+  rolloverPeriods       Int            @default(0)
+  defaultTierCode       String?
+  includedRushUpgrades  Int?
+  eligibleCaseTypeCodes String[]
+  perks                 String[]
+  /// Per-language display text {"ar": {"name": "…", "perks": "one perk per line"}, "fr": {…}} (English stays in the columns)
+  translations          Json?
+  /// PUBLIC | PRIVATE
+  visibility            String         @default("PUBLIC")
+  /// Private plan for one org
+  organizationId        String?
+  active                Boolean        @default(true)
+  sortOrder             Int            @default(0)
+  meta                  Json?
+  /// Price per currency {"INR": 2499900, "USD": 29900} (minor units); currency/priceMinor is the primary
+  prices                Json?
+  /// Discount on pay-per-case (overage) prices for subscribers, in bps
+  perCaseDiscountBps    Int?
+  /// Tiers covered by credits (empty = all eligible tiers)
+  includedTierCodes     String[]
+  /// Cap on rolled-over credits (null = no cap)
+  rolloverMaxCenti      Int?
+  /// Provider plan ids per currency, e.g. {"RAZORPAY": {"INR": "plan_X"}}
+  providerPlanIds       Json?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+  subscriptions         Subscription[]
+
+  @@unique([code, version])
+}
+
+model Subscription {
+  id                 String       @id @default(cuid())
+  organizationId     String
+  organization       Organization @relation(fields: [organizationId], references: [id])
+  planId             String
+  plan               Plan         @relation(fields: [planId], references: [id])
+  /// TRIALING | ACTIVE | PAST_DUE | PAUSED | CANCELLED
+  status             String
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  cancelAtPeriodEnd  Boolean      @default(false)
+  graceUntil         DateTime?
+  provider           String?
+  providerRef        String?
+  /// Billing currency (plan price in this currency)
+  currency           String?      @db.Char(3)
+  /// Scheduled plan change (downgrades at period end)
+  pendingPlanId      String?
+  cancelledAt        DateTime?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@index([organizationId, status])
+}
+
+/// Append-only unit/credit movements; balance = SUM(amountCenti) (FR-125).
+model CreditLedger {
+  id             String          @id @default(cuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id])
+  subscriptionId String?
+  caseId         String?
+  type           LedgerEntryType
+  /// Signed centi-credits (+grant, -debit)
+  amountCenti    Int
+  /// Bonus credits tracked separately for revenue reporting (FR-128)
+  isBonus        Boolean         @default(false)
+  expiresAt      DateTime?
+  reason         String?
+  createdById    String?
+  idempotencyKey String?         @unique
+  createdAt      DateTime        @default(now())
+
+  @@index([organizationId, createdAt])
+}
+
+model Payment {
+  id              String              @id @default(cuid())
+  organizationId  String
+  organization    Organization        @relation(fields: [organizationId], references: [id])
+  /// RAZORPAY | BANK_TRANSFER | CREDITS | STRIPE
+  provider        String
+  method          String?
+  /// Provider order / payment id, or bank-transfer reference (UTR)
+  providerRef     String?
+  providerOrderId String?
+  amountMinor     Int
+  currency        String              @db.Char(3)
+  feeMinor        Int?
+  /// CREATED | PENDING | AUTHORIZED | CAPTURED | VERIFYING | FAILED | REFUNDED | ORPHANED
+  status          String
+  idempotencyKey  String              @unique
+  verifiedById    String?
+  verifiedAt      DateTime?
+  metadata        Json?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  confirmedAt     DateTime?
+  /// CASES | SUBSCRIPTION | ORPHAN
+  purpose         String              @default("CASES")
+  subscriptionId  String?
+  /// Bank transfer: storage key of the uploaded proof (screenshot / PDF)
+  proofStorageKey String?
+  rejectedReason  String?
+  allocations     PaymentAllocation[]
+  refunds         Refund[]
+
+  @@unique([provider, providerRef])
+  @@index([organizationId, status])
+  @@index([confirmedAt]) // Phase 4: reports-infra
+}
+
+model PaymentAllocation {
+  id          String   @id @default(cuid())
+  paymentId   String
+  payment     Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  caseId      String?
+  case        Case?    @relation(fields: [caseId], references: [id])
+  invoiceId   String?
+  amountMinor Int
+  createdAt   DateTime @default(now())
+}
+
+model Refund {
+  id               String   @id @default(cuid())
+  paymentId        String
+  payment          Payment  @relation(fields: [paymentId], references: [id])
+  amountMinor      Int
+  currency         String   @db.Char(3)
+  reason           String
+  /// REQUESTED | APPROVED | PROCESSED | FAILED | REJECTED
+  status           String
+  requestedById    String
+  approvedById     String?
+  secondApproverId String?
+  providerRefundId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Invoice {
+  id              String       @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id])
+  /// INVOICE | CREDIT_NOTE
+  kind            String       @default("INVOICE")
+  /// Sequential per seller entity
+  number          String       @unique
+  sellerEntity    String
+  /// DRAFT | ISSUED | PAID | VOID
+  status          String
+  currency        String       @db.Char(3)
+  subtotalMinor   Int
+  taxMinor        Int
+  totalMinor      Int
+  lines           Json
+  taxBreakdown    Json?
+  exportLutText   String?
+  creditNoteForId String?
+  issuedAt        DateTime?
+  dueAt           DateTime?
+  paidAt          DateTime?
+  paymentId       String?
+  /// Indian financial year, e.g. 2026-27
+  financialYear   String?
+  /// Snapshot of seller / buyer details at issue time
+  seller          Json?
+  buyer           Json?
+  placeOfSupply   String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([organizationId, createdAt])
+  @@index([paymentId])
+}
+
+/// Gap-free sequential numbering per seller entity x financial year x kind (row-locked increment).
+model InvoiceSequence {
+  sellerEntity  String
+  financialYear String
+  /// INVOICE | CREDIT_NOTE | RECEIPT
+  kind          String
+  lastNumber    Int    @default(0)
+
+  @@id([sellerEntity, financialYear, kind])
+}
+
+/// Provider webhook idempotency (one row per provider event id).
+model WebhookEvent {
+  id          String    @id @default(cuid())
+  provider    String
+  eventId     String
+  type        String
+  /// RECEIVED | PROCESSED | IGNORED | FAILED
+  status      String
+  error       String?
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+
+  @@unique([provider, eventId])
+}
+
+// ───────────────────────────── Configuration centre ─────────────────────────────
+
+/// Typed settings: code default (@dd/shared SETTINGS) + DB override per scope.
+model Setting {
+  id          String    @id @default(cuid())
+  key         String
+  scopeType   ScopeType
+  /// '*' for GLOBAL, else country code / plan code / org id / role code / user id
+  scopeId     String
+  value       Json
+  version     Int       @default(1)
+  updatedById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([key, scopeType, scopeId])
+}
+
+model FeatureFlag {
+  id             String   @id @default(cuid())
+  key            String   @unique
+  description    String?
+  enabled        Boolean  @default(false)
+  rolloutPercent Int      @default(0)
+  /// {countries:[], plans:[], orgIds:[], roles:[], minAppVersion}
+  targeting      Json?
+  version        Int      @default(1)
+  updatedById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Module {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  enabled     Boolean  @default(true)
+  core        Boolean  @default(false)
+  phase       String?
+  dependsOn   String[]
+  manifest    Json?
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+/// Versioned workflow; running cases stay on the version they started with.
+model WorkflowDefinition {
+  id           String    @id @default(cuid())
+  code         String
+  version      Int
+  name         String
+  /// null = default for all case types
+  caseTypeCode String?
+  /// {initialStatus, statuses[], transitions[], steps[]} (@dd/shared WorkflowDefinitionSchema)
+  definition   Json
+  active       Boolean   @default(true)
+  publishedAt  DateTime?
+  createdById  String?
+  createdAt    DateTime  @default(now())
+  cases        Case[]
+
+  @@unique([code, version])
+}
+
+/// DB override of a code-default template (code registry + DB override).
+model NotificationTemplate {
+  id          String   @id @default(cuid())
+  eventCode   String
+  /// EMAIL | PUSH | IN_APP | SMS | WHATSAPP
+  channel     String
+  locale      String   @default("en")
+  subject     String?
+  body        String
+  version     Int      @default(1)
+  active      Boolean  @default(true)
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([eventCode, channel, locale])
+}
+
+/// In-app inbox.
+model Notification {
+  id             String                 @id @default(cuid())
+  userId         String
+  user           User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId String?
+  caseId         String?
+  eventCode      String
+  title          String
+  body           String
+  data           Json?
+  readAt         DateTime?
+  createdAt      DateTime               @default(now())
+  dispatches     NotificationDispatch[]
+
+  @@index([userId, readAt, createdAt])
+}
+
+/// Delivery log per channel (FR-156).
+model NotificationDispatch {
+  id               String        @id @default(cuid())
+  notificationId   String?
+  notification     Notification? @relation(fields: [notificationId], references: [id], onDelete: SetNull)
+  userId           String?
+  channel          String
+  eventCode        String
+  templateVersion  Int?
+  /// QUEUED | SENT | FAILED | SKIPPED
+  status           String
+  provider         String?
+  providerResponse Json?
+  attempts         Int           @default(0)
+  error            String?
+  createdAt        DateTime      @default(now())
+  sentAt           DateTime?
+
+  @@index([createdAt])
+}
+
+model PushDevice {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId  String?
+  session    Session?  @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  token      String    @unique
+  /// ios | android | web (string, no enum migration per new platform — the earlier app lesson)
+  platform   String
+  appVersion String?
+  lastSeenAt DateTime  @default(now())
+  disabledAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model PolicyDocument {
+  id                   String             @id @default(cuid())
+  /// TOS | PRIVACY | BAA | DPA | DESIGNER_AGREEMENT
+  code                 String
+  version              Int
+  title                String
+  body                 String
+  appliesTo            Json?
+  requiresReacceptance Boolean            @default(false)
+  publishedAt          DateTime?
+  createdAt            DateTime           @default(now())
+  acceptances          PolicyAcceptance[]
+
+  @@unique([code, version])
+}
+
+model PolicyAcceptance {
+  id               String         @id @default(cuid())
+  policyDocumentId String
+  policyDocument   PolicyDocument @relation(fields: [policyDocumentId], references: [id])
+  userId           String
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId   String?
+  ip               String?
+  createdAt        DateTime       @default(now())
+
+  @@unique([policyDocumentId, userId, organizationId])
+}
+
+// ───────────────────────────── Audit & monitoring ─────────────────────────────
+
+/// Append-only audit log for every entity (FR-170, §7.22).
+model AuditLog {
+  id              String   @id @default(cuid())
+  actorUserId     String?
+  /// USER | SYSTEM | SERVICE
+  actorType       String   @default("USER")
+  onBehalfOfOrgId String?
+  action          String
+  entityType      String
+  entityId        String?
+  before          Json?
+  after           Json?
+  reason          String?
+  requestId       String?
+  ip              String?
+  createdAt       DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorUserId, createdAt])
+  @@index([createdAt])
+}
+
+model ErrorEvent {
+  id          String   @id @default(cuid())
+  /// API | WEB | MOBILE | WORKER | GATEWAY
+  source      String
+  /// error | warn | fatal
+  level       String   @default("error")
+  message     String
+  stack       String?
+  /// Stable hash for grouping
+  fingerprint String
+  code        String?
+  requestId   String?
+  route       String?
+  method      String?
+  statusCode  Int?
+  userId      String?
+  release     String?
+  platform    String?
+  context     Json?
+  createdAt   DateTime @default(now())
+
+  @@index([fingerprint, createdAt])
+  @@index([createdAt])
+}
+
+/// Postgres job queue (FOR UPDATE SKIP LOCKED + leases + backoff + dead-letter).
+model Job {
+  id          String    @id @default(cuid())
+  type        String
+  payload     Json      @default("{}")
+  status      JobStatus @default(QUEUED)
+  priority    Int       @default(0)
+  runAt       DateTime  @default(now())
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(5)
+  lockedUntil DateTime?
+  lockedBy    String?
+  lastError   String?
+  /// Dedupe key: at most one QUEUED/RUNNING job per key (partial unique index in SQL migration)
+  dedupeKey   String?
+  result      Json?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  startedAt   DateTime?
+  completedAt DateTime?
+  runs        JobRun[]
+
+  @@index([status, runAt, priority])
+  @@index([dedupeKey])
+}
+
+/// Run log for jobs and crons.
+model JobRun {
+  id         String    @id @default(cuid())
+  jobId      String?
+  job        Job?      @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  jobType    String
+  cronName   String?
+  workerId   String?
+  attempt    Int       @default(1)
+  /// RUNNING | SUCCEEDED | FAILED
+  status     String
+  error      String?
+  durationMs Int?
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  @@index([jobType, startedAt])
+}
+
+// ───────────────────────────── Mobile OTA + version gate (ported from the earlier app) ─────────────────────────────
+
+/// One expo-updates release for a (channel, runtimeVersion, platform) slot. id is the update UUID.
+model OtaRelease {
+  id             String            @id @default(uuid()) @db.Uuid
+  channel        String            @default("production")
+  runtimeVersion String
+  /// ios | android
+  platform       String
+  /// UPDATE | ROLLBACK (rollBackToEmbedded directive)
+  kind           String            @default("UPDATE")
+  /// DRAFT | PUBLISHED | ARCHIVED
+  status         String            @default("DRAFT")
+  /// Sticky canary: devices with bucket < percent get it
+  rolloutPercent Int               @default(100)
+  /// Monotonic per slot
+  sequence       Int
+  metadata       Json?
+  extra          Json?
+  message        String?
+  gitCommit      String?
+  createdById    String?
+  publishedById  String?
+  publishedAt    DateTime?
+  archivedAt     DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  assets         OtaReleaseAsset[]
+
+  @@unique([channel, runtimeVersion, platform, sequence])
+  @@index([channel, runtimeVersion, platform, status])
+}
+
+model OtaReleaseAsset {
+  id            String     @id @default(cuid())
+  releaseId     String     @db.Uuid
+  release       OtaRelease @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  /// Content-addressed storage key (ota/assets/<sha256hex>)
+  storageKey    String
+  /// base64url(sha256) — expo-updates integrity hash
+  hash          String
+  /// md5 hex — expo-updates asset key
+  key           String
+  contentType   String
+  fileExtension String
+  isLaunchAsset Boolean    @default(false)
+  sizeBytes     Int?
+
+  @@index([releaseId])
+}
+
+/// Native build gate per (platform, channel): soft update prompt + forced minimum build.
+model AppVersionGate {
+  id                String    @id @default(cuid())
+  platform          String
+  channel           String    @default("production")
+  latestBuild       Int       @default(0)
+  latestVersionName String?
+  /// Store listing is live (a force can only point at a live build)
+  latestIsLive      Boolean   @default(false)
+  liveConfirmedAt   DateTime?
+  minSupportedBuild Int       @default(0)
+  storeUrl          String?
+  message           String?
+  updatedById       String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@unique([platform, channel])
+}
+
+// ─── Phase 3: data rights, PHI access audit, alerts ─────────────────────────
+
+/// Account deletion request (GDPR Art. 17 / DPDP s.12 / App Store 5.1.1(v)).
+/// Executed by the hourly cron once scheduledFor passes; at most one REQUESTED
+/// row per user (partial unique index in the migration).
+model DeletionRequest {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// REQUESTED | CANCELLED | COMPLETED | BLOCKED
+  status       String    @default("REQUESTED")
+  reason       String?
+  scheduledFor DateTime
+  requestedAt  DateTime  @default(now())
+  cancelledAt  DateTime?
+  completedAt  DateTime?
+  /// Why execution was blocked (e.g. last owner of an organisation with active cases)
+  error        String?
+
+  @@index([status, scheduledFor])
+  @@index([userId, requestedAt])
+}
+
+/// Data export (GDPR Art. 15/20, DPDP s.11): async job writes a ZIP to private storage.
+model DataExport {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// QUEUED | READY | FAILED | EXPIRED
+  status      String    @default("QUEUED")
+  storageKey  String?
+  sizeBytes   BigInt?
+  expiresAt   DateTime?
+  error       String?
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
+}
+
+/// Append-only consent history (terms / privacy version accepted, marketing opt-in/out).
+/// No FK: consent evidence outlives account anonymisation.
+model ConsentRecord {
+  id        String   @id @default(cuid())
+  userId    String
+  /// TERMS | PRIVACY | MARKETING | (data, validated in @dd/shared)
+  kind      String
+  /// Policy version the user saw (null for opt-ins without a document)
+  version   String?
+  granted   Boolean
+  /// signup | settings | web | ios | android
+  source    String?
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, kind, createdAt])
+}
+
+/// Who viewed / downloaded which patient-derived data (HIPAA §164.312(b), FR-216, BR-19).
+model PhiAccessLog {
+  id             String   @id @default(cuid())
+  userId         String
+  organizationId String
+  caseId         String
+  fileId         String?
+  /// CASE_VIEW | PREVIEW_VIEW | FILE_LINK | BUNDLE | EXPORT
+  action         String
+  ip             String?
+  requestId      String?
+  createdAt      DateTime @default(now())
+
+  @@index([caseId, createdAt])
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}
+
+/// Configurable alert rule (FR-194). Evaluated by the hourly cron (:30).
+model AlertRule {
+  id              String       @id @default(cuid())
+  code            String       @unique
+  name            String
+  /// ERROR_SPIKE | SLA_BREACH | FAILED_JOBS | WEBHOOK_FAILURES | WORKER_UNREACHABLE | DB_LATENCY
+  kind            String
+  enabled         Boolean      @default(true)
+  /// Fires when the measured value is >= threshold
+  threshold       Int
+  windowMinutes   Int          @default(60)
+  params          Json         @default("{}")
+  /// EMAIL | IN_APP
+  channels        String[]     @default(["EMAIL", "IN_APP"])
+  /// Same rule + dedupe key is not re-sent within this many minutes
+  cooldownMinutes Int          @default(180)
+  lastEvaluatedAt DateTime?
+  lastValue       Int?
+  lastFiredAt     DateTime?
+  updatedById     String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  events          AlertEvent[]
+}
+
+model AlertEvent {
+  id        String    @id @default(cuid())
+  ruleId    String
+  rule      AlertRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  /// rule code + subject (e.g. error fingerprint) — the cooldown key
+  dedupeKey String
+  value     Int
+  message   String
+  channels  String[]
+  createdAt DateTime  @default(now())
+
+  @@index([dedupeKey, createdAt])
+  @@index([createdAt])
+}
+
+// ── Phase 4: integrations-ai ──
+
+/// A customer organisation's account on a scanner cloud (3Shape, Medit, iTero, Dexis, share-link / email-in, MOCK).
+model ScannerConnection {
+  id                String               @id @default(cuid())
+  organizationId    String
+  organization      Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// MOCK | THREESHAPE | MEDIT | ITERO | DEXIS | SHARE_LINK
+  connector         String
+  /// ACTIVE | NEEDS_REAUTH | ERROR | DISCONNECTED
+  status            String               @default("ACTIVE")
+  externalAccountId String
+  displayName       String?
+  /// Envelope-encrypted JSON token set / API key (FieldCryptoService, field "ScannerConnection.credentials")
+  credentials       String?
+  tokenExpiresAt    DateTime?
+  scopes            String[]             @default([])
+  /// Provider sync cursor (opaque)
+  cursor            String?
+  /// HMAC blind index of the per-connection inbound token (email-in address / webhook path)
+  inboundTokenHash  String?              @unique
+  lastSyncAt        DateTime?
+  lastSyncStatus    String?
+  lastError         String?
+  createdById       String
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  disconnectedAt    DateTime?
+  imports           ScannerImport[]
+  syncLogs          IntegrationSyncLog[]
+
+  @@unique([organizationId, connector, externalAccountId])
+  @@index([connector, status])
+}
+
+/// One incoming order/scan set from a scanner cloud; deduped by (organization, connector, externalId).
+model ScannerImport {
+  id                    String            @id @default(cuid())
+  connectionId          String
+  connection            ScannerConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  organizationId        String
+  connector             String
+  externalId            String
+  /// RESTRICTED + encrypted (vendor patient name/ref), field "ScannerImport.patientRef"
+  patientRef            String?
+  /// Non-PHI label, e.g. "Crown 36 · 3 files"
+  title                 String?
+  scannedAt             DateTime?
+  /// NEW | IMPORTING | IMPORTED | ATTACHED | FAILED | IGNORED
+  status                String            @default("NEW")
+  caseId                String?
+  /// [{externalFileId, name, kind, sizeBytes, fileId?}]
+  files                 Json              @default("[]")
+  teeth                 Int[]             @default([])
+  suggestedCaseTypeCode String?
+  error                 String?
+  pushedBackAt          DateTime?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+
+  @@unique([organizationId, connector, externalId])
+  @@index([connectionId, status])
+  @@index([caseId])
+}
+
+/// Run log for connector syncs (poll / webhook / manual / connect).
+model IntegrationSyncLog {
+  id             String             @id @default(cuid())
+  connectionId   String?
+  connection     ScannerConnection? @relation(fields: [connectionId], references: [id], onDelete: SetNull)
+  organizationId String?
+  connector      String
+  /// POLL | WEBHOOK | MANUAL | CONNECT | EMAIL_IN | SHARE_LINK
+  trigger        String
+  /// SUCCEEDED | PARTIAL | FAILED | SKIPPED
+  status         String
+  found          Int                @default(0)
+  imported       Int                @default(0)
+  deduped        Int                @default(0)
+  error          String?
+  durationMs     Int?
+  startedAt      DateTime           @default(now())
+  finishedAt     DateTime?
+
+  @@index([connector, startedAt])
+  @@index([connectionId, startedAt])
+  @@index([startedAt])
+}
+
+/// Automatic scan pre-check of one uploaded mesh (worker /api/analyze or the in-process basic analyser).
+model ScanAnalysis {
+  id                       String    @id @default(cuid())
+  fileId                   String    @unique
+  file                     CaseFile  @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  caseId                   String
+  /// PENDING | RUNNING | DONE | FAILED | SKIPPED
+  status                   String    @default("PENDING")
+  /// worker | in-process
+  engine                   String?
+  score                    Int?
+  /// OK | WARN | BLOCK (from admin thresholds at analysis time)
+  verdict                  String?
+  /// UPPER | LOWER | BOTH | UNKNOWN
+  jaw                      String?
+  toothRegions             Int?
+  summary                  String?
+  issues                   Json?
+  report                   Json?
+  suggestedCaseTypeCode    String?
+  estimatedDesignerMinutes Int?
+  error                    String?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+  completedAt              DateTime?
+
+  @@index([caseId])
+}
+
+/// AI first-draft / prep package for a case (AiDraftProvider output).
+model AiDraft {
+  id            String    @id @default(cuid())
+  caseId        String    @unique
+  /// NONE | LOCAL_PREP | DENTBIRD | THREESHAPE_AUTOMATE …
+  provider      String
+  /// PENDING | RUNNING | READY | FAILED | SKIPPED
+  status        String    @default("PENDING")
+  /// {files:[{fileId, sourceFileId, kind}], report:{…}, notes:[…]}
+  output        Json?
+  externalRef   String?
+  error         String?
+  requestedById String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  completedAt   DateTime?
+}
+
+// ── Phase 4: reports-infra ──
+
+/// Background admin report runs (the earlier app `Report` queue pattern, improved: the job
+/// queue claims with leases, and the file lives in private storage instead of
+/// a bytes column). The row stays after expiry for audit.
+model ReportRun {
+  id             String    @id @default(cuid())
+  /// AdminReportType (REVENUE | CASE_VOLUME | SLA | DESIGNER_PRODUCTIVITY | CUSTOMERS)
+  type           String
+  /// csv | pdf
+  format         String
+  /// ReportQuery: { from, to, groupBy, currency? }
+  params         Json
+  /// QUEUED | RUNNING | READY | FAILED | EXPIRED
+  status         String    @default("QUEUED")
+  requestedById  String
+  emailWhenReady Boolean   @default(true)
+  storageKey     String?
+  fileName       String?
+  sizeBytes      Int?
+  error          String?
+  startedAt      DateTime?
+  completedAt    DateTime?
+  expiresAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([requestedById, createdAt])
+  @@index([status, expiresAt])
+}
+
+// ── Event layer: first-party analytics (the earlier app AnalyticsSession / AnalyticsEvent) ──
+
+/// One visit (web: 30 min idle ends it; app: server-issued id per launch/idle).
+/// The session-level touch is frozen at creation. Click ids are stored only
+/// with marketing consent. No raw UA, IP or PII — coarse buckets only.
+model AnalyticsSession {
+  id           String   @id @default(cuid())
+  /// Device-stable random visitor id (not personal data on its own).
+  anonymousId  String
+  userId       String?
+  orgId        String?
+  /// web | ios | android
+  platform     String
+  utmSource    String?
+  utmMedium    String?
+  utmCampaign  String?
+  utmTerm      String?
+  utmContent   String?
+  gclid        String?
+  fbclid       String?
+  msclkid      String?
+  liFatId      String?
+  referrerHost String?
+  landingPath  String?
+  uaBrowser    String?
+  uaOs         String?
+  uaDevice     String?
+  appVersion   String?
+  /// Marketing consent at session start (click ids kept only when true).
+  marketing    Boolean  @default(false)
+  startedAt    DateTime @default(now())
+  lastSeenAt   DateTime @default(now())
+
+  @@index([anonymousId, startedAt])
+  @@index([userId, startedAt])
+  @@index([startedAt])
+}
+
+/// Product/marketing event. `eventId` dedupes client retries and repeated
+/// server emissions (server events use a deterministic id, e.g.
+/// "srv:order_submitted:<caseId>"). Properties are whitelisted by
+/// @dd/shared ANALYTICS_EVENTS — ids, codes, numbers only.
+model AnalyticsEvent {
+  id               String   @id @default(cuid())
+  eventId          String   @unique
+  name             String
+  /// AnalyticsCategory (MARKETING | NAVIGATION | AUTH | ORDER | DESIGN | PAYMENT | DELIVERY | INTEGRATION | OPERATIONS)
+  category         String
+  /// web | ios | android | server
+  source           String
+  sessionId        String?
+  anonymousId      String?
+  userId           String?
+  orgId            String?
+  /// Redacted path / screen (ids → :id, never query strings)
+  path             String?
+  properties       Json     @default("{}")
+  catalogueVersion Int
+  occurredAt       DateTime
+  receivedAt       DateTime @default(now())
+
+  @@index([name, occurredAt])
+  @@index([occurredAt])
+  @@index([category, occurredAt])
+  @@index([sessionId])
+  @@index([userId, occurredAt])
+  @@index([orgId, occurredAt])
+}
+
+/// First- and last-touch acquisition persisted at sign-up (and copied to the
+/// first organisation the user creates). Deleted when the account is anonymised.
+model MarketingAttribution {
+  id                String    @id @default(cuid())
+  userId            String    @unique
+  orgId             String?
+  anonymousId       String?
+  firstSource       String?
+  firstMedium       String?
+  firstCampaign     String?
+  firstTerm         String?
+  firstContent      String?
+  firstReferrerHost String?
+  firstLandingPath  String?
+  firstGclid        String?
+  firstFbclid       String?
+  firstAt           DateTime?
+  lastSource        String?
+  lastMedium        String?
+  lastCampaign      String?
+  lastTerm          String?
+  lastContent       String?
+  lastReferrerHost  String?
+  lastLandingPath   String?
+  lastGclid         String?
+  lastFbclid        String?
+  lastAt            DateTime?
+  /// web | ios | android
+  signupPlatform    String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([orgId])
+  @@index([firstSource, firstMedium])
+  @@index([createdAt])
+}
+
+// ===========================
+// EXPENSES (founders' spend ledger) — copied from the earlier app
+// ===========================
+// Partner-shared company spend (domain, expo stall, hosting...). Mirrors
+// the earlier app's Expense / ExpenseOption / ExpenseEditHistory: dropdown values are
+// stored as label strings (not FKs) so renaming or hiding an option never
+// orphans historical rows, and a CSV export stays human-readable.
+// No relation to User on purpose (actor ids are denormalised strings).
+
+/// Which admin-editable dropdown an ExpenseOption feeds.
+enum ExpenseOptionField {
+  CATEGORY
+  PAID_BY
+  PAYMENT_MODE
+  VENDOR
+}
+
+enum ExpenseStatus {
+  PENDING
+  PAID
+}
+
+model Expense {
+  id           String        @id @default(cuid())
+  /// Calendar date of the spend (independent of createdAt).
+  date         DateTime      @db.Date
+  /// ExpenseOption(CATEGORY).label, e.g. "Domain & hosting".
+  category     String
+  /// What was bought, e.g. "Domain registration".
+  item         String
+  /// Vendor / detail, e.g. "dentacarve.com".
+  vendor       String?
+  amountMinor  Int
+  currency     String        @default("INR") @db.Char(3)
+  /// ExpenseOption(PAID_BY).label, e.g. "Partner 1". Null while PENDING (not paid yet).
+  paidBy       String?
+  /// PENDING = committed but not paid yet (e.g. expo stall booked); PAID = money left.
+  status       ExpenseStatus @default(PAID)
+  /// When a PENDING expense falls due.
+  dueDate      DateTime?     @db.Date
+  /// When it was actually paid (set by "Mark as paid").
+  paidAt       DateTime?
+  /// ExpenseOption(PAYMENT_MODE).label, e.g. "UPI".
+  paymentMode  String?
+  /// Paid out of a partner's pocket; the company owes it back until settled.
+  reimbursable Boolean       @default(true)
+  settledAt    DateTime?
+  settledNote  String?
+  notes        String?
+  receiptKey   String?
+  receiptName  String?
+  receiptType  String?
+  receiptSize  Int?
+  /// MANUAL | CSV
+  source       String        @default("MANUAL")
+  /// Stable hash of an imported CSV row, so re-importing a file is a no-op.
+  importKey    String?       @unique
+  createdById  String?
+  updatedById  String?
+  deletedAt    DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  editHistory ExpenseEditHistory[]
+
+  @@index([date])
+  @@index([category])
+  @@index([paidBy])
+  @@index([reimbursable, settledAt])
+  @@index([deletedAt])
+  @@index([status])
+}
+
+/// Audit trail per expense: CREATED / UPDATED / SETTLED / DELETED with
+/// { field, from, to } triples (the earlier app pattern).
+model ExpenseEditHistory {
+  id        String   @id @default(cuid())
+  expenseId String
+  expense   Expense  @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actorName String?
+  editType  String
+  changes   Json
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([expenseId])
+  @@index([createdAt])
+}
+
+model ExpenseOption {
+  id        String             @id @default(cuid())
+  field     ExpenseOptionField
+  label     String
+  isActive  Boolean            @default(true)
+  sortOrder Int                @default(0)
+  /// PAID_BY only: the company's own account (never "owed back", never split).
+  isCompany Boolean            @default(false)
+  /// PAID_BY only: partner's share of joint costs in basis points (0 = not a partner).
+  shareBps  Int                @default(0)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  @@unique([field, label])
+  @@index([field, isActive])
+}

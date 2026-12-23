@@ -1,0 +1,7 @@
+{
+  "awakeMinutesPerDay": 120,
+  "suspendSeconds": 300,
+  "approvedBy": "founder",
+  "reviewedOn": "2026-12-12",
+  "reason": "Launch baseline. One hourly cron at :30 (apps/api /v1/internal/cron/hourly) = 24 compute wakes x 5-minute suspend window = 120 awake minutes/day. Exact-time work goes through QStash, not tighter crons. Raising this number needs a new name, date and reason here."
+}

@@ -1,0 +1,32 @@
+name: Set up DentaCarve workspace
+description: >
+  pnpm (version pinned by package.json "packageManager") + Node from .nvmrc with
+  the pnpm store cached, then `pnpm install --frozen-lockfile`. Optionally builds
+  packages/* (tsup dist + design-token CSS) for jobs that consume their dist.
+
+inputs:
+  build-packages:
+    description: 'Also run `turbo run build` for packages/* after install'
+    required: false
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    # No `version:` here on purpose — pnpm/action-setup v4 fails when it differs
+    # from package.json "packageManager" (pnpm@9.15.9), which is the single pin.
+    - uses: pnpm/action-setup@v4
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile
+
+    - name: Build shared packages
+      if: ${{ inputs.build-packages == 'true' }}
+      shell: bash
+      run: pnpm exec turbo run build --filter="./packages/*"

@@ -1,0 +1,27 @@
+# Keep build contexts small and secret-free.
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/coverage
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.data
+**/test-results
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.p8
+**/*.p12
+**/*.keystore
+apps/mobile/ios
+apps/mobile/android
+apps/mobile/node_modules
+infra/terraform/.terraform
+infra/terraform/*.tfstate*
+.git
+reports
+research_notes
+design

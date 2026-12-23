@@ -1,0 +1,51 @@
+{
+  "name": "@dd/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "DentaCarve web: designer workspace + admin dashboard (Phase 2), customer portal (Phase 3).",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src e2e test",
+    "test": "vitest run",
+    "smoke": "playwright test",
+    "clean": "rm -rf .next"
+  },
+  "dependencies": {
+    "@dd/api-client": "workspace:*",
+    "@dd/design-tokens": "workspace:*",
+    "@dd/shared": "workspace:*",
+    "@react-three/fiber": "^9.8.2",
+    "@tanstack/react-query": "^5.100.1",
+    "@xyflow/react": "^13.1.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "fflate": "^0.8.4",
+    "lucide-react": "^1.91.0",
+    "next": "16.5.1",
+    "radix-ui": "^1.8.4",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "recharts": "^3.11.3",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "three": "^0.187.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@dd/config": "workspace:*",
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "extends": "@dd/config/tsconfig/library.json",
+  "include": ["src", "test", "tsup.config.ts"]
+}

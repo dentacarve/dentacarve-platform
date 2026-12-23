@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<resources>
+  <!-- forest 950 = design token color.surfaceDarkDeep -->
+  <color name="splashscreen_background">#04221C</color>
+</resources>

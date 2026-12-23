@@ -1,0 +1,116 @@
+name: Post native release
+
+# Runs after a native build is uploaded to a store (called by native-ios.yml /
+# native-android.yml; also dispatchable). Ported from the earlier app. On
+# ubuntu-latest — the same environment ota-publish.yml and mobile-fingerprint.yml
+# compute fingerprints in, so hashes match:
+#   1. Persist the shipped marketing version (apps/mobile/version.json) and
+#      commit the platform's fingerprint baseline
+#      (apps/mobile/fingerprints/<channel>.<platform>.fingerprint) with
+#      [skip ci], so OTA resumes for the shipped runtime.
+#   2. Update the API's version gate (PUT /v1/admin/app-versions/:platform) so
+#      the version check reports the new build as latest. It keeps the
+#      existing minSupportedBuild and sets latestIsLive=false — forcing an
+#      update / marking the build live stays a deliberate admin action.
+#      Skipped with a warning when DD_API_URL / DD_ADMIN_TOKEN are unset.
+#
+# Secrets (GitHub Environment named after the channel: development / production):
+#   DD_API_URL, DD_ADMIN_TOKEN  — as in ota-publish.yml
+# Variables (optional, repo or environment):
+#   IOS_STORE_URL, ANDROID_STORE_URL — store links shown by the force-update screen
+#
+# Note: pushes the baseline commit to the branch the build ran on with
+# GITHUB_TOKEN; branch protection on main must allow github-actions[bot]
+# (or commit the baseline by hand from the job summary).
+
+on:
+  workflow_call:
+    inputs:
+      platform: { required: true, type: string }
+      channel: { required: true, type: string }
+      build: { required: true, type: string }
+      versionName: { required: true, type: string }
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Platform'
+        type: choice
+        options: [ios, android]
+        required: true
+      channel:
+        description: 'Channel'
+        type: choice
+        options: [development, production]
+        required: true
+      build:
+        description: 'Native build number'
+        type: string
+        required: true
+      versionName:
+        description: 'Marketing version (e.g. 0.1.0)'
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  post:
+    name: Baseline + version gate (${{ inputs.channel }}/${{ inputs.platform }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.channel }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-workspace
+
+      - name: Persist app version + commit fingerprint baseline
+        env:
+          PLATFORM: ${{ inputs.platform }}
+          CHANNEL: ${{ inputs.channel }}
+          VERSION_NAME: ${{ inputs.versionName }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          node apps/mobile/scripts/version.js "$VERSION_NAME"
+          CUR=$(.github/scripts/mobile-fingerprint.sh "$PLATFORM")
+          FILE="apps/mobile/fingerprints/${CHANNEL}.${PLATFORM}.fingerprint"
+          mkdir -p "$(dirname "$FILE")"
+          echo "$CUR" > "$FILE"
+          echo "### Baseline $CHANNEL/$PLATFORM = \`$CUR\` (app $VERSION_NAME)" >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$FILE" apps/mobile/version.json
+          if git diff --cached --quiet; then
+            echo "Baseline + app version already current for $CHANNEL/$PLATFORM."
+            exit 0
+          fi
+          git commit -m "chore(release): $CHANNEL/$PLATFORM baseline + app version $VERSION_NAME [skip ci]"
+          # The branch moves while a native build runs; rebase and retry
+          # (the commit only touches these two files, so the rebase is clean).
+          for i in 1 2 3; do
+            if git push origin "HEAD:$BRANCH"; then exit 0; fi
+            echo "push rejected (branch moved) — rebase and retry $i/3"
+            git fetch origin "$BRANCH"
+            git rebase "origin/$BRANCH" || { git rebase --abort; exit 1; }
+            sleep $((i * 5))
+          done
+          echo "::error::Could not push the baseline to $BRANCH. Commit $FILE = $CUR by hand."
+          exit 1
+
+      - name: Update version gate
+        env:
+          PLATFORM: ${{ inputs.platform }}
+          CHANNEL: ${{ inputs.channel }}
+          BUILD: ${{ inputs.build }}
+          VERSION_NAME: ${{ inputs.versionName }}
+          STORE_URL: ${{ inputs.platform == 'ios' && vars.IOS_STORE_URL || vars.ANDROID_STORE_URL }}
+          DD_API_URL: ${{ secrets.DD_API_URL }}
+          DD_ADMIN_TOKEN: ${{ secrets.DD_ADMIN_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DD_API_URL:-}" ] || [ -z "${DD_ADMIN_TOKEN:-}" ]; then
+            echo "::warning::DD_API_URL / DD_ADMIN_TOKEN not set for '$CHANNEL' — version gate not updated. Set it in the admin OTA screen."
+            exit 0
+          fi
+          node .github/scripts/set-version-gate.mjs

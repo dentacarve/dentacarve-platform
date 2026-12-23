@@ -1,0 +1,66 @@
+name: Mobile fingerprint
+
+# Lightweight PR check: does this change touch the NATIVE runtime of the app?
+# Compares the @expo/fingerprint of ios + android with the committed baselines
+# in apps/mobile/fingerprints/<channel>.<platform>.fingerprint (written by
+# post-native-release.yml after each store build). Never fails — a native
+# change is legitimate, it just means OTA can't ship it: a new store build
+# (native-ios.yml / native-android.yml) is needed before ota-publish.yml can
+# publish for that platform again.
+#
+# No repository secrets are needed.
+
+on:
+  pull_request:
+    branches: [main, development]
+    paths:
+      - 'apps/mobile/**'
+      - 'pnpm-lock.yaml'
+      - '.github/scripts/mobile-fingerprint.sh'
+  workflow_dispatch: {}
+
+concurrency:
+  group: mobile-fingerprint-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  fingerprint:
+    name: Native fingerprint drift (warning only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-workspace
+
+      - name: Compare with shipped baselines
+        env:
+          # PRs into main ship on the production channel; everything else development.
+          TARGET: ${{ github.base_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ "$TARGET" = "main" ]; then CHANNEL=production; else CHANNEL=development; fi
+          {
+            echo "### Native fingerprint — channel \`$CHANNEL\`"
+            echo ""
+            echo "| Platform | Current | Baseline | Result |"
+            echo "|---|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for PLATFORM in ios android; do
+            CUR=$(.github/scripts/mobile-fingerprint.sh "$PLATFORM")
+            FILE="apps/mobile/fingerprints/${CHANNEL}.${PLATFORM}.fingerprint"
+            BASE=""
+            if [ -f "$FILE" ]; then BASE=$(tr -d '[:space:]' < "$FILE"); fi
+            if [ -z "$BASE" ]; then
+              RESULT="no baseline (no store build shipped yet)"
+              echo "::warning::No fingerprint baseline for $CHANNEL/$PLATFORM ($FILE). OTA is blocked until a store build ships."
+            elif [ "$CUR" = "$BASE" ]; then
+              RESULT="JS-only — OTA-able"
+            else
+              RESULT="NATIVE change — needs a store build"
+              echo "::warning::Native change for $CHANNEL/$PLATFORM: fingerprint $CUR != baseline $BASE. OTA cannot deliver this; run native-$PLATFORM.yml after merge."
+            fi
+            echo "| $PLATFORM | \`${CUR:0:12}\` | \`${BASE:0:12}\` | $RESULT |" >> "$GITHUB_STEP_SUMMARY"
+          done

@@ -1,0 +1,16 @@
+DentaCarve is a B2B tool for dentists and dental labs: they upload intraoral scans and our in-house designers return CAD design files. We do not manufacture or sell physical goods, and nothing in the app diagnoses or treats patients.
+
+HOW TO SIGN IN (no password; one-time code)
+1. On the first screen keep "Phone", country India (+91), and enter the demo number from the "User name" field.
+2. Tap "Send code". No SMS is sent for this review account; type the fixed code from the "Password" field.
+3. The account is a demo clinic with sample cases in every state.
+
+WHAT TO TRY
+- Cases tab: open a case marked "Awaiting approval" → "View 3D design" → rotate/zoom → "Approve".
+- Approve & pay: the demo clinic has plan credits, so approved cases show "Covered by credits" and no payment is taken.
+- New (+): the order wizard. Uploading a scan needs an STL file in the Files app; you can skip upload and review the remaining steps.
+- Account → Plan & credits, Invoices & receipts (PDF).
+- Account → Privacy & data → Delete account: explains the 30-day grace period, takes an optional reason and signs out. Signing in again within 30 days shows "Cancel deletion request".
+- Account → Privacy & data → Download my data: exports the account data as a file.
+
+Payments: clinics pay for a professional, human-performed design service for their business (Razorpay / bank transfer, India). [FOUNDER: confirm the guideline 3.1.3 position before submitting; see docs/STORE-SUBMISSION.md section 7.]

@@ -1,0 +1,16 @@
+{
+  "$comment": "Single source of app identity for stores + native projects. Placeholders until the founder owns the domain / developer accounts. After editing run: node scripts/apply-app-identity.js (syncs ios/, android/, app.json). Version lives in version.json.",
+  "displayName": "DentaCarve",
+  "iosBundleId": "com.dentaforge.app",
+  "androidApplicationId": "com.dentaforge.app",
+  "domain": "dentacarve.com",
+  "supportEmail": "support@dentacarve.com",
+  "privacyEmail": "privacy@dentacarve.com",
+  "paths": {
+    "privacy": "/privacy",
+    "terms": "/terms",
+    "support": "/support",
+    "marketing": "/",
+    "accountDeletion": "/account/delete"
+  }
+}

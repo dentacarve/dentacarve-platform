@@ -1,0 +1,28 @@
+node_modules
+dist
+build
+.next
+.turbo
+coverage
+pnpm-lock.yaml
+apps/api/prisma/migrations
+design
+reports
+research_notes
+docs/*.docx
+tools
+QUESTIONNAIRE.md
+docs
+
+# Native projects and their build caches (formatted by Xcode / Gradle, not Prettier)
+apps/mobile/ios
+apps/mobile/android
+**/.cxx
+# Generated from packages/gateway-routes — a test checks it matches byte for byte
+infra/krakend/krakend.json
+# Local data, secrets and test output
+**/.data
+**/.secrets
+**/test-results
+**/playwright-report
+**/.expo

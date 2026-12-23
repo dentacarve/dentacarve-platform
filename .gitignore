@@ -1,0 +1,104 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# env & secrets (only *.example files are committed)
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.p8
+*.p12
+*.keystore
+!debug.keystore
+google-services.json
+GoogleService-Info.plist
+
+# build outputs
+dist/
+build/
+out/
+.next/
+coverage/
+*.tsbuildinfo
+.turbo/
+.vercel/
+.wrangler/
+.expo/
+web-build/
+
+# React Native / iOS / Android
+ios/Pods/
+ios/build/
+**/ios/Pods/
+**/ios/build/
+**/ios/*.xcworkspace/xcuserdata/
+**/android/.gradle/
+**/android/build/
+**/android/app/build/
+**/android/.cxx/
+**/android/local.properties
+*.hprof
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / editors
+.DS_Store
+.idea/
+*.swp
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Cloudflare Worker local secrets
+.dev.vars
+
+# Local storage driver (uploaded case files in development)
+apps/api/.data/
+
+# Local signing keys and release binaries
+.secrets/
+**/.secrets/
+*.jks
+*.aab
+*.apk
+*.ipa
+*.dSYM.zip
+vendor/bundle/
+**/fastlane/report.xml
+**/fastlane/Preview.html
+**/fastlane/test_output/
+
+# terraform (infra/terraform)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# Real clinical sample cases (patient scans) — never commit
+sample-data/real-cases/
+
+# how-to video pipeline: work files
+tools/howto/.work/
+
+# How-to videos stay on the founder's computer (later: YouTube / Instagram)
+apps/web/public/help/videos/
+
+# This repository is public: business plans, research, partner notes, expenses and
+# team manuals stay on the founder's computer.
+/docs/
+/reports/
+/research_notes/
+/QUESTIONNAIRE.md
+/design/

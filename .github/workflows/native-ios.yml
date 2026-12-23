@@ -1,0 +1,176 @@
+name: iOS native build
+
+# Manually triggered build + upload of a NATIVE iOS build (ported from the earlier
+# app). Use it when a change is native (mobile-fingerprint / ota-publish say
+# the fingerprint differs) — OTA can't deliver native changes.
+#
+#   track = testflight → `fastlane ios beta`    (OTA target: development)
+#   track = appstore   → `fastlane ios release` (OTA target: production; only from main)
+#
+# Signing: the Apple Distribution certificate (.p12) goes into a temporary
+# keychain; fastlane's get_provisioning_profile creates/fetches the App Store
+# profile with the App Store Connect API key. Nothing account-specific is in
+# the repo — every id below comes from secrets.
+#
+# Required repo secrets (placeholders — set in Settings → Secrets → Actions):
+#   IOS_DIST_CERT_BASE64     base64 of the Apple Distribution certificate .p12
+#   IOS_DIST_CERT_PASSWORD   the .p12 export password
+#   ASC_API_KEY_P8_BASE64    base64 of the App Store Connect API key (AuthKey_<id>.p8)
+#   ASC_KEY_ID               App Store Connect API key id
+#   ASC_ISSUER_ID            App Store Connect issuer id
+#   FASTLANE_TEAM_ID         Apple Developer team id
+# Optional:
+#   FASTLANE_APPLE_ID                 Apple ID (Appfile reads it when set)
+#   GOOGLE_SERVICE_INFO_PLIST_BASE64  base64 of Firebase GoogleService-Info.plist (push);
+#                                     without it the app builds with push log-only
+# After upload, post-native-release.yml commits the fingerprint baseline and
+# updates the version gate (needs DD_API_URL / DD_ADMIN_TOKEN in the channel's
+# GitHub Environment; optional var IOS_STORE_URL).
+#
+# Build number = unix-epoch-minutes (apps/mobile/scripts/next-build-number.js).
+
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: 'Where to publish'
+        type: choice
+        options: [testflight, appstore]
+        default: testflight
+      bump:
+        description: 'App version bump (semver)'
+        type: choice
+        options: [none, patch, minor, major]
+        default: none
+
+concurrency:
+  group: ios-native-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build + upload (${{ inputs.track }})
+    # Match the local toolchain (Xcode 26.x), as in the earlier app.
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: '120'
+      FASTLANE_SKIP_UPDATE_CHECK: '1'
+    outputs:
+      build: ${{ steps.bn.outputs.build }}
+      channel: ${{ steps.bn.outputs.channel }}
+      version: ${{ steps.bump.outputs.version }}
+    steps:
+      # An App Store build carries OTA target = production and reaches real
+      # customers: it must be cut from main. TestFlight can run from any branch.
+      - name: Guard — App Store builds only from main
+        if: ${{ inputs.track == 'appstore' && github.ref_name != 'main' }}
+        env:
+          REF: ${{ github.ref_name }}
+        run: |
+          echo "::error::App Store builds (track=appstore) must run from 'main', not '$REF'."
+          exit 1
+
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-workspace
+
+      - name: Compute build number + channel
+        id: bn
+        env:
+          TRACK: ${{ inputs.track }}
+        run: |
+          echo "build=$(node apps/mobile/scripts/next-build-number.js)" >> "$GITHUB_OUTPUT"
+          if [ "$TRACK" = "appstore" ]; then
+            echo "channel=production" >> "$GITHUB_OUTPUT"
+          else
+            echo "channel=development" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Resolve app version (optional bump)
+        id: bump
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: echo "version=$(node apps/mobile/scripts/version.js "$BUMP")" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Ruby (fastlane)
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+          working-directory: apps/mobile
+
+      - name: Install CocoaPods
+        working-directory: apps/mobile/ios
+        run: pod install
+
+      - name: Firebase config (optional)
+        env:
+          GOOGLE_SERVICE_INFO_PLIST_BASE64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICE_INFO_PLIST_BASE64" ]; then
+            echo "$GOOGLE_SERVICE_INFO_PLIST_BASE64" | base64 -d > apps/mobile/ios/DentaForge/GoogleService-Info.plist
+          else
+            echo "::notice::No GOOGLE_SERVICE_INFO_PLIST_BASE64 — building without Firebase (push log-only)."
+          fi
+
+      - name: Import Apple Distribution certificate into a temp keychain
+        env:
+          IOS_DIST_CERT_BASE64: ${{ secrets.IOS_DIST_CERT_BASE64 }}
+          IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+        run: |
+          set -euo pipefail
+          CERT_PATH="$RUNNER_TEMP/dist.p12"
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+          KP=$(openssl rand -hex 16)
+          echo "$IOS_DIST_CERT_BASE64" | base64 -d > "$CERT_PATH"
+          security create-keychain -p "$KP" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KP" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$IOS_DIST_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KP" "$KEYCHAIN_PATH" >/dev/null
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
+          rm -f "$CERT_PATH"
+
+      - name: Write App Store Connect API key
+        env:
+          ASC_API_KEY_P8_BASE64: ${{ secrets.ASC_API_KEY_P8_BASE64 }}
+        run: echo "$ASC_API_KEY_P8_BASE64" | base64 -d > "$RUNNER_TEMP/asc-api-key.p8"
+
+      - name: Build IPA + upload
+        working-directory: apps/mobile
+        env:
+          LANE: ${{ inputs.track == 'appstore' && 'release' || 'beta' }}
+          BUILD_NUMBER: ${{ steps.bn.outputs.build }}
+          MARKETING_VERSION: ${{ steps.bump.outputs.version }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_PATH: ${{ runner.temp }}/asc-api-key.p8
+          FASTLANE_TEAM_ID: ${{ secrets.FASTLANE_TEAM_ID }}
+          FASTLANE_APPLE_ID: ${{ secrets.FASTLANE_APPLE_ID }}
+        run: bundle exec fastlane ios "$LANE"
+
+      - name: Dump raw xcodebuild log on failure
+        if: failure()
+        run: tail -200 ~/Library/Logs/gym/DentaForge-DentaForge.log 2>/dev/null || echo "(no gym log found)"
+
+      - name: Clean up signing material
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/app-signing.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/asc-api-key.p8"
+
+  post_release:
+    name: Post release
+    needs: build
+    permissions:
+      contents: write
+    uses: ./.github/workflows/post-native-release.yml
+    with:
+      platform: ios
+      channel: ${{ needs.build.outputs.channel }}
+      build: ${{ needs.build.outputs.build }}
+      versionName: ${{ needs.build.outputs.version }}
+    secrets: inherit

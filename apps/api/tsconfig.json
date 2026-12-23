@@ -1,0 +1,10 @@
+{
+  "extends": "@dd/config/tsconfig/node.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "../..",
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["src", "test", "prisma/*.ts", "scripts"]
+}

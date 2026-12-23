@@ -1,0 +1,171 @@
+name: Migration check
+
+# PRs that touch the Prisma schema or migrations:
+#   1. drift     — `prisma migrate deploy` on an EMPTY Postgres 17 (every
+#                  migration applies cleanly from zero), then
+#                  `prisma migrate diff --from-migrations … --to-schema-datamodel
+#                  … --exit-code` fails if schema.prisma changed without a
+#                  migration (or a migration doesn't match the schema).
+#   2. destructive — scans migration.sql files ADDED by the PR for
+#                  DROP TABLE / DROP COLUMN / ALTER COLUMN … TYPE / TRUNCATE /
+#                  DELETE FROM / RENAME, and refuses edits/deletes of migrations
+#                  that already exist on the base branch (they may already be
+#                  applied on Neon). Either fails unless the PR carries the label
+#                  `allow-destructive-migration` — adding/removing the label
+#                  re-runs this workflow.
+#
+# Partial unique indexes and CHECK constraints live only in hand-written SQL
+# (Prisma can't express them); Prisma ignores them when diffing, so they do not
+# show up as drift. Never `prisma db push`.
+#
+# No repository secrets are needed.
+
+on:
+  pull_request:
+    branches: [main, development]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+    paths:
+      - 'apps/api/prisma/**'
+      - '.github/workflows/migration-check.yml'
+  workflow_dispatch: {}
+
+concurrency:
+  group: migration-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    name: Migrations apply + no schema drift
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dd_migrate
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dd_migrate
+      SHADOW_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dd_shadow
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-workspace
+
+      - name: Create shadow database
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -c 'CREATE DATABASE dd_shadow'
+
+      - name: prisma migrate deploy (empty database)
+        working-directory: apps/api
+        run: pnpm exec prisma migrate deploy
+
+      - name: prisma migrate diff — migrations vs schema.prisma
+        working-directory: apps/api
+        run: |
+          set +e
+          pnpm exec prisma migrate diff \
+            --from-migrations prisma/migrations \
+            --to-schema-datamodel prisma/schema.prisma \
+            --shadow-database-url "$SHADOW_DATABASE_URL" \
+            --script --exit-code > "$RUNNER_TEMP/drift.sql"
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/drift.sql"
+          if [ "$code" -eq 2 ]; then
+            echo "::error::schema.prisma differs from the migrations. Create one: pnpm --filter @dd/api exec prisma migrate dev --name <change>"
+            {
+              echo "### Schema drift"
+              echo ""
+              echo "schema.prisma has changes no migration produces. SQL needed to catch up:"
+              echo ""
+              echo '```sql'
+              cat "$RUNNER_TEMP/drift.sql"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          exit "$code"
+
+      # Belt and braces: the database the migrations actually produced also
+      # matches the schema (catches hand-edited SQL that diverges).
+      - name: prisma migrate diff — migrated database vs schema.prisma
+        working-directory: apps/api
+        run: |
+          pnpm exec prisma migrate diff \
+            --from-url "$DATABASE_URL" \
+            --to-schema-datamodel prisma/schema.prisma \
+            --script --exit-code
+
+  destructive:
+    name: Destructive migration scan
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan migrations changed by this PR
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          ALLOWED: ${{ contains(github.event.pull_request.labels.*.name, 'allow-destructive-migration') }}
+        run: |
+          set -euo pipefail
+          MIGRATIONS='apps/api/prisma/migrations'
+          PATTERN='DROP[[:space:]]+TABLE|DROP[[:space:]]+COLUMN|ALTER[[:space:]]+COLUMN[[:space:]].*[[:space:]]TYPE[[:space:]]|ALTER[[:space:]]+COLUMN[[:space:]].*[[:space:]]SET[[:space:]]+DATA[[:space:]]+TYPE|TRUNCATE|DELETE[[:space:]]+FROM|RENAME'
+          found=0
+
+          # Existing migrations may already be applied on Neon: never edit them.
+          edited=$(git diff --name-only --diff-filter=MDR "$BASE_SHA"...HEAD -- "$MIGRATIONS" | grep -E '/migration\.sql$' || true)
+          if [ -n "$edited" ]; then
+            found=1
+            while IFS= read -r f; do
+              echo "::error file=$f::An existing migration was modified, renamed or deleted. Add a NEW migration instead."
+            done <<< "$edited"
+          fi
+
+          added=$(git diff --name-only --diff-filter=A "$BASE_SHA"...HEAD -- "$MIGRATIONS" | grep -E '/migration\.sql$' || true)
+          echo "Added migrations:"; echo "${added:-  (none)}"
+          if [ -n "$added" ]; then
+            while IFS= read -r f; do
+              # Strip -- comments so documentation of a past change doesn't trip it.
+              hits=$(sed -e 's/--.*$//' "$f" | grep -n -i -E "$PATTERN" || true)
+              if [ -n "$hits" ]; then
+                found=1
+                while IFS= read -r h; do
+                  echo "::error file=$f,line=${h%%:*}::Destructive statement: ${h#*:}"
+                done <<< "$hits"
+              fi
+            done <<< "$added"
+          fi
+
+          if [ "$found" -eq 0 ]; then
+            echo "No destructive or edited migrations."
+            exit 0
+          fi
+          {
+            echo "### Destructive / edited migration"
+            echo ""
+            echo "This PR drops, retypes, renames or deletes data, or edits an applied migration."
+            echo "Prefer expand → migrate data → contract across releases. If it is intended"
+            echo "(and a Neon branch/backup was taken), add the label \`allow-destructive-migration\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$ALLOWED" = "true" ]; then
+            echo "::warning::Destructive migration allowed by label 'allow-destructive-migration'."
+            exit 0
+          fi
+          echo "::error::Destructive migration without the 'allow-destructive-migration' label."
+          exit 1

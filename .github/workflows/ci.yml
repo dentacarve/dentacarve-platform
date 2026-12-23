@@ -1,0 +1,138 @@
+name: CI
+
+# Every push / PR to main + development:
+#   typecheck  — `pnpm typecheck` (turbo: TS packages + python compileall)
+#   lint       — `pnpm lint`
+#   test       — `pnpm test` against a throwaway Postgres 17 (API vitest
+#                global setup runs `prisma migrate deploy` + seed on it) and
+#                Python 3.11 for workers/python pytest
+#   web-build  — `next build` for apps/web
+#   db-cost    — Neon compute-cost gate (scripts/check-db-cost.ts), ported from
+#                the earlier app. Separate job so a failure reads as "database
+#                cost", not as a red test.
+#
+# No repository secrets are needed: every value below is a CI-only placeholder.
+
+on:
+  push:
+    branches: [main, development]
+  pull_request:
+    branches: [main, development]
+  workflow_dispatch: {}
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: '1'
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-workspace
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            workers/python/requirements.txt
+            workers/python/requirements-dev.txt
+      # @dd/workers-python typecheck = `python -m compileall` inside its .venv.
+      - run: pnpm typecheck
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-workspace
+      - run: pnpm lint
+
+  test:
+    name: Test (Postgres 17 + Python 3.11)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dentaforge_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # apps/api/test/e2e/global-setup.ts runs `prisma migrate deploy` + seed
+      # against TEST_DATABASE_URL (real migrations, never db push).
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dentaforge_test
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dentaforge_test
+      DISABLE_INPROCESS_SCHEDULER: 'true'
+      # JWT / file-URL secrets have dev fallbacks outside production; storage,
+      # payments, OTP, push and email fall back to local stand-ins when unset.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-workspace
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            workers/python/requirements.txt
+            workers/python/requirements-dev.txt
+      # workers/python/scripts/py.sh creates workers/python/.venv from
+      # requirements-dev.txt with `python3` (3.11 above) on first use.
+      - name: Prepare Python worker venv
+        run: sh workers/python/scripts/py.sh -c "import sys; print(sys.version)"
+      # turbo 2 runs tasks in strict env mode (only vars declared in turbo.json
+      # reach the task); loose mode lets the DB URLs above through.
+      - name: Test
+        run: pnpm run test --env-mode=loose
+
+  web-build:
+    name: Web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-workspace
+        with:
+          # apps/web imports @dd/design-tokens/{theme,tokens}.css from dist.
+          build-packages: 'true'
+      - name: next build
+        env:
+          # Server-side BFF target; read at request time. Placeholder for the build.
+          API_URL: http://localhost:4000
+        run: pnpm --filter @dd/web build
+
+  db-cost:
+    name: Database cost — scheduled compute
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-workspace
+      # Neon bills COMPUTE TIME, not queries. A cron more frequent than the
+      # suspend window pins the database awake 24/7 whether or not it finds
+      # work — which can double the database bill.
+      #
+      # Scans every vercel.json in the repo, enforces the DentaCarve cron rule
+      # (minute 30 only, never more often than hourly) and compares awake
+      # minutes/day with .github/db-cost-baseline.json. Raising the cost means
+      # raising the baseline IN THE SAME COMMIT with a name, date and reason.
+      - name: Cost gate (baseline in .github/db-cost-baseline.json)
+        run: pnpm db:cost

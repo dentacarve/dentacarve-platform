@@ -1,0 +1,55 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+
+buildscript {
+  ext {
+    // From the earlier app: pin a known-good NDK. 27.0.12077973 is often a
+    // half-installed folder on dev Macs and breaks native builds.
+    ndkVersion = "27.1.12297006"
+    // Google Play target-API rule: new apps and updates must target the
+    // Android version released in the previous year (API 36 / Android 16 for
+    // submissions from 31 Aug 2026). Pinned here so an Expo default can't drift.
+    buildToolsVersion = "36.0.0"
+    compileSdkVersion = 36
+    targetSdkVersion = 36
+    minSdkVersion = 24
+  }
+  repositories {
+    google()
+    // Google's official Maven Central mirror, tried first: repo1.maven.org can be very slow on
+    // some networks (KB/s), which stalls the ~370 MB React Native / Hermes AAR downloads.
+    maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+    mavenCentral()
+  }
+  dependencies {
+    classpath('com.android.tools.build:gradle')
+    classpath('com.facebook.react:react-native-gradle-plugin')
+    classpath('org.jetbrains.kotlin:kotlin-gradle-plugin')
+    // FCM (the earlier app). Only applied in app/build.gradle when
+    // app/google-services.json exists — see apps/mobile/docs/PUSH.md.
+    classpath('com.google.gms:google-services:4.4.2')
+  }
+}
+
+allprojects {
+  repositories {
+    google()
+    // Google's official Maven Central mirror, tried first: repo1.maven.org can be very slow on
+    // some networks (KB/s), which stalls the ~370 MB React Native / Hermes AAR downloads.
+    maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+    mavenCentral()
+    maven { url 'https://www.jitpack.io' }
+  }
+}
+
+apply plugin: "expo-root-project"
+apply plugin: "com.facebook.react.rootproject"
+
+// From the earlier app: force every native library onto the pinned NDK.
+subprojects { subproject ->
+  subproject.plugins.withId("com.android.library") {
+    subproject.android.ndkVersion = rootProject.ext.ndkVersion
+  }
+  subproject.plugins.withId("com.android.application") {
+    subproject.android.ndkVersion = rootProject.ext.ndkVersion
+  }
+}

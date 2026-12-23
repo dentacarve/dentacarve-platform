@@ -1,0 +1,12 @@
+{
+  "name": "@dd/workers-python",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Python workers (host-agnostic package + Vercel Python functions + local dev server). Uses workers/python/.venv, created on first run.",
+  "scripts": {
+    "test": "sh scripts/py.sh -m pytest -q",
+    "test:perf": "sh scripts/py.sh -m pytest -q -m slow -s",
+    "serve": "sh scripts/py.sh -m dd_workers.devserver --port 4100",
+    "typecheck": "sh scripts/py.sh -m compileall -q dd_workers api tests"
+  }
+}

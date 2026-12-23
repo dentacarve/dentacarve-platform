@@ -1,0 +1,23 @@
+{
+  "name": "DentaForge",
+  "expo": {
+    "name": "DentaCarve",
+    "slug": "dentaforge",
+    "runtimeVersion": "1",
+    "ios": {
+      "bundleIdentifier": "com.dentaforge.app"
+    },
+    "android": {
+      "package": "com.dentaforge.app"
+    },
+    "updates": {
+      "enabled": true,
+      "url": "https://api.dentaforge.example/v1/updates/manifest",
+      "checkAutomatically": "ON_LOAD",
+      "requestHeaders": {
+        "expo-channel-name": "development"
+      }
+    },
+    "scheme": "dentaforge"
+  }
+}

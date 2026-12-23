@@ -1,0 +1,146 @@
+name: OTA publish
+
+# Manually publish a JS-only over-the-air update (ported from the earlier app's
+# ota-publish.yml). Per platform:
+#   fingerprint == committed baseline (apps/mobile/fingerprints/<channel>.<platform>.fingerprint)
+#     → JS-only: `expo export` + `pnpm --filter @dd/api ota:publish` (uploads the
+#       bundle + assets content-addressed to R2 through the API's presigned
+#       URLs, registers the release; the API signs the manifest server-side)
+#   fingerprint differs / no baseline
+#     → native change: NOT published (installed binaries can't run that JS);
+#       warning + job summary, and the production run fails so a blocked
+#       platform can't hide behind a green check.
+#
+# Inputs:
+#   channel   development | production   (production only from `main`)
+#   rollout   0 = DRAFT (roll out later from the admin OTA screen), 1–100 = publish live at that %
+#
+# Secrets — set per GitHub Environment named after the channel
+# (Settings → Environments → `development` / `production`; put a required
+# reviewer on `production`):
+#   DD_API_URL      API base URL for that channel, e.g. https://api.<domain> (no /v1)
+#   DD_ADMIN_TOKEN  admin access token with `config.edit` (platform scope)
+# Not needed: EXPO_OTA_PRIVATE_KEY (the API holds it), R2 keys (API presigns).
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'OTA channel'
+        type: choice
+        options: [development, production]
+        default: development
+      rollout:
+        description: 'Rollout % (0 = DRAFT, publish later from admin)'
+        type: number
+        default: 0
+      message:
+        description: 'Release note (optional)'
+        type: string
+        default: ''
+
+concurrency:
+  group: ota-${{ inputs.channel }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ota:
+    name: OTA → ${{ inputs.channel }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ inputs.channel }}
+    steps:
+      # A production OTA reaches every installed store build: cut it from main.
+      - name: Guard — production OTA only from main
+        if: ${{ inputs.channel == 'production' && github.ref_name != 'main' }}
+        env:
+          REF: ${{ github.ref_name }}
+        run: |
+          echo "::error::Production OTA must run from 'main', not '$REF'."
+          exit 1
+
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-workspace
+
+      - name: Resolve runtime version
+        id: cfg
+        run: |
+          RTV=$(node -p "require('./apps/mobile/app.json').expo.runtimeVersion")
+          echo "runtime=$RTV" >> "$GITHUB_OUTPUT"
+
+      - name: Decide + publish per platform
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          ROLLOUT: ${{ inputs.rollout }}
+          MESSAGE: ${{ inputs.message }}
+          RUNTIME: ${{ steps.cfg.outputs.runtime }}
+          DD_API_URL: ${{ secrets.DD_API_URL }}
+          DD_ADMIN_TOKEN: ${{ secrets.DD_ADMIN_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DD_API_URL:-}" ] || [ -z "${DD_ADMIN_TOKEN:-}" ]; then
+            echo "::error::DD_API_URL / DD_ADMIN_TOKEN are not set for environment '$CHANNEL'."
+            exit 1
+          fi
+          if ! [[ "$ROLLOUT" =~ ^[0-9]+$ ]] || [ "$ROLLOUT" -gt 100 ]; then
+            echo "::error::rollout must be an integer 0–100, got '$ROLLOUT'."
+            exit 1
+          fi
+          NOTE="${MESSAGE:-$(git log -1 --pretty=%s)}"
+          NOTE="${NOTE:0:200}"
+          PUBLISHED=""
+          BLOCKED=""
+          for PLATFORM in ios android; do
+            echo "::group::fingerprint $PLATFORM"
+            CUR=$(.github/scripts/mobile-fingerprint.sh "$PLATFORM")
+            FILE="apps/mobile/fingerprints/${CHANNEL}.${PLATFORM}.fingerprint"
+            BASE=""
+            if [ -f "$FILE" ]; then BASE=$(tr -d '[:space:]' < "$FILE"); fi
+            echo "current=$CUR baseline=${BASE:-<none>}"
+            echo "::endgroup::"
+
+            if [ -z "$BASE" ]; then
+              echo "::warning::No fingerprint baseline for $CHANNEL/$PLATFORM — skipped (ship a store build first)."
+              BLOCKED="$BLOCKED $PLATFORM(no-baseline)"
+              continue
+            fi
+            if [ "$CUR" != "$BASE" ]; then
+              echo "::warning::NATIVE change for $CHANNEL/$PLATFORM (fingerprint differs) — needs a store build; not publishing."
+              BLOCKED="$BLOCKED $PLATFORM(drift)"
+              continue
+            fi
+
+            echo "::group::expo export $PLATFORM"
+            DIST="$PWD/apps/mobile/dist/$PLATFORM"
+            rm -rf "$DIST"
+            (cd apps/mobile && node_modules/.bin/expo export --platform "$PLATFORM" --output-dir "$DIST")
+            echo "::endgroup::"
+
+            ARGS=(--channel "$CHANNEL" --platform "$PLATFORM" --runtime "$RUNTIME" --dist "$DIST" --message "$NOTE")
+            if [ "$ROLLOUT" -gt 0 ]; then ARGS+=(--publish --rollout "$ROLLOUT"); fi
+            echo "JS-only change for $CHANNEL/$PLATFORM → $([ "$ROLLOUT" -gt 0 ] && echo "LIVE @ ${ROLLOUT}%" || echo DRAFT) (runtime $RUNTIME)"
+            pnpm --filter @dd/api ota:publish "${ARGS[@]}"
+            PUBLISHED="$PUBLISHED $PLATFORM"
+          done
+
+          {
+            echo "### OTA — $CHANNEL (runtime $RUNTIME)"
+            echo ""
+            echo "- Published:${PUBLISHED:- none}"
+            echo "- Mode: $([ "$ROLLOUT" -gt 0 ] && echo "live at ${ROLLOUT}%" || echo "DRAFT — roll out from the admin OTA screen")"
+            if [ -n "$BLOCKED" ]; then
+              echo "- **Not published:$BLOCKED**"
+              echo ""
+              echo "The JS no longer matches the native runtime of the shipped store build"
+              echo "(or none has shipped). Ship a store build (native-ios.yml / native-android.yml);"
+              echo "post-native-release.yml then commits the refreshed baseline."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$CHANNEL" = "production" ] && [ -n "$BLOCKED" ]; then
+            echo "::error::Production OTA did not publish for:$BLOCKED — see the job summary."
+            exit 1
+          fi

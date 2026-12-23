@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "display": "Shared library (bundled by tsup; consumed by RN, Next.js and Node)",
+  "extends": "./base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "customConditions": ["@dd/source"],
+    "noEmit": true,
+    "lib": ["ES2022", "DOM"]
+  }
+}

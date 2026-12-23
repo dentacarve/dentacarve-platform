@@ -1,0 +1,113 @@
+@import 'tailwindcss';
+/* Brand tokens: Tailwind v4 theme (colours, radii, shadows, type scale) + raw CSS variables (gradients). */
+@import '@dd/design-tokens/theme.css';
+@import '@dd/design-tokens/tokens.css';
+
+/* next/font gives hashed family names; point the token font stacks at them. */
+@theme inline {
+  --font-heading: var(--df-font-heading);
+  --font-sans: var(--df-font-sans);
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+/*
+ * Per-language stacks (lib/i18n). Sora has Latin only: Russian headings use
+ * Inter (which carries Cyrillic); Arabic uses IBM Plex Sans Arabic for body
+ * and headings (its Latin glyphs keep mixed text consistent).
+ */
+:root {
+  --df-font-heading: var(--font-sora), 'Sora', var(--font-inter), Inter, system-ui, sans-serif;
+  --df-font-sans: var(--font-inter), Inter, system-ui, sans-serif;
+}
+html[lang='ru'] {
+  --df-font-heading: var(--font-inter), Inter, system-ui, sans-serif;
+}
+html[lang='ar'] {
+  --df-font-heading: var(--font-arabic), system-ui, sans-serif;
+  --df-font-sans: var(--font-arabic), system-ui, sans-serif;
+}
+/* Arabic script needs taller lines than the Latin display leading (tight heading line-heights clip marks). */
+html[lang='ar'] :is(h1, h2, h3) {
+  line-height: 1.35 !important;
+}
+/* Letter-spacing breaks Arabic letter joining (eyebrows use tracking + uppercase). */
+html[lang='ar'] *,
+html[lang='ar'] *::before,
+html[lang='ar'] *::after {
+  letter-spacing: 0 !important;
+}
+
+@utility bg-hero {
+  background-image: var(--df-gradient-hero);
+}
+@utility bg-band {
+  /* Top band: forest -> emerald, the hero gradient without the lime tail (keeps on-dark text >= 4.5:1). */
+  background-image: linear-gradient(
+    120deg,
+    var(--color-forest-950) 0%,
+    var(--color-forest-800) 55%,
+    var(--color-forest-700) 100%
+  );
+}
+@utility bg-sidebar {
+  background-image: linear-gradient(
+    180deg,
+    var(--color-forest-950) 0%,
+    var(--color-forest-900) 55%,
+    var(--color-forest-800) 100%
+  );
+}
+@utility bg-pill {
+  background-image: var(--df-gradient-button);
+}
+@utility bg-dark-card {
+  background-image: var(--df-gradient-dark-card);
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--color-ground);
+    color: var(--color-ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.01em;
+  }
+  a {
+    color: var(--color-link);
+  }
+  a:hover {
+    color: var(--color-link-hover);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-focus-border);
+    outline-offset: 2px;
+    box-shadow: var(--shadow-focus);
+  }
+  ::selection {
+    background: var(--color-lime-300);
+    color: var(--color-ink);
+  }
+  code,
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+/* React Flow: keep its chrome on brand. */
+.react-flow__attribution {
+  background: transparent !important;
+}
+.react-flow__controls-button {
+  background: var(--color-surface-raised) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-ink) !important;
+}

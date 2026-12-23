@@ -1,0 +1,25 @@
+{
+  "extends": "@dd/config/tsconfig/nextjs.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@dd/shared": ["../../packages/shared/src/index.ts"],
+      "@dd/api-client": ["../../packages/api-client/src/index.ts"],
+      "@dd/design-tokens": ["../../packages/design-tokens/src/index.ts"]
+    },
+    "sourceMap": false
+  },
+  "include": [
+    "next-env.d.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "e2e/**/*.ts",
+    "playwright.config.ts",
+    ".next/types/**/*.ts",
+    "next.config.ts",
+    "test/**/*.ts",
+    "vitest.config.ts"
+  ],
+  "exclude": ["node_modules", ".next"]
+}

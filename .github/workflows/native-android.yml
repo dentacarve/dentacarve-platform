@@ -1,0 +1,175 @@
+name: Android native build
+
+# Manually triggered build + upload of a NATIVE Android build to Google Play
+# (ported from the earlier app). Use it when a change is native (the OTA
+# fingerprint differs) — OTA can't deliver native changes.
+#
+#   track = internal   → `fastlane android beta`    (Play internal; OTA target: development)
+#   track = production → `fastlane android release` (Play production, draft; OTA target: production; only from main)
+#
+# Required repo secrets (placeholders — set in Settings → Secrets → Actions):
+#   ANDROID_KEYSTORE_BASE64    base64 of the upload keystore (.jks)
+#   ANDROID_KEYSTORE_PASSWORD  upload keystore store password
+#   ANDROID_KEY_ALIAS          upload key alias
+#   ANDROID_KEY_PASSWORD       upload key password
+#   GOOGLE_PLAY_JSON_KEY       Play Console service-account JSON (entire file contents)
+# Optional:
+#   GOOGLE_SERVICES_JSON       Firebase android/app/google-services.json contents (push);
+#                              without it the app builds with push log-only
+# After upload, post-native-release.yml commits the fingerprint baseline and
+# updates the version gate (needs DD_API_URL / DD_ADMIN_TOKEN in the channel's
+# GitHub Environment; optional var ANDROID_STORE_URL).
+#
+# Build number = unix-epoch-minutes (apps/mobile/scripts/next-build-number.js).
+
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: 'Play track to publish to'
+        type: choice
+        options: [internal, production]
+        default: internal
+      bump:
+        description: 'App version bump (semver)'
+        type: choice
+        options: [none, patch, minor, major]
+        default: none
+
+concurrency:
+  group: android-native-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build + upload (${{ inputs.track }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      FASTLANE_SKIP_UPDATE_CHECK: '1'
+    outputs:
+      build: ${{ steps.bn.outputs.build }}
+      channel: ${{ steps.bn.outputs.channel }}
+      version: ${{ steps.bump.outputs.version }}
+    steps:
+      # A Play production build carries OTA target = production and reaches real
+      # customers: it must be cut from main. Internal testing can run anywhere.
+      - name: Guard — Play production builds only from main
+        if: ${{ inputs.track == 'production' && github.ref_name != 'main' }}
+        env:
+          REF: ${{ github.ref_name }}
+        run: |
+          echo "::error::Play production builds (track=production) must run from 'main', not '$REF'."
+          exit 1
+
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-workspace
+
+      - name: Compute build number + channel
+        id: bn
+        env:
+          TRACK: ${{ inputs.track }}
+        run: |
+          echo "build=$(node apps/mobile/scripts/next-build-number.js)" >> "$GITHUB_OUTPUT"
+          if [ "$TRACK" = "production" ]; then
+            echo "channel=production" >> "$GITHUB_OUTPUT"
+          else
+            echo "channel=development" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Resolve app version (optional bump)
+        id: bump
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: echo "version=$(node apps/mobile/scripts/version.js "$BUMP")" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # the earlier app lesson: install NOTHING through the action (its default `tools`
+      # package was removed by Google and fails every run); install the exact
+      # SDK pieces below instead.
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006"
+
+      - name: Set up Ruby (fastlane)
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+          working-directory: apps/mobile
+
+      - name: Firebase config (optional)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > apps/mobile/android/app/google-services.json
+          else
+            echo "::notice::No GOOGLE_SERVICES_JSON — building without Firebase (push log-only)."
+          fi
+
+      # Keystore lives in RUNNER_TEMP (outside the tree); android/keystore.properties
+      # is gitignored and read by android/app/build.gradle's release signingConfig.
+      - name: Restore signing keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/upload-keystore.jks"
+            echo "storePassword=$ANDROID_KEYSTORE_PASSWORD"
+            echo "keyAlias=$ANDROID_KEY_ALIAS"
+            echo "keyPassword=$ANDROID_KEY_PASSWORD"
+          } > apps/mobile/android/keystore.properties
+
+      - name: Write Play service-account key
+        env:
+          GOOGLE_PLAY_JSON_KEY: ${{ secrets.GOOGLE_PLAY_JSON_KEY }}
+        run: printf '%s' "$GOOGLE_PLAY_JSON_KEY" > "$RUNNER_TEMP/play.json"
+
+      - name: Build AAB + upload to Play
+        working-directory: apps/mobile
+        env:
+          GOOGLE_PLAY_JSON_KEY: ${{ runner.temp }}/play.json
+          LANE: ${{ inputs.track == 'production' && 'release' || 'beta' }}
+          BUILD_NUMBER: ${{ steps.bn.outputs.build }}
+          MARKETING_VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          # android/gradle.properties resolves the JDK 17 toolchain from JAVA17_HOME on CI.
+          export JAVA17_HOME="$JAVA_HOME"
+          bundle exec fastlane android "$LANE"
+
+      - name: Clean up signing material
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload-keystore.jks" "$RUNNER_TEMP/play.json" apps/mobile/android/keystore.properties
+
+  post_release:
+    name: Post release
+    needs: build
+    permissions:
+      contents: write
+    uses: ./.github/workflows/post-native-release.yml
+    with:
+      platform: android
+      channel: ${{ needs.build.outputs.channel }}
+      build: ${{ needs.build.outputs.build }}
+      versionName: ${{ needs.build.outputs.version }}
+    secrets: inherit

@@ -1,0 +1,1156 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/v1/admin/ai"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/ai"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/alert-rules"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/alert-rules/:code"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/alert-rules/evaluate"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/alerts"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/analytics/acquisition"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/analytics/events"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/analytics/events/export"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/analytics/overview"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/analytics/top"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/app-versions"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/app-versions/:platform"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/audit-logs"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/case-types"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/case-types"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/case-types/:code"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/case-types/:code"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/case-types/:code/toggle"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/chats"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/chats/:caseId"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/chats/:caseId/review"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/dashboard"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/designer-earnings"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/designer-earnings/adjustments"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/designer-earnings/mark-paid"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/designers"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/designers/:userId"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/designers/:userId"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/designers/:userId/statement"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/designers/:userId/statement/pdf"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/expenses"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/expenses"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/admin/expenses/:expenseId"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/expenses/:expenseId"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/expenses/:expenseId"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/expenses/:expenseId/mark-paid"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/expenses/:expenseId/receipt"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/expenses/:expenseId/receipt"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/expenses/:expenseId/receipt/presign"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/expenses/export.csv"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/expenses/import"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/expenses/options"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/expenses/options"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/admin/expenses/options/:optionId"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/expenses/options/:optionId"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/expenses/settle"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/expenses/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/integrations"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/admin/integrations"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/integrations/connections/:id/sync"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/integrations/sync-logs"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/invoices"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/invoices/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/invoices/:id/pdf"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/modules"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/modules/:code"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/monitoring/errors"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/monitoring/errors/:fingerprint"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/monitoring/health"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/monitoring/job-runs"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/monitoring/jobs/:id/retry"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/notification-templates"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/notification-templates/:eventCode"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/orgs"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/admin/orgs/:orgId"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/orgs/:orgId/credits"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/orgs/:orgId/credits/adjust"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/ota/assets/presign"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/ota/releases"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/ota/releases"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/ota/releases/:id/archive"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/ota/releases/:id/percent"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/ota/releases/:id/rollout"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/ota/rollback"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/payments/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/payments/:id/receipt"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/payments/:id/refunds"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/payments/:id/verify"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/payments/recover-orphans"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/payments/route-preview"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/permissions"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/plans"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/plans"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/plans/:code"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/pricing/rule-sets"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/pricing/rule-sets"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/pricing/rule-sets/:id"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/pricing/rule-sets/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/pricing/rule-sets/:id/archive"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/pricing/rule-sets/:id/preview"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/pricing/rule-sets/:id/publish"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/push/analytics"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/push/audience/preview"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/push/broadcasts"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/push/campaigns"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/push/campaigns/:id/cancel"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/push/devices"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/admin/push/devices/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/push/devices/prune"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/push/stats"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/push/targets/orgs"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/push/targets/users"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/push/test"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/report-runs"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/report-runs"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/report-runs/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/reports/:type"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/reports/:type/export"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/roles"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/roles/:code"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/settings"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/admin/settings/:key"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/settings/:key"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/settings/:key"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/subscriptions"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/subscriptions/renew-due"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/tiers"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/tiers"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/tiers/:code"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/tiers/:code/toggle"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/users"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/users/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/admin/users/:id"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/users/:id/memberships"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/workflows"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/workflows"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/workflows/:id"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/workflows/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/workflows/:id/publish"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/workflows/:id/validate"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/app/version-check"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/auth/channels"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/logout"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/otp/resend"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/otp/send"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/otp/verify"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/refresh"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/case-types"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/cases"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/cases/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/cases/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/cases/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/approve"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/assign"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/cases/:id/bundle"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/cancel"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/cases/:id/chat"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/chat"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/chat/ai/clarify"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/chat/ai/draft-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/chat/ai/translate"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/chat/attachments"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/chat/read"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/design-versions"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/cases/:id/design-versions/:versionId"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/design-versions/:versionId/html"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/cases/:id/drafts"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/notes"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/cases/:id/payment"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/request-changes"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/resubmit"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/cases/:id/scan-quality"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/scan-quality/rerun"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/submit"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/test-payment"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/transition"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/:id/unassign"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cases/intake"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/chat/attachments/:fileId/link"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/chat/unread"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/client-errors"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/credits"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/credits/top-ups"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/credits/top-ups"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/designer/cases/:id/ai-draft"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/designer/cases/:id/ai-precheck"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/designer/cases/:id/brief"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/designer/cases/:id/claim"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/designer/earnings"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/designer/me"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/designer/queue"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/designer/queue/next"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/designer/statement"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/designer/statement/pdf"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/dev/whatsapp/simulate"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/events"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/files/:fileId/complete"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/files/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/files/:id/download-link"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/files/:id/download-link"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/files/presign"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/files/uploads"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/files/uploads/:fileId"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/files/uploads/:fileId/complete"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/files/uploads/:fileId/parts"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/health"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/health/live"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/health/uptime"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/integrations/connections"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/integrations/connections"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/integrations/connections/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/integrations/connections/:id/inbound-address"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/integrations/connections/:id/mock/simulate"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/integrations/connections/:id/sync"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/integrations/connectors"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/integrations/email-in/:token"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/integrations/imports"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/integrations/imports/:id/case"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/integrations/imports/:id/ignore"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/integrations/imports/:id/push-back"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/integrations/oauth/callback"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/integrations/share-link"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/integrations/webhooks/:connector"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/internal/cron/hourly"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/internal/cron/hourly"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/internal/jobs/trigger"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/invoices"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/invoices/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/invoices/:id/pdf"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/me"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/me"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/me/consents"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/me/consents"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/me/deletion-request"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/me/deletion-request"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/me/deletion-request/cancel"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/me/export"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/me/export"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/me/export/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/me/identifiers"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/me/identifiers/verify"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/me/notification-preferences"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/me/notification-preferences"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/me/push-devices"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/me/push-devices/:token"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/me/push-opens"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/notifications"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/notifications/read"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/notifications/unread-count"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/orders"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/orgs"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/orgs"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/orgs/:orgId"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/orgs/:orgId"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/orgs/:orgId/invitations"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/orgs/:orgId/invitations/:invitationId"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/orgs/:orgId/members"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/orgs/:orgId/members/:userId"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/orgs/:orgId/members/:userId"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/payments/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/payments/:id/bank-details"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/payments/:id/bank-transfer"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/payments/:id/confirm"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/payments/:id/proof-upload"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/payments/:id/receipt"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/payments/route"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/payments/webhooks/razorpay"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/payments/webhooks/stripe"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/plans"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/public/account-deletion"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/public/catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/public/plans"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/qc/cases/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/qc/cases/:id/claim"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/qc/cases/:id/review"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/qc/queue"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/quote"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/quotes"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/reference-lists/:listCode"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/roles"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/statements/monthly"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/statements/monthly/pdf"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/storage/local/object"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/storage/local/upload"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/subscription"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/subscription"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/subscription/cancel"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/subscription/change"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/tiers"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/updates/assets/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/updates/manifest"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/webhooks/whatsapp"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/webhooks/whatsapp"
+    }
+  ]
+}

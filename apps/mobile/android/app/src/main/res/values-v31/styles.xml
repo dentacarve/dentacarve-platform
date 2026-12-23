@@ -1,0 +1,9 @@
+<resources>
+  <!-- Android 12+ system splash (always shown by the OS): forest 950 + the lime capsule tooth. -->
+  <style name="Theme.App.SplashScreen" parent="AppTheme">
+    <item name="android:windowBackground">@color/splashscreen_background</item>
+    <item name="android:statusBarColor">@color/splashscreen_background</item>
+    <item name="android:windowSplashScreenBackground">@color/splashscreen_background</item>
+    <item name="android:windowSplashScreenAnimatedIcon">@drawable/splashscreen_icon</item>
+  </style>
+</resources>

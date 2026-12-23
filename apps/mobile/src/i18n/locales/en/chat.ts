@@ -1,0 +1,33 @@
+/** English source — chat (doctor ↔ design team, per case). */
+export const chat = {
+  title: 'Design team',
+  subtitle: '{{ref}} · about this case only',
+  caseFallback: 'Case',
+  attachedImage: 'Attached image',
+  blocked: 'Contact details aren’t allowed in chat. Not delivered.',
+  someHidden: 'Some details hidden',
+  tooLargeTitle: 'Too large',
+  tooLargeBody: 'Images must be 10 MB or smaller.',
+  notDelivered: 'Not delivered',
+  sendError: 'Couldn’t send',
+  pleaseRetry: 'Please try again.',
+  contactTitle: 'Contact details',
+  edit: 'Edit',
+  sendAnyway: 'Send anyway',
+  unavailable: 'Chat unavailable',
+  checkConnection: 'Check your connection and try again.',
+  retry: 'Retry',
+  emptyPresent: 'No messages yet. Ask about margins, contacts, shade or anything on this case.',
+  emptyWaiting: 'A designer will join once the case is assigned. You can leave a message now.',
+  removeA11y: 'Remove {{name}}',
+  attachImage: 'Attach image',
+  voiceNote: 'Voice note',
+  placeholder: 'Write about the case…',
+  message: 'Message',
+  send: 'Send',
+  closed: 'This case is closed; the chat is read-only.',
+  warnBreach:
+    'Contact details aren’t allowed in chat. Keep the conversation about the case. This message won’t be delivered.',
+  warnHidden:
+    'Contact details, links and off-platform offers are hidden. Keep the conversation about the case.',
+};

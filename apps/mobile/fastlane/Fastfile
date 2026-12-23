@@ -1,0 +1,189 @@
+# fastlane for the DentaCarve bare RN app — the earlier app's Fastfile with the
+# App-specific accounts replaced by environment variables (nothing secret lives
+# in the repo). Same conventions:
+#   - identity      = app.identity.json (bundle id / application id)
+#   - build number  = unix-epoch-minutes (scripts/next-build-number.js)
+#   - marketing ver = version.json (or MARKETING_VERSION from CI)
+#   - OTA target    = scripts/configure-ota-target.js <development|production>
+#   - iOS auth      = App Store Connect API key (ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_PATH)
+#   - iOS signing   = match (MATCH_GIT_URL set) or manual App Store profile via sigh (the earlier app default)
+#   - Android auth  = Google Play service-account JSON (GOOGLE_PLAY_JSON_KEY)
+#   - Android key   = upload key from DF_UPLOAD_* env / gradle props (android/app/build.gradle)
+#
+#   bundle exec fastlane ios beta             # development → TestFlight
+#   bundle exec fastlane ios release          # production  → App Store Connect (binary + listing, not submitted)
+#   bundle exec fastlane ios metadata         # listing text + screenshots only
+#   bundle exec fastlane android internal     # development → Play internal track
+#   bundle exec fastlane android production   # production  → Play production (draft)
+#   bundle exec fastlane android metadata     # listing text + images only
+#
+# Store listing copy:  fastlane/metadata/ios/…  and  fastlane/metadata/android/…
+# Screenshots:         fastlane/screenshots/ios/en-US/…  and  fastlane/screenshots/android/en-US/phoneScreenshots/…
+# Founder checklist:   docs/STORE-SUBMISSION.md
+
+require "json"
+
+ROOT = File.expand_path("..", __dir__)
+IDENTITY = JSON.parse(File.read(File.join(ROOT, "app.identity.json")))
+BUILD_NUMBER = (ENV["BUILD_NUMBER"] && !ENV["BUILD_NUMBER"].empty?) ? ENV["BUILD_NUMBER"] : `node #{File.join(ROOT, 'scripts/next-build-number.js')}`.strip
+MARKETING_VERSION = (ENV["MARKETING_VERSION"] && !ENV["MARKETING_VERSION"].empty?) ? ENV["MARKETING_VERSION"] : JSON.parse(File.read(File.join(ROOT, "version.json")))["version"]
+IOS_APP_ID = IDENTITY["iosBundleId"]
+ANDROID_APP_ID = IDENTITY["androidApplicationId"]
+TEAM_ID = ENV["FASTLANE_TEAM_ID"]
+IOS_PROFILE_NAME = "DentaForgeAppStoreCI"
+IOS_METADATA = File.join(ROOT, "fastlane/metadata/ios")
+IOS_SCREENSHOTS = File.join(ROOT, "fastlane/screenshots/ios")
+ANDROID_METADATA = File.join(ROOT, "fastlane/metadata/android")
+ANDROID_SCREENSHOTS = File.join(ROOT, "fastlane/screenshots/android")
+
+def configure_ota(target)
+  sh("node", File.join(ROOT, "scripts/configure-ota-target.js"), target)
+end
+
+def asc_key
+  UI.user_error!("Set ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_PATH (App Store Connect API key)") unless ENV["ASC_KEY_ID"] && ENV["ASC_ISSUER_ID"] && ENV["ASC_KEY_PATH"]
+  app_store_connect_api_key(key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"], key_filepath: ENV["ASC_KEY_PATH"])
+end
+
+def play_key
+  key = ENV["GOOGLE_PLAY_JSON_KEY"]
+  UI.user_error!("Set GOOGLE_PLAY_JSON_KEY to the Play Console service-account JSON path") unless key && File.exist?(key)
+  key
+end
+
+# iOS signing. With MATCH_GIT_URL (+ MATCH_PASSWORD) we use match (certs +
+# profiles in a private git repo, the usual team setup). Without it we use
+# the earlier app's manual flow: sigh fetches/creates an App Store profile through the API
+# key and the Apple Distribution cert must be in the keychain. the earlier app lesson:
+# never automatic signing on CI (it archives with a development cert), and sign
+# with the profile name sigh ACTUALLY produced (it appends a timestamp when the
+# old one was invalidated by a capability change).
+def ios_profile_name
+  if ENV["MATCH_GIT_URL"] && !ENV["MATCH_GIT_URL"].empty?
+    match(type: "appstore", app_identifier: IOS_APP_ID, api_key: asc_key, readonly: ENV["CI"] ? true : false)
+    lane_context[SharedValues::MATCH_PROVISIONING_PROFILE_MAPPING]&.dig(IOS_APP_ID) || "match AppStore #{IOS_APP_ID}"
+  else
+    get_provisioning_profile(api_key: asc_key, app_identifier: IOS_APP_ID, provisioning_name: IOS_PROFILE_NAME, readonly: false, skip_certificate_verification: true)
+    lane_context[SharedValues::SIGH_NAME] || IOS_PROFILE_NAME
+  end
+end
+
+def build_ios
+  UI.user_error!("Set FASTLANE_TEAM_ID (Apple Developer team id)") unless TEAM_ID
+  sh("node", File.join(ROOT, "scripts/apply-app-identity.js"), "--check")
+  profile_name = ios_profile_name
+  UI.message("Signing #{IOS_APP_ID} #{MARKETING_VERSION} (#{BUILD_NUMBER}) with profile: #{profile_name}")
+  build_app(
+    workspace: File.join(ROOT, "ios/DentaForge.xcworkspace"),
+    scheme: "DentaForge",
+    configuration: "Release",
+    export_method: "app-store",
+    skip_package_dependencies_resolution: true,
+    output_directory: File.join(ROOT, "ios/build/fastlane"),
+    xcargs: "MARKETING_VERSION=#{MARKETING_VERSION} CURRENT_PROJECT_VERSION=#{BUILD_NUMBER} PRODUCT_BUNDLE_IDENTIFIER=#{IOS_APP_ID} TARGETED_DEVICE_FAMILY=1 DEVELOPMENT_TEAM=#{TEAM_ID} CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER=\"#{profile_name}\" CODE_SIGN_IDENTITY=\"Apple Distribution\"",
+    export_options: { signingStyle: "manual", teamID: TEAM_ID, provisioningProfiles: { IOS_APP_ID => profile_name } },
+  )
+end
+
+def build_android
+  unless ENV["DF_UPLOAD_STORE_FILE"] && File.exist?(ENV["DF_UPLOAD_STORE_FILE"].to_s)
+    UI.user_error!("Set DF_UPLOAD_STORE_FILE / DF_UPLOAD_STORE_PASSWORD / DF_UPLOAD_KEY_ALIAS / DF_UPLOAD_KEY_PASSWORD (Play upload key) — see docs/STORE-SUBMISSION.md")
+  end
+  gradle(
+    project_dir: File.join(ROOT, "android"),
+    task: "bundle",
+    build_type: "Release",
+    properties: { "versionCode" => BUILD_NUMBER.to_i, "versionName" => MARKETING_VERSION },
+  )
+end
+
+# supply reads phone screenshots from metadata/android/<locale>/images/phoneScreenshots.
+def stage_android_screenshots
+  Dir.glob(File.join(ANDROID_SCREENSHOTS, "*")).each do |locale_dir|
+    next unless File.directory?(locale_dir)
+    locale = File.basename(locale_dir)
+    %w[phoneScreenshots sevenInchScreenshots tenInchScreenshots].each do |kind|
+      src = File.join(locale_dir, kind)
+      next unless File.directory?(src)
+      dest = File.join(ANDROID_METADATA, locale, "images", kind)
+      FileUtils.rm_rf(dest)
+      FileUtils.mkdir_p(dest)
+      FileUtils.cp(Dir.glob(File.join(src, "*.png")).sort, dest)
+    end
+  end
+end
+
+def deliver_listing(skip_binary:, submit: false)
+  upload_to_app_store(
+    api_key: asc_key,
+    app_identifier: IOS_APP_ID,
+    app_version: MARKETING_VERSION,
+    metadata_path: IOS_METADATA,
+    screenshots_path: IOS_SCREENSHOTS,
+    overwrite_screenshots: true,
+    skip_binary_upload: skip_binary,
+    submit_for_review: submit,
+    automatic_release: false,
+    force: true,
+    precheck_include_in_app_purchases: false,
+    # App privacy ("nutrition label") answers can't be set via deliver; see docs/STORE-SUBMISSION.md.
+    submission_information: { export_compliance_uses_encryption: false, add_id_info_uses_idfa: false },
+  )
+end
+
+platform :ios do
+  desc "Development build → TestFlight"
+  lane :beta do
+    configure_ota("development")
+    build_ios
+    upload_to_testflight(api_key: asc_key, app_identifier: IOS_APP_ID, changelog: "Development build #{BUILD_NUMBER} (#{MARKETING_VERSION})", skip_waiting_for_build_processing: false)
+  end
+
+  desc "Production build → App Store Connect with listing + screenshots (submit for review in ASC)"
+  lane :release do
+    configure_ota("production")
+    build_ios
+    deliver_listing(skip_binary: false)
+  end
+
+  desc "Upload only the App Store listing text + screenshots"
+  lane :metadata do
+    deliver_listing(skip_binary: true)
+  end
+end
+
+platform :android do
+  desc "Development build → Play internal testing track"
+  lane :internal do
+    configure_ota("development")
+    build_android
+    upload_to_play_store(track: "internal", package_name: ANDROID_APP_ID, json_key: play_key, release_status: "completed", skip_upload_metadata: true, skip_upload_images: true, skip_upload_screenshots: true)
+  end
+
+  desc "Production build → Play production track (draft — roll out from the Play Console)"
+  lane :production do
+    configure_ota("production")
+    build_android
+    stage_android_screenshots
+    # NOTE: the FIRST production release must be created once in the Play
+    # Console UI (store listing, Data safety, content rating, target audience)
+    # before API uploads are accepted (the earlier app lesson).
+    upload_to_play_store(
+      track: "production",
+      package_name: ANDROID_APP_ID,
+      json_key: play_key,
+      release_status: "draft",
+      metadata_path: ANDROID_METADATA,
+    )
+  end
+
+  desc "Upload only the Play listing text + images"
+  lane :metadata do
+    stage_android_screenshots
+    upload_to_play_store(package_name: ANDROID_APP_ID, json_key: play_key, metadata_path: ANDROID_METADATA, skip_upload_apk: true, skip_upload_aab: true, skip_upload_changelogs: true)
+  end
+
+  # the earlier app lane names kept as aliases.
+  lane(:beta) { internal }
+  lane(:release) { production }
+end

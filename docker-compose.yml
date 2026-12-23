@@ -1,0 +1,105 @@
+# Local parity stack for the AWS layout (nothing here is deployed).
+#   docker compose up --build            # postgres, minio (S3), api, worker, workers-py, web, krakend
+#   open http://localhost:8080/v1/health (through KrakenD)  ·  http://localhost:3000 (web)
+# Uses the S3 storage driver against MinIO and the Postgres job queue; set
+# JOB_QUEUE_DRIVER=sqs + SQS_QUEUE_URL to try SQS (e.g. LocalStack) instead.
+# Secrets here are throwaway local values, never real ones.
+name: dentaforge
+
+x-api-env: &api-env
+  NODE_ENV: development
+  DATABASE_URL: postgresql://dentaforge:dentaforge@postgres:5432/dentaforge
+  CORS_ORIGINS: http://localhost:3000
+  PUBLIC_API_URL: http://localhost:8080
+  ENABLE_DEV_OTP: 'true'
+  STORAGE_DRIVER: s3
+  S3_BUCKET: dentaforge-local
+  S3_ENDPOINT: http://minio:9000
+  AWS_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: minioadmin
+  AWS_SECRET_ACCESS_KEY: minioadmin
+  JOB_QUEUE_DRIVER: postgres
+  EMAIL_PROVIDER: log
+  WORKER_URL: http://workers-py:4100
+  WORKER_SHARED_SECRET: local-worker-secret-0123456789abcdef
+  GATEWAY_SECRET: local-gateway-secret-0123456789abcdef
+  DISABLE_INPROCESS_SCHEDULER: 'true'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: dentaforge
+      POSTGRES_PASSWORD: dentaforge
+      POSTGRES_DB: dentaforge
+    ports: ['5433:5432']
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U dentaforge']
+      interval: 5s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address :9001
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports: ['9000:9000', '9001:9001']
+    volumes: [miniodata:/data]
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on: [minio]
+    entrypoint: >
+      /bin/sh -c "until mc alias set local http://minio:9000 minioadmin minioadmin; do sleep 1; done;
+      mc mb -p local/dentaforge-local && mc anonymous set none local/dentaforge-local"
+
+  migrate:
+    build: { context: ., dockerfile: infra/docker/api.Dockerfile }
+    command: ['sh', '-c', 'npx prisma migrate deploy && npx prisma db seed']
+    environment: *api-env
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    build: { context: ., dockerfile: infra/docker/api.Dockerfile }
+    environment: *api-env
+    ports: ['4000:4000']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      minio-init: { condition: service_completed_successfully }
+
+  worker:
+    build: { context: ., dockerfile: infra/docker/api.Dockerfile }
+    command: ['node', 'dist/worker.js']
+    environment:
+      <<: *api-env
+      WORKER_RUN_CRON: 'true'
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  workers-py:
+    build: { context: ., dockerfile: infra/docker/workers.Dockerfile }
+    environment:
+      WORKER_SHARED_SECRET: local-worker-secret-0123456789abcdef
+    ports: ['4100:4100']
+
+  krakend:
+    build: { context: ., dockerfile: infra/docker/krakend.Dockerfile }
+    environment:
+      ORIGIN_URL: http://api:4000
+      GATEWAY_SECRET: local-gateway-secret-0123456789abcdef
+    ports: ['8080:8080']
+    depends_on: [api]
+
+  web:
+    build: { context: ., dockerfile: infra/docker/web.Dockerfile }
+    environment:
+      API_URL: http://krakend:8080
+    ports: ['3000:3000']
+    depends_on: [krakend]
+
+volumes:
+  pgdata:
+  miniodata:

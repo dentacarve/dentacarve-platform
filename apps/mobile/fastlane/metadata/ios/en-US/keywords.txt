@@ -1,0 +1,1 @@
+dental,cad,crown,bridge,implant,veneer,stl,intraoral,scan,dentist,lab,milling,3d print,prosthetic

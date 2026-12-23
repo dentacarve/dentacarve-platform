@@ -1,0 +1,10 @@
+{
+  "extends": "@dd/config/tsconfig/react-native.json",
+  "compilerOptions": {
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false
+  },
+  "include": ["**/*.ts", "**/*.tsx", "index.js"],
+  "exclude": ["node_modules", "ios", "android", "scripts", "viewer"]
+}

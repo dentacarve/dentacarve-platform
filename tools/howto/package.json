@@ -1,0 +1,21 @@
+{
+  "name": "@dd/howto",
+  "version": "0.0.0",
+  "private": true,
+  "description": "How-to video pipeline: scripted recordings of the web and phone app, captions and AI voice in en/ar/fr/ru.",
+  "type": "module",
+  "scripts": {
+    "record": "tsx src/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "pdf": "tsx src/pdf.ts",
+    "manual:web": "tsx src/manual/capture-web.ts",
+    "manual:app": "tsx src/manual/capture-app.ts",
+    "manual:pdf": "tsx src/manual/build.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "playwright": "1.66.0",
+    "tsx": "^4.20.6",
+    "typescript": "~5.9.3"
+  }
+}

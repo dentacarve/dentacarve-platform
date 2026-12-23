@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo skip",
+  "buildCommand": "mkdir -p public",
+  "outputDirectory": "public",
+  "regions": [
+    "sin1"
+  ],
+  "functions": {
+    "api/preview.py": {
+      "maxDuration": 300,
+      "memory": 3009
+    },
+    "api/dicom/deidentify.py": {
+      "maxDuration": 300,
+      "memory": 2048
+    },
+    "api/health.py": {
+      "maxDuration": 10,
+      "memory": 1024
+    },
+    "api/analyze.py": {
+      "maxDuration": 300,
+      "memory": 3009
+    }
+  }
+}

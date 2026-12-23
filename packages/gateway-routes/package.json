@@ -1,0 +1,46 @@
+{
+  "name": "@dd/gateway-routes",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Neutral API gateway route config + Cloudflare Worker (KrakenD later).",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@dd/source": "./src/index.ts",
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./worker": "./src/worker.ts"
+  },
+  "files": [
+    "dist",
+    "src",
+    "generated"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test",
+    "test": "vitest run",
+    "krakend": "tsx scripts/to-krakend.ts",
+    "deploy": "wrangler deploy",
+    "clean": "rm -rf dist",
+    "dev:worker": "wrangler dev"
+  },
+  "devDependencies": {
+    "@dd/config": "workspace:*",
+    "tsup": "^8.5.1",
+    "tsx": "^4.20.6",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.4",
+    "@types/node": "^22.20.8"
+  }
+}

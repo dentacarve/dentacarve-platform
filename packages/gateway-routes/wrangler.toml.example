@@ -1,0 +1,18 @@
+# Copy to wrangler.toml and adjust. Deploy: pnpm --filter @dd/gateway-routes deploy
+name = "dentaforge-gateway"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+
+# routes = [{ pattern = "api.example.com/*", zone_name = "example.com" }]
+
+[vars]
+ORIGIN_URL = "https://your-api.vercel.app"
+
+# Workers Rate Limiting (free on paid plans; optional)
+# [[unsafe.bindings]]
+# name = "RATE_LIMITER"
+# type = "ratelimit"
+# namespace_id = "1001"
+# simple = { limit = 300, period = 60 }
+
+# Secrets (set with `wrangler secret put GATEWAY_SECRET`), never in this file.
