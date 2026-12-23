@@ -220,4 +220,56 @@ suite('push + OTA admin (e2e)', () => {
       .send({})
       .expect(412);
   });
+
+  it('roll back reaches phones that already took the bad update', async () => {
+    const slot = { channel: 'production', platform: 'ios', runtimeVersion: `rb-${Date.now()}` };
+    const make = (sequence: number, message: string, minutesAgo: number, status: string) =>
+      h.prisma.otaRelease.create({
+        data: {
+          ...slot,
+          sequence,
+          message,
+          status,
+          publishedAt: new Date(Date.now() - minutesAgo * 60_000),
+          assets: {
+            create: [
+              {
+                storageKey: `ota/assets/${message}`,
+                hash: message,
+                key: message,
+                contentType: 'application/javascript',
+                fileExtension: '.bundle',
+                isLaunchAsset: true,
+              },
+            ],
+          },
+        },
+      });
+    const good = await make(1, 'good', 60, 'ARCHIVED');
+    const bad = await make(2, 'bad', 5, 'PUBLISHED');
+    const rollback = () =>
+      h.http
+        .post('/v1/admin/ota/rollback')
+        .set(admin.auth)
+        .send({ ...slot, reason: 'e2e' });
+
+    const first = (await rollback().expect(200)).body;
+    // Phones compare dates and skip ids they already hold: it must be a new, newer release.
+    expect(first).toMatchObject({
+      kind: 'UPDATE',
+      status: 'PUBLISHED',
+      sequence: 3,
+      restoredFrom: 1,
+    });
+    expect(first.id).not.toBe(good.id);
+    expect(Date.parse(first.publishedAt)).toBeGreaterThan(bad.publishedAt!.getTime());
+    const files = await h.prisma.otaReleaseAsset.findMany({ where: { releaseId: first.id } });
+    expect(files.map((f) => [f.storageKey, f.isLaunchAsset])).toEqual([['ota/assets/good', true]]);
+
+    // Nothing before the good one: back to the store build, never to the bad update.
+    const second = (await rollback().expect(200)).body;
+    expect(second).toMatchObject({ kind: 'ROLLBACK', status: 'PUBLISHED', restoredFrom: 0 });
+    await rollback().expect(412);
+    expect(await h.prisma.otaRelease.count({ where: { ...slot, status: 'PUBLISHED' } })).toBe(1);
+  });
 });

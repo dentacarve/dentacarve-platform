@@ -161,10 +161,11 @@ export const NOTIFICATION_TEMPLATES: TemplateDef[] = [
   },
   {
     eventCode: 'DESIGNER_FILES_RELEASED',
-    description: 'Designer: the case was paid and the final files were released to the doctor',
+    description:
+      'Designer: the final files were released to the doctor (paid, or covered by plan credits)',
     variables: ['caseRef', 'version'],
-    title: '{caseRef} paid — files released',
-    body: 'Case {caseRef} is paid. The final files of Draft {version} are now with the doctor.',
+    title: '{caseRef}: files released',
+    body: 'The final files of Draft {version} for case {caseRef} are now with the doctor.',
     channels: ['IN_APP', 'PUSH'],
   },
   {

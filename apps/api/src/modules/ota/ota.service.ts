@@ -19,6 +19,7 @@ import {
   type OtaAssetPresignResponse,
   type OtaReleaseDto,
   type PutAppVersionGateRequestSchema,
+  rollbackTarget,
   type VersionCheckResult,
 } from '@dd/shared';
 import { type z } from 'zod';
@@ -351,6 +352,7 @@ export class OtaService {
       assetCount: r._count?.assets ?? r.assets?.length ?? 0,
       publishedAt: r.publishedAt?.toISOString() ?? null,
       createdAt: r.createdAt.toISOString(),
+      restoredFrom: restoredFrom(r),
     };
   }
 
@@ -566,57 +568,76 @@ export class OtaService {
     return this.dto(updated);
   }
 
-  /** Archive the live release and re-publish the previous archived UPDATE at 100% (the earlier app rollback). */
+  /**
+   * Undo the live release for every phone. Phones only move to an update that is
+   * newer than the one they run and skip ids they already have, so the good
+   * version goes out again as a NEW release (copy, same files). With no earlier
+   * update, phones are told to return to the build from the store.
+   */
   async rollback(
     actorId: string,
     slot: { channel: string; platform: string; runtimeVersion: string },
     reason?: string,
-  ): Promise<OtaReleaseDto | null> {
-    const live = await this.prisma.otaRelease.findFirst({
-      where: { ...slot, status: 'PUBLISHED' },
-      orderBy: { sequence: 'desc' },
-    });
-    if (!live) throw new AppError('PRECONDITION_FAILED', 'Nothing is live in this slot');
-    const prev = await this.prisma.otaRelease.findFirst({
-      where: {
-        ...slot,
-        status: 'ARCHIVED',
-        kind: 'UPDATE',
-        sequence: { lt: live.sequence },
-        publishedAt: { not: null },
-      },
-      orderBy: { sequence: 'desc' },
-    });
-    const result = await this.prisma.$transaction(async (tx) => {
-      await tx.otaRelease.update({
-        where: { id: live.id },
-        data: { status: 'ARCHIVED', archivedAt: new Date() },
+  ): Promise<OtaReleaseDto> {
+    const { live, prev, created } = await this.prisma.$transaction(async (tx) => {
+      const rows = (
+        await tx.otaRelease.findMany({ where: slot, orderBy: { sequence: 'desc' } })
+      ).map((r) => ({ ...r, restoredFrom: restoredFrom(r) }));
+      const live = rows.find((r) => r.status === 'PUBLISHED');
+      if (!live) throw new AppError('PRECONDITION_FAILED', 'Nothing is live in this slot');
+      if (live.kind === 'ROLLBACK' && live.restoredFrom === 0)
+        throw new AppError('PRECONDITION_FAILED', 'Phones are already back on the store build');
+      const prev = rollbackTarget(rows, live);
+      const assets = prev
+        ? await tx.otaReleaseAsset.findMany({ where: { releaseId: prev.id } })
+        : [];
+      const now = new Date();
+      await tx.otaRelease.updateMany({
+        where: { ...slot, status: 'PUBLISHED' },
+        data: { status: 'ARCHIVED', archivedAt: now },
       });
-      if (!prev) return null;
-      return tx.otaRelease.update({
-        where: { id: prev.id },
+      const created = await tx.otaRelease.create({
         data: {
+          ...slot,
+          kind: prev ? 'UPDATE' : 'ROLLBACK',
           status: 'PUBLISHED',
           rolloutPercent: 100,
-          archivedAt: null,
+          sequence: rows[0]!.sequence + 1,
+          metadata: (prev?.metadata ?? {}) as Prisma.InputJsonValue,
+          extra: {
+            ...((prev?.extra as Record<string, unknown> | null) ?? {}),
+            restoredFrom: prev ? (prev.restoredFrom ?? prev.sequence) : 0,
+          } as Prisma.InputJsonValue,
+          message: (prev
+            ? `Back to #${prev.sequence}${prev.message ? `: ${prev.message}` : ''}`
+            : 'Back to the store build'
+          ).slice(0, 500),
+          gitCommit: prev?.gitCommit ?? null,
+          createdById: actorId,
           publishedById: actorId,
+          publishedAt: now,
+          assets: {
+            create: assets.map(({ id: _id, releaseId: _releaseId, ...a }) => a),
+          },
         },
         include: { _count: { select: { assets: true } } },
       });
+      return { live, prev, created };
     });
     await this.audit.record({
       action: 'ota.release.rolled_back',
       entityType: 'OtaRelease',
       entityId: live.id,
       actorUserId: actorId,
-      after: {
-        restored: prev?.id ?? null,
-        note: prev
-          ? null
-          : 'no previous update: devices keep their bundle (publish a ROLLBACK release to revert to embedded)',
-      },
+      after: { release: created.id, sequence: created.sequence, restored: prev?.id ?? null },
       reason: reason ?? null,
     });
-    return result ? this.dto(result) : null;
+    return this.dto(created);
   }
+}
+
+/** Sequence a restored copy came from (0 = store build); null for ordinary releases. */
+function restoredFrom(r: { extra: unknown }): number | null {
+  const v = (r.extra as { restoredFrom?: unknown } | null)?.restoredFrom;
+  return typeof v === 'number' ? v : null;
 }

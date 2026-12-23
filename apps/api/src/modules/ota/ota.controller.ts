@@ -237,10 +237,11 @@ export class OtaAdminController {
   @HttpCode(200)
   @RequirePermission(OTA_EDIT, 'platform')
   @ApiOperation({
-    summary: 'Archive the live release; restore the previous update at 100% (null when none)',
+    summary:
+      'Undo the live release: publishes a copy of the previous update, or a return to the store build when there is none',
   })
   @ApiZodBody(OtaRollbackRequestSchema)
-  @ApiZodResponse(OtaReleaseDtoSchema.nullable())
+  @ApiZodResponse(OtaReleaseDtoSchema)
   rollback(
     @CurrentAuth() a: AuthContext,
     @Body(new ZodPipe(OtaRollbackRequestSchema)) body: Out<typeof OtaRollbackRequestSchema>,

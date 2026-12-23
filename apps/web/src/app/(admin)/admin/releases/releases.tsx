@@ -135,8 +135,8 @@ export function Releases() {
         description={
           pending?.kind === 'rollback'
             ? pending.prev
-              ? `Archives #${pending.r.sequence} and puts #${pending.prev} back live at 100%. Phones switch on their next launch.`
-              : `Archives #${pending.r.sequence}. There is no earlier update, so phones keep the bundle they have (publish a ROLLBACK release from CI to return to the store build).`
+              ? `Sends #${pending.prev} out again as a new release at 100%. Phones download it on the next launch and switch on the one after.`
+              : `There is no earlier update, so phones return to the version from the store.`
             : pending?.kind === 'archive'
               ? pending.r.status === 'PUBLISHED'
                 ? 'It stops being served. Phones already on it keep it until a newer release or a rollback.'
@@ -284,7 +284,7 @@ function SlotCard({
                         title={
                           prevSequence
                             ? `Back to #${prevSequence}`
-                            : 'No earlier update — archives this one'
+                            : 'Back to the version from the store'
                         }
                       >
                         <Undo2 className="size-3.5" aria-hidden /> Roll back

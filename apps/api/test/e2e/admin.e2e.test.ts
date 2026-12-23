@@ -415,19 +415,12 @@ suite('admin (e2e)', () => {
       .set(admin.auth)
       .send({ rolloutPercent: 100 })
       .expect(200);
-    // rollback with no earlier update archives the live one -> nothing to serve
+    // rollback with no earlier update -> phones return to the store build (signed directive)
     await h.http
       .post('/v1/admin/ota/rollback')
       .set(admin.auth)
       .send({ platform: 'android', runtimeVersion: rv, reason: 'e2e' })
       .expect(200);
-    expect((await mh().expect(200)).body as string).toContain('noUpdateAvailable');
-    // an explicit ROLLBACK release -> rollBackToEmbedded directive (signed)
-    await h.http
-      .post('/v1/admin/ota/releases')
-      .set(admin.auth)
-      .send({ runtimeVersion: rv, platform: 'android', kind: 'ROLLBACK', publish: true })
-      .expect(201);
     const rb = (await mh().expect(200)).body as string;
     expect(rb).toContain('rollBackToEmbedded');
     expect(rb).toContain('expo-signature: sig=');
