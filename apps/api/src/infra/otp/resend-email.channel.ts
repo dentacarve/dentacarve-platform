@@ -36,7 +36,14 @@ export class ResendEmailChannel implements OtpChannel {
           authorization: `Bearer ${this.config.RESEND_API_KEY}`,
           'idempotency-key': `otp-${msg.challengeId}`,
         },
-        body: JSON.stringify({ from: this.config.EMAIL_FROM, to: [msg.to], subject, text, html }),
+        body: JSON.stringify({
+          from: this.config.EMAIL_FROM,
+          to: [msg.to],
+          reply_to: this.config.EMAIL_REPLY_TO,
+          subject,
+          text,
+          html,
+        }),
       });
     } catch (e) {
       throw new OtpDeliveryError(

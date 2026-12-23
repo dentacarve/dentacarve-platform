@@ -54,7 +54,7 @@ export default async function HelpPrint({ params }: { params: Promise<{ audience
         </h1>
         <p className="max-w-[520px] text-[16px] text-white/85">{v.ui.audience[audience].lead}</p>
         <p className="mt-10 text-[12px] text-white/70">
-          dentacarve.com/help · support@dentacarve.com · {year}
+          dentacarve.com/help · dentacarve@gmail.com · {year}
         </p>
       </header>
 

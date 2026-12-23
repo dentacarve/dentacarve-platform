@@ -804,7 +804,7 @@ export const SETTINGS = {
     key: 'branding',
     description: 'Product name and support contacts (C-49).',
     schema: z.object({ productName: z.string(), supportEmail: z.string().optional() }),
-    default: { productName: 'DentaCarve' },
+    default: { productName: 'DentaCarve', supportEmail: 'dentacarve@gmail.com' },
     scopes: ['GLOBAL'],
   }),
 } as const;

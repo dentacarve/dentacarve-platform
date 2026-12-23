@@ -4,8 +4,8 @@
   "iosBundleId": "com.dentacarve.app",
   "androidApplicationId": "com.dentacarve.app",
   "domain": "dentacarve.com",
-  "supportEmail": "support@dentacarve.com",
-  "privacyEmail": "privacy@dentacarve.com",
+  "supportEmail": "dentacarve@gmail.com",
+  "privacyEmail": "dentacarve@gmail.com",
   "paths": {
     "privacy": "/privacy",
     "terms": "/terms",

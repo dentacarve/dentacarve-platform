@@ -10,10 +10,11 @@ export function createEmailSender(c: AppConfig): EmailSender {
     return new SesEmailSender({
       region: c.AWS_REGION,
       from: c.EMAIL_FROM,
+      replyTo: c.EMAIL_REPLY_TO,
       configurationSet: c.SES_CONFIGURATION_SET,
     });
   if (provider === 'resend' && c.RESEND_API_KEY)
-    return new ResendEmailSender(c.RESEND_API_KEY, c.EMAIL_FROM);
+    return new ResendEmailSender(c.RESEND_API_KEY, c.EMAIL_FROM, c.EMAIL_REPLY_TO);
   return new LogEmailSender();
 }
 

@@ -18,7 +18,7 @@ paste into App Store Connect and the Play Console.
 
 Placeholders still in use: `com.dentacarve.app` (bundle id + application id),
 `dentacarve.example` (domain → Privacy, Terms, support, deletion URLs),
-`support@ / privacy@dentacarve.example`, review contact names, and the
+`dentacarve@gmail.com` (support and privacy), review contact names, and the
 reviewer phone + code.
 
 ---
