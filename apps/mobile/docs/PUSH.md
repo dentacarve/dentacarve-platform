@@ -10,7 +10,7 @@ automatically:
 
 ## Turning it on
 
-1. Create a Firebase project. Add an iOS app with bundle id `com.dentaforge.app` and an Android app with package `com.dentaforge.app`.
+1. Create a Firebase project. Add an iOS app with bundle id `com.dentacarve.app` and an Android app with package `com.dentacarve.app`.
 2. Download the config files and put them here. Both paths are gitignored, so ask before committing them:
    - `apps/mobile/ios/DentaForge/GoogleService-Info.plist`. Also add it to the DentaForge target in Xcode, under Copy Bundle Resources.
    - `apps/mobile/android/app/google-services.json`

@@ -7474,6 +7474,47 @@
       ]
     },
     {
+      "endpoint": "/v1/designer/cases/{p3}/self-check",
+      "method": "GET",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/designer/cases/{p3}/self-check",
+          "encoding": "no-op",
+          "method": "GET",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "endpoint": "/v1/designer/earnings",
       "method": "GET",
       "timeout": "30000ms",
@@ -7951,6 +7992,47 @@
           "url_pattern": "/v1/files/{p2}/download-link",
           "encoding": "no-op",
           "method": "POST",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/v1/files/intake-limits",
+      "method": "GET",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/files/intake-limits",
+          "encoding": "no-op",
+          "method": "GET",
           "extra_config": {
             "modifier/martian": {
               "header.Modifier": {

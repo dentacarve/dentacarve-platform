@@ -730,6 +730,10 @@
     },
     {
       "method": "GET",
+      "path": "/v1/designer/cases/:id/self-check"
+    },
+    {
+      "method": "GET",
       "path": "/v1/designer/earnings"
     },
     {
@@ -775,6 +779,10 @@
     {
       "method": "POST",
       "path": "/v1/files/:id/download-link"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/files/intake-limits"
     },
     {
       "method": "POST",

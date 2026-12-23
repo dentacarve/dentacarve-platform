@@ -16,7 +16,7 @@ export { normalizeBaseUrl };
  *   an unrecognised build can never write to production).
  */
 const PROD_API_URL = 'https://api.dentacarve.com';
-const STAGING_API_URL = 'https://staging-api.dentacarve.com';
+const STAGING_API_URL = 'https://api-staging.dentacarve.com';
 const LOCAL_API_URL = Platform.OS === 'android' ? 'http://10.0.2.2:4000' : 'http://localhost:4000';
 
 const envOverride =

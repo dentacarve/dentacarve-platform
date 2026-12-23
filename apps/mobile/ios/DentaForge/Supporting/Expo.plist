@@ -11,11 +11,11 @@
 	<key>EXUpdatesRuntimeVersion</key>
 	<string>1</string>
 	<key>EXUpdatesURL</key>
-	<string>https://api.dentaforge.example/v1/updates/manifest</string>
+	<string>https://api.dentacarve.com/v1/updates/manifest</string>
 	<key>EXUpdatesRequestHeaders</key>
 	<dict>
 		<key>expo-channel-name</key>
-		<string>development</string>
+		<string>production</string>
 	</dict>
 </dict>
 </plist>

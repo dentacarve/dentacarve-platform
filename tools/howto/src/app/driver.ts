@@ -20,7 +20,7 @@ import { ensureDir, sleep, type Speech } from '../media';
 const run = promisify(execFile);
 const IDB = process.env.HOWTO_IDB ?? `${process.env.HOME}/Library/Python/3.9/bin/idb`;
 export const UDID = process.env.HOWTO_SIM ?? '3AD82F95-5940-4449-A994-0BE4CBF0157B';
-const BUNDLE = 'com.dentaforge.app';
+const BUNDLE = 'com.dentacarve.app';
 /** idb works in points; iPhone 14 Plus is 428 × 926. */
 const PT = { w: 428, h: 926 };
 

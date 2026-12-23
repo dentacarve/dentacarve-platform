@@ -26,7 +26,7 @@ export function mobileOs(userAgent: string): MobileOs {
 /** apple-app-site-association body (Universal Links); null until configured. */
 export function appleAppSiteAssociation(env: { APPLE_TEAM_ID?: string; IOS_BUNDLE_ID?: string }) {
   if (!env.APPLE_TEAM_ID) return null;
-  const appID = `${env.APPLE_TEAM_ID}.${env.IOS_BUNDLE_ID || 'com.dentaforge.app'}`;
+  const appID = `${env.APPLE_TEAM_ID}.${env.IOS_BUNDLE_ID || 'com.dentacarve.app'}`;
   return {
     applinks: { details: [{ appIDs: [appID], components: [{ '/': '/app/*' }, { '/': '/app' }] }] },
   };
@@ -44,7 +44,7 @@ export function androidAssetLinks(env: { ANDROID_PACKAGE?: string; ANDROID_CERT_
       relation: ['delegate_permission/common.handle_all_urls'],
       target: {
         namespace: 'android_app',
-        package_name: env.ANDROID_PACKAGE || 'com.dentaforge.app',
+        package_name: env.ANDROID_PACKAGE || 'com.dentacarve.app',
         sha256_cert_fingerprints: fingerprints,
       },
     },

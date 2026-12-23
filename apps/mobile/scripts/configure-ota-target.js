@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // From the earlier app: point the OTA client at the right manifest host +
-// channel BEFORE archiving. Hosts are placeholders until DentaCarve has its
-// update server (Phase 2) — change TARGETS, everything else stays.
+// channel BEFORE archiving. Development builds ask the staging API for
+// updates, store builds ask the live one.
 //
 //   node scripts/configure-ota-target.js development   # TestFlight / internal
 //   node scripts/configure-ota-target.js production    # App Store / Play
@@ -13,10 +13,10 @@ const path = require('path');
 
 const TARGETS = {
   development: {
-    url: 'https://staging-api.dentaforge.example/v1/updates/manifest',
+    url: 'https://api-staging.dentacarve.com/v1/updates/manifest',
     channel: 'development',
   },
-  production: { url: 'https://api.dentaforge.example/v1/updates/manifest', channel: 'production' },
+  production: { url: 'https://api.dentacarve.com/v1/updates/manifest', channel: 'production' },
 };
 
 const target = process.argv[2];
@@ -27,7 +27,7 @@ if (!cfg) {
 }
 
 const root = path.resolve(__dirname, '..');
-const URL_RE = /https:\/\/(?:staging-api|api)\.dentaforge\.example\/v1\/updates\/manifest/g;
+const URL_RE = /https:\/\/(?:api-staging|api)\.dentacarve\.com\/v1\/updates\/manifest/g;
 const edit = (rel, fn) => {
   const p = path.join(root, rel);
   fs.writeFileSync(p, fn(fs.readFileSync(p, 'utf8')));

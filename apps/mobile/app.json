@@ -5,17 +5,17 @@
     "slug": "dentaforge",
     "runtimeVersion": "1",
     "ios": {
-      "bundleIdentifier": "com.dentaforge.app"
+      "bundleIdentifier": "com.dentacarve.app"
     },
     "android": {
-      "package": "com.dentaforge.app"
+      "package": "com.dentacarve.app"
     },
     "updates": {
       "enabled": true,
-      "url": "https://api.dentaforge.example/v1/updates/manifest",
+      "url": "https://api.dentacarve.com/v1/updates/manifest",
       "checkAutomatically": "ON_LOAD",
       "requestHeaders": {
-        "expo-channel-name": "development"
+        "expo-channel-name": "production"
       }
     },
     "scheme": "dentaforge"

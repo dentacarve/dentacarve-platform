@@ -739,7 +739,7 @@ export const stubVersionGates = (): AppVersionGateDto[] =>
     storeUrl:
       platform === 'ios'
         ? 'https://apps.apple.com/app/id0000000000'
-        : 'https://play.google.com/store/apps/details?id=com.dentaforge.app',
+        : 'https://play.google.com/store/apps/details?id=com.dentacarve.app',
     message: null,
     updatedAt: iso(-3 * DAY),
   }));

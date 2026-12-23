@@ -16,7 +16,7 @@ paste into App Store Connect and the Play Console.
 | Screenshots | `fastlane/screenshots/ios/en-US/`, `fastlane/screenshots/android/en-US/phoneScreenshots/` (1496×2992, 2:1) |
 | Upload lanes | `fastlane/Fastfile` |
 
-Placeholders still in use: `com.dentaforge.app` (bundle id + application id),
+Placeholders still in use: `com.dentacarve.app` (bundle id + application id),
 `dentaforge.example` (domain → Privacy, Terms, support, deletion URLs),
 `support@ / privacy@dentaforge.example`, review contact names, and the
 reviewer phone + code.
@@ -89,7 +89,7 @@ Either:
   creates/fetches the App Store profile with the API key.
 
 Register the bundle id first (Certificates, IDs & Profiles → Identifiers, or
-let `produce` do it: `bundle exec fastlane produce -u <apple id> -a com.dentaforge.app --app_name DentaCarve`).
+let `produce` do it: `bundle exec fastlane produce -u <apple id> -a com.dentacarve.app --app_name DentaCarve`).
 
 ### Android (Play App Signing)
 Google keeps the real app-signing key; you only hold an **upload key**.
