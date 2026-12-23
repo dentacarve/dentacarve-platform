@@ -119,6 +119,7 @@ export const web: ManualContent = {
       purpose: 'The second step of signing in: type the 6-digit code we just sent.',
       reach: 'Click "Send code" on the sign-in page.',
       ctas: {
+        'Resend code': { does: 'Sends a new code. It works once the timer has run out.' },
         'Digit *': {
           does: 'Type the code one digit per box. You can also paste the whole code into the first box.',
         },
@@ -143,6 +144,8 @@ export const web: ManualContent = {
         'The dashboard. It shows what needs the dentist today: designs to approve, cases waiting for files or answers, cases to pay, plus recent cases and the latest updates.',
       reach: 'It opens after signing in, or click "Home" in the left menu.',
       ctas: {
+        'Draft *': { does: 'An alert about one of your cases. Click it to open that case.' },
+        'Review DC-*': { does: 'Opens the 3D review of this case, where you approve or ask for changes.' },
         'Files ready to download*': { does: 'A recent alert: the files of a paid case are ready. Click to open that case.' },
         'Download DC-*': { does: 'Opens that case so you can download its final files.' },
         'New order': {
@@ -276,6 +279,7 @@ export const web: ManualContent = {
         'The dentist asked for changes, and the designer is making a new draft. The page shows what was asked: the problems ticked, the comment, photos and voice notes.',
       reach: 'Open the case from Cases after sending a change request.',
       ctas: {
+        'Attached image': { does: 'A picture sent in the chat. Click it to see it full size.' },
         'Show *': { does: 'Opens the photo you attached to the change request.' },
         'Play voice note*': { does: 'Plays the voice note you recorded with the change request.' },
       },
@@ -540,6 +544,7 @@ export const web: ManualContent = {
         'Every update about the clinic’s cases in one place: designs ready, questions from the designer, payments.',
       reach: 'Click "Alerts" in the left menu or the bell at the top.',
       ctas: {
+        'Draft *': { does: 'A new design draft is ready. Click the alert to open the case and check it.' },
         'Files ready to download*': { does: 'One alert. Click it to mark it read and open its case.' },
         'Mark all read': { does: 'Marks every alert as read, so the unread number goes away.' },
         All: { does: 'Shows all alerts.' },

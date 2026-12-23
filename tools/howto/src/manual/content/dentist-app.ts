@@ -288,6 +288,8 @@ export const app: ManualContent = {
         'The list of all your cases. The numbers at the top count active cases, cases in design, cases that need you and finished ones. Tap a case to open it.',
       reach: 'Tap Cases in the bottom bar.',
       ctas: {
+        '* ready to pay': { does: 'Reminder box: tap it to show your approved cases that still need payment.' },
+        '* information from you': { does: 'Reminder box: tap it to show the cases where the designer asked you something.' },
         '* designs waiting for your approval': {
           does: 'Reminder box: tap it to show only the cases that need you, so you can check the designs waiting.',
         },

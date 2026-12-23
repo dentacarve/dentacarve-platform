@@ -159,6 +159,13 @@ describe('chat rules: visibility and DTO', () => {
       { fileId: 'f1', kind: 'IMAGE', contentType: 'image/png', sizeBytes: 10, durationMs: null },
     ]);
     expect(readAttachments(null)).toEqual([]);
+    // A change request stores the file's own kind: its voice note must still play, not show as a picture.
+    expect(
+      readAttachments([
+        { fileId: 'p', kind: 'PHOTO', contentType: 'image/png' },
+        { fileId: 'v', kind: 'VOICE_NOTE', contentType: 'audio/x-m4a' },
+      ]).map((x) => x.kind),
+    ).toEqual(['IMAGE', 'VOICE']);
   });
   it('unread counts others, visible, after the marker', () => {
     const rows = [

@@ -152,6 +152,7 @@ export const ops: ManualContent = {
         web: { does: 'Shows only errors from the website.' },
         mobile: { does: 'Shows only errors from the phone app.' },
         worker: { does: 'Shows only errors from the background jobs.' },
+        'Retry *': { does: 'Runs this failed background job again. It asks for a reason first.' },
       },
       tips: [
         'The page refreshes by itself every 30 seconds.',

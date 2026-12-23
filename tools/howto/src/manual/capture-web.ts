@@ -232,7 +232,7 @@ function collect(args: { scope: string | null; withMenu: boolean; maxH: number }
     }
     const wrap = el.closest('label');
     if (wrap && wrap !== el && wrap.innerText.trim()) return wrap.innerText.trim();
-    const text = (el.innerText || '').trim();
+    const text = (el.innerText || el.querySelector('img')?.alt || '').trim();
     if (text) return text;
     const ph = el.getAttribute('placeholder') || el.getAttribute('title') || (el as HTMLInputElement).value;
     return ph || '';
@@ -319,6 +319,8 @@ async function signIn(browser: Browser, email: string): Promise<BrowserContext['
 async function shoot(page: Page, spec: Spec, audience: Audience, id: string, title: string, at: string): Promise<CapturedScreen> {
   await page.evaluate(() => scrollTo(0, 0));
   await sleep(300);
+  // Resizing makes the charts draw themselves in again.
+  if (await page.locator('.recharts-surface').count()) await sleep(2500);
   const full = await page.evaluate(() => document.documentElement.scrollHeight);
   const height = spec.viewport ? VIEW.h : Math.min(MAX_H, Math.max(VIEW.h, full));
   const ctas = (await page.evaluate(collect, {
@@ -391,6 +393,8 @@ export async function captureWeb(audience: Audience, only: string[] = []): Promi
       await page.addStyleTag({ content: HIDE });
       await page.evaluate(() => document.fonts.ready);
       await sleep(1200);
+      // Charts draw themselves in; wait until they are complete.
+      if (await page.locator('.recharts-surface').count()) await sleep(2500);
       if (spec.who !== 'guest' && new URL(page.url()).pathname.startsWith('/login')) {
         throw new Error('signed out (delete .work/manual/sessions and run again)');
       }
