@@ -1201,6 +1201,20 @@ model PushDevice {
   @@index([userId])
 }
 
+/// Phones allowed to open the hidden admin sign-in in the app (5 taps on the version).
+/// Only gates finding the screen: staff sign-in and permissions still protect the data.
+model TrustedDevice {
+  id         String    @id @default(cuid())
+  /// Random id the app makes on first launch and keeps in secure storage.
+  deviceId   String    @unique
+  label      String
+  /// ios | android (display only)
+  platform   String?
+  addedById  String?
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime?
+}
+
 model PolicyDocument {
   id                   String             @id @default(cuid())
   /// TOS | PRIVACY | BAA | DPA | DESIGNER_AGREEMENT

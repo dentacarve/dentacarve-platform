@@ -206,6 +206,13 @@ export const ADMIN_NAV: NavItem[] = [
     permissions: ['role.edit', 'user.view'],
   },
   {
+    href: '/admin/trusted-devices',
+    label: 'Admin phones',
+    icon: 'smartphone',
+    group: 'People',
+    permissions: ['user.manage'],
+  },
+  {
     href: '/admin/audit',
     label: 'Audit log',
     icon: 'file',

@@ -5060,6 +5060,170 @@
       ]
     },
     {
+      "endpoint": "/v1/admin/trusted-devices",
+      "method": "GET",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/admin/trusted-devices",
+          "encoding": "no-op",
+          "method": "GET",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/v1/admin/trusted-devices",
+      "method": "POST",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/admin/trusted-devices",
+          "encoding": "no-op",
+          "method": "POST",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/v1/admin/trusted-devices/{p3}",
+      "method": "DELETE",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/admin/trusted-devices/{p3}",
+          "encoding": "no-op",
+          "method": "DELETE",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/v1/admin/trusted-devices/{p3}",
+      "method": "PUT",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/admin/trusted-devices/{p3}",
+          "encoding": "no-op",
+          "method": "PUT",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "endpoint": "/v1/admin/users",
       "method": "GET",
       "timeout": "30000ms",
@@ -5453,6 +5617,47 @@
             "{{ env `ORIGIN_URL` }}"
           ],
           "url_pattern": "/v1/admin/workflows/{p3}/validate",
+          "encoding": "no-op",
+          "method": "POST",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/v1/app/device-trust",
+      "method": "POST",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/app/device-trust",
           "encoding": "no-op",
           "method": "POST",
           "extra_config": {

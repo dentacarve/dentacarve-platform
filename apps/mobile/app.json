@@ -3,7 +3,7 @@
   "expo": {
     "name": "DentaCarve",
     "slug": "dentacarve",
-    "runtimeVersion": "1",
+    "runtimeVersion": "2",
     "ios": {
       "bundleIdentifier": "com.dentacarve.app"
     },
@@ -16,6 +16,11 @@
       "checkAutomatically": "ON_LOAD",
       "requestHeaders": {
         "expo-channel-name": "production"
+      },
+      "codeSigningCertificate": "./certs/ota-production.crt",
+      "codeSigningMetadata": {
+        "keyid": "main",
+        "alg": "rsa-v1_5-sha256"
       }
     },
     "scheme": "dentacarve"

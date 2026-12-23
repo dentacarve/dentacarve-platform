@@ -130,6 +130,7 @@ import { createIntegrationsAiEndpoints } from './endpoints-phase4-integrations-a
 import { createReportsEndpoints } from './endpoints-phase4-reports';
 import { createAnalyticsEndpoints } from './endpoints-analytics';
 import { createChatEndpoints } from './endpoints-chat';
+import { createTrustedDeviceEndpoints } from './endpoints-trusted-devices';
 
 const enc = encodeURIComponent;
 
@@ -155,6 +156,7 @@ export function createEndpoints(http: HttpClient) {
   const p4rep = createReportsEndpoints(http);
   const ev = createAnalyticsEndpoints(http);
   const chat = createChatEndpoints(http);
+  const devices = createTrustedDeviceEndpoints(http);
   return {
     events: ev.events,
     analytics: ev.analytics,
@@ -169,7 +171,7 @@ export function createEndpoints(http: HttpClient) {
     billing: { ...p2.billing, ...p4pm.billing },
     devTools: p4pm.devTools,
     publicApi: p2.publicApi,
-    app: p2.app,
+    app: { ...p2.app, ...devices.app },
 
     health: () =>
       http.request<HealthResponse>('GET', '/v1/health', {
@@ -576,6 +578,7 @@ export function createEndpoints(http: HttpClient) {
           schema: AlertEvaluationSchema,
         }),
       ...p2.admin,
+      ...devices.admin,
       ...p4ai.admin,
       ...p4pm.admin,
     },
