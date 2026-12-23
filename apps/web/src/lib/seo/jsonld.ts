@@ -24,6 +24,7 @@ export function organizationJsonLd(): Json {
     url: SITE.url,
     logo: absoluteUrl('/logo.png'),
     email: SITE.supportEmail,
+    sameAs: SITE.social.map((s) => s.url),
     description: `${SITE.category} for dental labs and clinics. We deliver design files, not physical restorations.`,
     contactPoint: [
       {

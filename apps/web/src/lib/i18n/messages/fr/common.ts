@@ -42,6 +42,7 @@ export const common: Messages['common'] = {
       '{category} pour les laboratoires et cabinets dentaires. Nous livrons les fichiers de conception ; vous les imprimez ou les usinez.',
     services: 'Services',
     learnMore: 'En savoir plus',
+    followUs: 'Suivez-nous',
     legal: 'Mentions légales',
     disclaimer:
       'Fichiers de conception soumis à l’examen et à la validation du praticien. Le praticien prescripteur reste responsable de la restauration ou de l’appareil.',

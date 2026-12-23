@@ -1,6 +1,6 @@
 'use client';
 /** OTA calls not in lib/api/adapter yet. WIRED POST /v1/admin/ota/releases/:id/archive. */
-import type { OtaReleaseDto } from '@dd/shared';
+import { type OtaReleaseDto, rollbackTarget } from '@dd/shared';
 import { api } from '@/lib/api/client';
 
 export const otaExtra = {
@@ -34,15 +34,11 @@ export function slotRows(
     const live = liveByRuntime.get(r.runtimeVersion);
     const isLive = live?.id === r.id;
     const prev = isLive
-      ? rows.find(
-          (x) =>
-            x.runtimeVersion === r.runtimeVersion &&
-            x.kind === 'UPDATE' &&
-            x.status === 'ARCHIVED' &&
-            x.publishedAt &&
-            x.sequence < r.sequence,
+      ? rollbackTarget(
+          rows.filter((x) => x.runtimeVersion === r.runtimeVersion),
+          r,
         )
-      : undefined;
+      : null;
     return {
       r,
       live: isLive,

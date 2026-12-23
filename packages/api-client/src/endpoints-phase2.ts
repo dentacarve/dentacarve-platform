@@ -665,9 +665,9 @@ export function createPhase2Endpoints(http: HttpClient) {
         }),
       /** null when there was no earlier update to restore. */
       rollbackOta: (body: OtaRollbackRequest) =>
-        http.request<OtaReleaseDto | null>('POST', '/v1/admin/ota/rollback', {
+        http.request<OtaReleaseDto>('POST', '/v1/admin/ota/rollback', {
           body,
-          schema: OtaReleaseDtoSchema.nullable(),
+          schema: OtaReleaseDtoSchema,
         }),
     },
   };

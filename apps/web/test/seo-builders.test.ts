@@ -96,6 +96,7 @@ describe('JSON-LD', () => {
     const org = organizationJsonLd();
     const site = websiteJsonLd();
     expect(org).toMatchObject({ '@type': 'Organization', name: SITE.name, url: SITE.url });
+    expect(org.sameAs).toEqual(SITE.social.map((s) => s.url));
     expect(site).toMatchObject({ '@type': 'WebSite', publisher: { '@id': org['@id'] } });
     const all = JSON.stringify([org, site]);
     expect(all).not.toMatch(/aggregateRating|review|award/i);

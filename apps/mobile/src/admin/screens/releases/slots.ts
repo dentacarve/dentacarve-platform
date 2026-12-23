@@ -1,4 +1,4 @@
-import type { OtaReleaseDto } from '@dd/shared';
+import { type OtaReleaseDto, rollbackTarget } from '@dd/shared';
 
 export type ReleasePlatform = 'ios' | 'android';
 export const PLATFORM_LABEL: Record<ReleasePlatform, string> = { ios: 'iOS', android: 'Android' };
@@ -28,15 +28,11 @@ export function slotRows(releases: OtaReleaseDto[], channel: string, platform: s
     const live = liveByRuntime.get(r.runtimeVersion);
     const isLive = live?.id === r.id;
     const prev = isLive
-      ? rows.find(
-          (x) =>
-            x.runtimeVersion === r.runtimeVersion &&
-            x.kind === 'UPDATE' &&
-            x.status === 'ARCHIVED' &&
-            x.publishedAt &&
-            x.sequence < r.sequence,
+      ? rollbackTarget(
+          rows.filter((x) => x.runtimeVersion === r.runtimeVersion),
+          r,
         )
-      : undefined;
+      : null;
     return {
       r,
       live: isLive,
@@ -67,8 +63,8 @@ export function confirmCopy(p: PendingRelease): {
     return {
       title: `Roll back ${slot}`,
       description: p.prev
-        ? `Archives #${p.r.sequence} and puts #${p.prev} back live at 100%. Phones switch on their next launch.`
-        : `Archives #${p.r.sequence}. There is no earlier update, so phones keep the bundle they have (publish a ROLLBACK release from CI to return to the store build).`,
+        ? `Sends #${p.prev} out again as a new release at 100%. Phones download it on the next launch and switch on the one after.`
+        : 'There is no earlier update, so phones return to the version from the store.',
       confirmLabel: 'Roll back',
       danger: true,
     };

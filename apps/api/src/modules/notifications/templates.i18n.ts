@@ -78,8 +78,8 @@ const ar: Record<string, LocalizedTemplate> = {
     body: 'وافق الطبيب على المسودة {version} من الحالة {caseRef}. تُسلَّم الملفات النهائية بعد الدفع.',
   },
   DESIGNER_FILES_RELEASED: {
-    title: 'تم دفع {caseRef} — سُلّمت الملفات',
-    body: 'تم دفع قيمة الحالة {caseRef}. الملفات النهائية للمسودة {version} أصبحت لدى الطبيب.',
+    title: '{caseRef}: سُلّمت الملفات',
+    body: 'الملفات النهائية للمسودة {version} للحالة {caseRef} أصبحت لدى الطبيب.',
   },
   PAYMENT_DUE: {
     title: 'تمت الموافقة — الدفع مستحق',
@@ -217,8 +217,8 @@ const fr: Record<string, LocalizedTemplate> = {
     body: 'Le praticien a validé le brouillon {version} du cas {caseRef}. Les fichiers finaux sont livrés après paiement.',
   },
   DESIGNER_FILES_RELEASED: {
-    title: '{caseRef} payé — fichiers livrés',
-    body: 'Le cas {caseRef} est payé. Les fichiers finaux du brouillon {version} ont été livrés au praticien.',
+    title: '{caseRef} : fichiers livrés',
+    body: 'Les fichiers finaux du brouillon {version} du cas {caseRef} ont été livrés au praticien.',
   },
   PAYMENT_DUE: {
     title: 'Validé — paiement attendu',
@@ -356,8 +356,8 @@ const ru: Record<string, LocalizedTemplate> = {
     body: 'Врач утвердил черновик {version} кейса {caseRef}. Итоговые файлы будут переданы после оплаты.',
   },
   DESIGNER_FILES_RELEASED: {
-    title: '{caseRef} оплачен — файлы переданы',
-    body: 'Кейс {caseRef} оплачен. Итоговые файлы черновика {version} переданы врачу.',
+    title: '{caseRef}: файлы переданы',
+    body: 'Итоговые файлы черновика {version} по кейсу {caseRef} переданы врачу.',
   },
   PAYMENT_DUE: {
     title: 'Утверждено — ожидается оплата',

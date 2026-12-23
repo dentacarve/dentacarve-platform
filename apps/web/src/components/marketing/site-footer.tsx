@@ -31,6 +31,26 @@ export async function SiteFooter() {
               {SITE.supportEmail}
             </a>
           </p>
+          <nav aria-label={footer.followUs} className="mt-5">
+            <h2 className="text-label font-semibold tracking-[0.08em] text-aqua-300 uppercase">
+              {footer.followUs}
+            </h2>
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+              {SITE.social.map((s) => (
+                <li key={s.name}>
+                  <a
+                    href={s.url}
+                    className={link}
+                    target="_blank"
+                    rel="me noopener noreferrer"
+                    dir="ltr"
+                  >
+                    {s.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <div className="mt-5">
             <LanguageSwitcher />
           </div>

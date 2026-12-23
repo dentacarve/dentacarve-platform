@@ -41,6 +41,7 @@ export const common = {
       '{category} for dental labs and clinics. We deliver design files; you print or mill them.',
     services: 'Services',
     learnMore: 'Learn more',
+    followUs: 'Follow us',
     legal: 'Legal',
     disclaimer:
       'Design files for clinicians to review and approve. The prescribing clinician remains responsible for the restoration or appliance.',

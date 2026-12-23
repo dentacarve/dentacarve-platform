@@ -91,11 +91,12 @@ suite('alerts (e2e)', () => {
     );
     expect(again.body.suppressed).toBeGreaterThanOrEqual(1);
 
-    const inbox = await h.prisma.notification.findFirst({
+    // Other rules may fire in the same run, so look for this one, not just the newest.
+    const inbox = await h.prisma.notification.findMany({
       where: { userId: admin.userId, eventCode: 'ADMIN_ALERT' },
-      orderBy: { createdAt: 'desc' },
+      select: { title: true },
     });
-    expect(inbox?.title).toContain('Error spike');
+    expect(inbox.map((n) => n.title)).toContainEqual(expect.stringContaining('Error spike'));
     const events = await h.http.get('/v1/admin/alerts').set(admin.auth).expect(200);
     expect(
       events.body.some((e: { dedupeKey: string }) => e.dedupeKey === `error-spike:${fp}`),

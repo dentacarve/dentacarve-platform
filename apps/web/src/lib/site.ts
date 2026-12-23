@@ -24,6 +24,13 @@ export const SITE = {
   host: new URL(url).host,
   supportEmail: env(process.env.NEXT_PUBLIC_SUPPORT_EMAIL) ?? identity.supportEmail,
   privacyEmail: env(process.env.NEXT_PUBLIC_PRIVACY_EMAIL) ?? identity.privacyEmail,
+  /** Our own pages: footer links and `sameAs` in the search data. */
+  social: [
+    { name: 'Instagram', url: 'https://www.instagram.com/dentacarve/' },
+    { name: 'Facebook', url: 'https://www.facebook.com/dentacarve' },
+    { name: 'LinkedIn', url: 'https://www.linkedin.com/company/dentacarve' },
+    { name: 'YouTube', url: 'https://www.youtube.com/@DentaCarve' },
+  ],
   /** Short category line used in titles and the OG image. */
   category: 'Remote dental CAD design',
   tagline: 'Scan in. Print-ready design out.',

@@ -110,8 +110,35 @@ export const OtaReleaseDtoSchema = z.object({
   assetCount: z.number().int(),
   publishedAt: z.string().datetime().nullable(),
   createdAt: z.string().datetime(),
+  /** Set when a roll back made this release: the update it is a copy of (0 = the store build). */
+  restoredFrom: z.number().int().nullable().optional(),
 });
 export type OtaReleaseDto = z.infer<typeof OtaReleaseDtoSchema>;
+
+/**
+ * The update "Roll back" returns to: the newest one that was live before `live`
+ * (before the original, when `live` is itself a restored copy). Null = none, so
+ * phones go back to the build from the store. `rows` = one channel/platform/runtime.
+ */
+export function rollbackTarget<
+  R extends {
+    sequence: number;
+    kind: string;
+    status: string;
+    publishedAt: unknown;
+    restoredFrom?: number | null;
+  },
+>(rows: R[], live: { sequence: number; restoredFrom?: number | null }): R | null {
+  const before = live.restoredFrom ?? live.sequence;
+  return (
+    rows
+      .filter(
+        (r) =>
+          r.kind === 'UPDATE' && r.status === 'ARCHIVED' && r.publishedAt && r.sequence < before,
+      )
+      .sort((a, b) => b.sequence - a.sequence)[0] ?? null
+  );
+}
 
 export const OtaReleaseListQuerySchema = z.object({
   channel: z.string().optional(),
@@ -155,7 +182,7 @@ export const OtaAssetPresignResponseSchema = z.object({
 });
 export type OtaAssetPresignResponse = z.infer<typeof OtaAssetPresignResponseSchema>;
 
-/** POST /v1/admin/ota/rollback — archive the live release, restore the previous update at 100%. */
+/** POST /v1/admin/ota/rollback — archive the live release and publish a copy of the previous update (or a return to the store build) at 100%. */
 export const OtaRollbackRequestSchema = z.object({
   channel: z.string().max(40).default('production'),
   platform: OtaPlatformSchema,
