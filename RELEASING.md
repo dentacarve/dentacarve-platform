@@ -44,6 +44,17 @@ Actions → _iOS native build_ / _Android native build_ → Run workflow.
   app has been approved once, set the repository variable `PLAY_INTERNAL_STATUS` to `draft`.
 - A new iOS capability has to be ticked at developer.apple.com → Identifiers first.
 
+## App updates from this computer
+
+Until the GitHub secrets are set, updates can be sent without them:
+
+```bash
+bash scripts/ota.sh publish production 20 "What changed"
+```
+
+It stops by itself when the app code is not the same as `main` on GitHub or when a new store build is
+needed. After every store build, run `bash scripts/ota.sh baseline production` and commit the result.
+
 ## Undo
 
 | What                 | How                                                             |

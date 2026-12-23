@@ -62,6 +62,8 @@ export const EnvSchema = z
     MSG91_OTP_TEMPLATE_ID: optionalString,
     RESEND_API_KEY: optionalString,
     EMAIL_FROM: z.string().default('DentaCarve <no-reply@example.com>'),
+    /** Where a reply to an automatic email goes; the no-reply sender has no mailbox. */
+    EMAIL_REPLY_TO: z.string().default('dentacarve@gmail.com'),
     R2_ACCOUNT_ID: optionalString,
     R2_ACCESS_KEY_ID: optionalString,
     R2_SECRET_ACCESS_KEY: optionalString,

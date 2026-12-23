@@ -167,7 +167,7 @@ export function endCard(locale: HelpLocale, text: string, file: string): Promise
     <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:48px;text-align:center;padding:0 200px">
       <img src="${LOGO}" style="height:110px">
       <div class="h" style="font-size:52px;line-height:1.35;font-weight:700">${esc(text)}</div>
-      <div style="font-size:34px;color:${BRAND.mustard};font-weight:600;direction:ltr">dentacarve.com/help · support@dentacarve.com</div>
+      <div style="font-size:34px;color:${BRAND.mustard};font-weight:600;direction:ltr">dentacarve.com/help · dentacarve@gmail.com</div>
     </div>`;
   return shoot(locale, body, file, false);
 }

@@ -15,7 +15,7 @@ export class SesEmailSender implements EmailSender {
   private readonly client: SesClientLike;
 
   constructor(
-    private readonly opts: { region: string; from: string; configurationSet?: string },
+    private readonly opts: { region: string; from: string; replyTo?: string; configurationSet?: string },
     client?: SesClientLike,
   ) {
     this.client = client ?? new SESv2Client({ region: opts.region });
@@ -26,6 +26,7 @@ export class SesEmailSender implements EmailSender {
       new SendEmailCommand({
         FromEmailAddress: this.opts.from,
         Destination: { ToAddresses: [msg.to] },
+        ...(this.opts.replyTo ? { ReplyToAddresses: [this.opts.replyTo] } : {}),
         ConfigurationSetName: this.opts.configurationSet,
         Content: {
           Simple: {

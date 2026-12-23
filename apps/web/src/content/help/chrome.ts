@@ -36,7 +36,7 @@ export const HELP_CHROME: Record<HelpLocale, HelpChrome> = {
     print: 'Print or save as PDF',
     printTitle: 'User guide',
     contents: 'Contents',
-    stuck: 'Still stuck? Write to support@dentacarve.com or use the chat in your case.',
+    stuck: 'Still stuck? Write to dentacarve@gmail.com or use the chat in your case.',
     openGuide: 'Open the guide',
   },
   ar: {
@@ -55,7 +55,7 @@ export const HELP_CHROME: Record<HelpLocale, HelpChrome> = {
     printTitle: 'دليل الاستخدام',
     contents: 'المحتويات',
     stuck:
-      'هل ما زلت بحاجة إلى مساعدة؟ راسلنا على support@dentacarve.com أو استخدم المحادثة في حالتك.',
+      'هل ما زلت بحاجة إلى مساعدة؟ راسلنا على dentacarve@gmail.com أو استخدم المحادثة في حالتك.',
     openGuide: 'افتح الدليل',
   },
   fr: {
@@ -73,7 +73,7 @@ export const HELP_CHROME: Record<HelpLocale, HelpChrome> = {
     print: 'Imprimer ou enregistrer en PDF',
     printTitle: 'Guide d’utilisation',
     contents: 'Sommaire',
-    stuck: 'Besoin d’aide ? Écrivez à support@dentacarve.com ou utilisez le chat de votre cas.',
+    stuck: 'Besoin d’aide ? Écrivez à dentacarve@gmail.com ou utilisez le chat de votre cas.',
     openGuide: 'Ouvrir le guide',
   },
   ru: {
@@ -91,7 +91,7 @@ export const HELP_CHROME: Record<HelpLocale, HelpChrome> = {
     print: 'Печать или сохранение в PDF',
     printTitle: 'Руководство пользователя',
     contents: 'Содержание',
-    stuck: 'Нужна помощь? Напишите на support@dentacarve.com или в чат вашего кейса.',
+    stuck: 'Нужна помощь? Напишите на dentacarve@gmail.com или в чат вашего кейса.',
     openGuide: 'Открыть руководство',
   },
 };

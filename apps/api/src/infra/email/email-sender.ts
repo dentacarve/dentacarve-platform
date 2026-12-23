@@ -39,6 +39,7 @@ export class ResendEmailSender implements EmailSender {
   constructor(
     private readonly apiKey: string,
     private readonly from: string,
+    private readonly replyTo?: string,
   ) {}
   async send(msg: EmailMessage): Promise<{ id?: string }> {
     const res = await fetch('https://api.resend.com/emails', {
@@ -52,6 +53,7 @@ export class ResendEmailSender implements EmailSender {
       body: JSON.stringify({
         from: this.from,
         to: [msg.to],
+        reply_to: this.replyTo,
         subject: msg.subject,
         text: msg.text,
         html: msg.html,
