@@ -7,6 +7,8 @@
     "pnpm": ">=9 <10"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "promote": "bash scripts/promote.sh",
     "build": "turbo run build",
     "dev": "turbo run dev",
     "dev:api": "turbo run dev --filter=@dd/api...",

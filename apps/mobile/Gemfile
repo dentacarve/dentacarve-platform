@@ -1,6 +1,5 @@
 # fastlane for store uploads (see docs/STORE-SUBMISSION.md). Gemfile.lock is
-# generated on first `bundle install` (needs network; fastlane isn't vendored)
-# and should then be committed so CI resolves the same versions.
+# committed so every build uses the same versions.
 source "https://rubygems.org"
 
 ruby ">= 3.1"

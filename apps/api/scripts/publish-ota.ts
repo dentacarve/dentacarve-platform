@@ -6,7 +6,8 @@
  *     [--dist ../mobile/dist] [--message "Fix X"] [--publish --rollout 10] [--export]
  *
  * Talks to the API (so it works with any storage driver):
- *   DD_API_URL (default http://localhost:4000) and DD_ADMIN_TOKEN (a config.edit admin access token).
+ *   DD_API_URL (default http://localhost:4000) and DD_RELEASE_TOKEN (the API's RELEASE_TOKEN;
+ *   the pipeline uses this) or DD_ADMIN_TOKEN (your own admin access token, for a local run).
  * Reads dist/metadata.json fileMetadata[platform].bundle/assets, uploads files
  * content-addressed (skips ones already stored), then registers the release:
  * DRAFT by default, or live with --publish at --rollout % (the earlier app canary flow).
@@ -51,8 +52,8 @@ const b64url = (b: Buffer) =>
 
 async function api<T>(method: string, p: string, body?: unknown): Promise<T> {
   const base = (process.env.DD_API_URL ?? 'http://localhost:4000').replace(/\/+$/, '');
-  const token = process.env.DD_ADMIN_TOKEN;
-  if (!token) throw new Error('DD_ADMIN_TOKEN is not set (admin access token with config.edit)');
+  const token = process.env.DD_RELEASE_TOKEN || process.env.DD_ADMIN_TOKEN;
+  if (!token) throw new Error('Set DD_RELEASE_TOKEN (or DD_ADMIN_TOKEN, an admin access token)');
   const res = await fetch(`${base}${p}`, {
     method,
     headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },

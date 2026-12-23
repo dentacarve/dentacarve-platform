@@ -1,11 +1,14 @@
 name: iOS native build
 
-# Manually triggered build + upload of a NATIVE iOS build (ported from the earlier
-# app). Use it when a change is native (mobile-fingerprint / ota-publish say
+# Build + upload of a NATIVE iOS build. Use it when a change is native (mobile-fingerprint / ota-publish say
 # the fingerprint differs) — OTA can't deliver native changes.
 #
-#   track = testflight → `fastlane ios beta`    (OTA target: development)
-#   track = appstore   → `fastlane ios release` (OTA target: production; only from main)
+#   track = testflight → `fastlane ios beta`    (staging app; from development. deploy.yml
+#                        starts this by itself when native code changed)
+#   track = appstore   → `fastlane ios release` (live app; from main, always by hand)
+#
+# An appstore build also appears in TestFlight, so the live app can be tested
+# there before it is submitted for review.
 #
 # Signing: the Apple Distribution certificate (.p12) goes into a temporary
 # keychain; fastlane's get_provisioning_profile creates/fetches the App Store
@@ -24,8 +27,8 @@ name: iOS native build
 #   GOOGLE_SERVICE_INFO_PLIST_BASE64  base64 of Firebase GoogleService-Info.plist (push);
 #                                     without it the app builds with push log-only
 # After upload, post-native-release.yml commits the fingerprint baseline and
-# updates the version gate (needs DD_API_URL / DD_ADMIN_TOKEN in the channel's
-# GitHub Environment; optional var IOS_STORE_URL).
+# updates the version gate (needs DD_RELEASE_TOKEN in the channel's GitHub
+# Environment; optional var IOS_STORE_URL).
 #
 # Build number = unix-epoch-minutes (apps/mobile/scripts/next-build-number.js).
 
@@ -64,15 +67,34 @@ jobs:
       channel: ${{ steps.bn.outputs.channel }}
       version: ${{ steps.bump.outputs.version }}
     steps:
-      # An App Store build carries OTA target = production and reaches real
-      # customers: it must be cut from main. TestFlight can run from any branch.
-      - name: Guard — App Store builds only from main
-        if: ${{ inputs.track == 'appstore' && github.ref_name != 'main' }}
+      # The build decides which API the app talks to and which updates it gets, so
+      # test builds are cut from development and store builds from main.
+      - name: Guard — each track from its own branch
         env:
-          REF: ${{ github.ref_name }}
+          WANT: ${{ inputs.track == 'appstore' && 'main' || 'development' }}
+          TRACK: ${{ inputs.track }}
         run: |
-          echo "::error::App Store builds (track=appstore) must run from 'main', not '$REF'."
-          exit 1
+          if [ "$GITHUB_REF" != "refs/heads/$WANT" ]; then
+            echo "::error::track=$TRACK builds run from '$WANT', not '$GITHUB_REF_NAME'."
+            exit 1
+          fi
+
+      # Say what is missing now, not after 20 minutes of compiling.
+      - name: Are the signing secrets set?
+        env:
+          IOS_DIST_CERT_BASE64: ${{ secrets.IOS_DIST_CERT_BASE64 }}
+          IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          ASC_API_KEY_P8_BASE64: ${{ secrets.ASC_API_KEY_P8_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          FASTLANE_TEAM_ID: ${{ secrets.FASTLANE_TEAM_ID }}
+        run: |
+          missing=''
+          for v in IOS_DIST_CERT_BASE64 IOS_DIST_CERT_PASSWORD ASC_API_KEY_P8_BASE64 ASC_KEY_ID ASC_ISSUER_ID FASTLANE_TEAM_ID; do [ -n "${!v:-}" ] || missing="$missing $v"; done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing (scripts/setup-github.sh)."
+            exit 1
+          fi
 
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-workspace
@@ -142,6 +164,8 @@ jobs:
       - name: Build IPA + upload
         working-directory: apps/mobile
         env:
+          # The API the app calls, built into the bundle.
+          DF_API_URL: ${{ inputs.track == 'appstore' && 'https://api.dentacarve.com' || 'https://api-staging.dentacarve.com' }}
           LANE: ${{ inputs.track == 'appstore' && 'release' || 'beta' }}
           BUILD_NUMBER: ${{ steps.bn.outputs.build }}
           MARKETING_VERSION: ${{ steps.bump.outputs.version }}

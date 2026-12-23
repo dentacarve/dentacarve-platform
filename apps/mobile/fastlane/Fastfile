@@ -157,7 +157,7 @@ platform :android do
   lane :internal do
     configure_ota("development")
     build_android
-    upload_to_play_store(track: "internal", package_name: ANDROID_APP_ID, json_key: play_key, release_status: "completed", skip_upload_metadata: true, skip_upload_images: true, skip_upload_screenshots: true)
+    upload_to_play_store(track: "internal", package_name: ANDROID_APP_ID, json_key: play_key, release_status: ENV["PLAY_INTERNAL_STATUS"].to_s.empty? ? "completed" : ENV["PLAY_INTERNAL_STATUS"], skip_upload_metadata: true, skip_upload_images: true, skip_upload_screenshots: true)
   end
 
   desc "Production build → Play production track (draft — roll out from the Play Console)"

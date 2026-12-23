@@ -1,11 +1,12 @@
 name: Android native build
 
-# Manually triggered build + upload of a NATIVE Android build to Google Play
-# (ported from the earlier app). Use it when a change is native (the OTA
+# Build + upload of a NATIVE Android build to Google Play. Use it when a change is native (the OTA
 # fingerprint differs) — OTA can't deliver native changes.
 #
-#   track = internal   → `fastlane android beta`    (Play internal; OTA target: development)
-#   track = production → `fastlane android release` (Play production, draft; OTA target: production; only from main)
+#   track = internal   → `fastlane android beta`    (staging app, Play internal testing; from
+#                        development. deploy.yml starts this by itself when native code changed)
+#   track = production → `fastlane android release` (live app, Play production as a draft;
+#                        from main, always by hand)
 #
 # Required repo secrets (placeholders — set in Settings → Secrets → Actions):
 #   ANDROID_KEYSTORE_BASE64    base64 of the upload keystore (.jks)
@@ -17,8 +18,8 @@ name: Android native build
 #   GOOGLE_SERVICES_JSON       Firebase android/app/google-services.json contents (push);
 #                              without it the app builds with push log-only
 # After upload, post-native-release.yml commits the fingerprint baseline and
-# updates the version gate (needs DD_API_URL / DD_ADMIN_TOKEN in the channel's
-# GitHub Environment; optional var ANDROID_STORE_URL).
+# updates the version gate (needs DD_RELEASE_TOKEN in the channel's GitHub
+# Environment; optional var ANDROID_STORE_URL).
 #
 # Build number = unix-epoch-minutes (apps/mobile/scripts/next-build-number.js).
 
@@ -55,15 +56,33 @@ jobs:
       channel: ${{ steps.bn.outputs.channel }}
       version: ${{ steps.bump.outputs.version }}
     steps:
-      # A Play production build carries OTA target = production and reaches real
-      # customers: it must be cut from main. Internal testing can run anywhere.
-      - name: Guard — Play production builds only from main
-        if: ${{ inputs.track == 'production' && github.ref_name != 'main' }}
+      # The build decides which API the app talks to and which updates it gets, so
+      # test builds are cut from development and store builds from main.
+      - name: Guard — each track from its own branch
         env:
-          REF: ${{ github.ref_name }}
+          WANT: ${{ inputs.track == 'production' && 'main' || 'development' }}
+          TRACK: ${{ inputs.track }}
         run: |
-          echo "::error::Play production builds (track=production) must run from 'main', not '$REF'."
-          exit 1
+          if [ "$GITHUB_REF" != "refs/heads/$WANT" ]; then
+            echo "::error::track=$TRACK builds run from '$WANT', not '$GITHUB_REF_NAME'."
+            exit 1
+          fi
+
+      # Say what is missing now, not after 20 minutes of compiling.
+      - name: Are the signing secrets set?
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          GOOGLE_PLAY_JSON_KEY: ${{ secrets.GOOGLE_PLAY_JSON_KEY }}
+        run: |
+          missing=''
+          for v in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD GOOGLE_PLAY_JSON_KEY; do [ -n "${!v:-}" ] || missing="$missing $v"; done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing (scripts/setup-github.sh)."
+            exit 1
+          fi
 
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-workspace
@@ -122,23 +141,12 @@ jobs:
             echo "::notice::No GOOGLE_SERVICES_JSON — building without Firebase (push log-only)."
           fi
 
-      # Keystore lives in RUNNER_TEMP (outside the tree); android/keystore.properties
-      # is gitignored and read by android/app/build.gradle's release signingConfig.
+      # Outside the source tree; the build step passes it on as DF_UPLOAD_*, which is
+      # what the Fastfile and android/app/build.gradle read.
       - name: Restore signing keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
-          {
-            echo "storeFile=$RUNNER_TEMP/upload-keystore.jks"
-            echo "storePassword=$ANDROID_KEYSTORE_PASSWORD"
-            echo "keyAlias=$ANDROID_KEY_ALIAS"
-            echo "keyPassword=$ANDROID_KEY_PASSWORD"
-          } > apps/mobile/android/keystore.properties
+        run: echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
 
       - name: Write Play service-account key
         env:
@@ -149,6 +157,14 @@ jobs:
         working-directory: apps/mobile
         env:
           GOOGLE_PLAY_JSON_KEY: ${{ runner.temp }}/play.json
+          DF_UPLOAD_STORE_FILE: ${{ runner.temp }}/upload-keystore.jks
+          DF_UPLOAD_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          DF_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          DF_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          # 'draft' until Google has approved the app once (Play refuses anything else).
+          PLAY_INTERNAL_STATUS: ${{ vars.PLAY_INTERNAL_STATUS || 'completed' }}
+          # The API the app calls, built into the bundle.
+          DF_API_URL: ${{ inputs.track == 'production' && 'https://api.dentacarve.com' || 'https://api-staging.dentacarve.com' }}
           LANE: ${{ inputs.track == 'production' && 'release' || 'beta' }}
           BUILD_NUMBER: ${{ steps.bn.outputs.build }}
           MARKETING_VERSION: ${{ steps.bump.outputs.version }}
@@ -159,7 +175,7 @@ jobs:
 
       - name: Clean up signing material
         if: always()
-        run: rm -f "$RUNNER_TEMP/upload-keystore.jks" "$RUNNER_TEMP/play.json" apps/mobile/android/keystore.properties
+        run: rm -f "$RUNNER_TEMP/upload-keystore.jks" "$RUNNER_TEMP/play.json"
 
   post_release:
     name: Post release

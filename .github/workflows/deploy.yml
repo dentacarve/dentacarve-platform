@@ -1,0 +1,180 @@
+name: Deploy
+
+# Push = deploy, but only after every check passes.
+#
+#   development → staging     (staging.dentacarve.com, api-staging.dentacarve.com)
+#   main        → production  (dentacarve.com, api.dentacarve.com)
+#
+#   checks ─┬─► database (migrations, new settings) ─► deploy ─► app update (OTA)
+#   changes ┘
+#
+# Only what changed since the last SUCCESSFUL deploy is shipped. The workflow
+# remembers that commit in refs/deployed/<environment> (and, for the phone app,
+# refs/deployed/<environment>-app), so a failed or cancelled run is picked up by
+# the next one instead of being forgotten.
+#
+# The database is migrated BEFORE the new code goes live, so migrations must work
+# with the version still running: add first, remove in a later release.
+#
+# Nothing deploys until the repository variable RELEASES_ENABLED is 'true'
+# (scripts/setup-github.sh sets it together with the secrets).
+#
+# GitHub Environments `development` and `production` hold:
+#   secrets    DATABASE_URL_DIRECT, VERCEL_TOKEN, DD_RELEASE_TOKEN
+#   variables  VERCEL_ORG_ID, VERCEL_PROJECT_API, VERCEL_PROJECT_WEB, VERCEL_PROJECT_WORKER
+#
+# See RELEASING.md.
+
+on:
+  push:
+    branches: [main, development]
+  workflow_dispatch:
+    inputs:
+      everything:
+        description: 'Redeploy everything, even what did not change'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      environment: ${{ steps.scan.outputs.environment }}
+      base: ${{ steps.scan.outputs.base }}
+      database: ${{ steps.scan.outputs.database }}
+      api: ${{ steps.scan.outputs.api }}
+      web: ${{ steps.scan.outputs.web }}
+      worker: ${{ steps.scan.outputs.worker }}
+      app: ${{ steps.scan.outputs.app }}
+    steps:
+      - name: Guard — only main and development deploy
+        if: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/development' }}
+        run: |
+          echo "::error::Only 'main' and 'development' deploy."
+          exit 1
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compare with the last successful deploy
+        id: scan
+        env:
+          EVERYTHING: ${{ inputs.everything || false }}
+          ENVIRONMENT: ${{ github.ref_name == 'main' && 'production' || 'development' }}
+        run: .github/scripts/changed-since-deploy.sh
+
+  checks:
+    name: Checks
+    uses: ./.github/workflows/ci.yml
+
+  migrations:
+    name: Migration safety
+    needs: changes
+    if: ${{ needs.changes.outputs.database == 'true' }}
+    uses: ./.github/workflows/migration-check.yml
+    with:
+      base: ${{ needs.changes.outputs.base }}
+
+  database:
+    name: Database
+    needs: [changes, checks, migrations]
+    if: ${{ !failure() && !cancelled() && vars.RELEASES_ENABLED == 'true' && needs.changes.outputs.database == 'true' }}
+    uses: ./.github/workflows/database.yml
+    with:
+      environment: ${{ needs.changes.outputs.environment }}
+    secrets: inherit
+
+  deploy:
+    name: Website, API and worker
+    needs: [changes, checks, migrations, database]
+    if: >-
+      ${{ !failure() && !cancelled() && vars.RELEASES_ENABLED == 'true' &&
+          (needs.changes.outputs.api == 'true' || needs.changes.outputs.web == 'true' ||
+           needs.changes.outputs.worker == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: ${{ needs.changes.outputs.environment }}
+      url: ${{ needs.changes.outputs.environment == 'production' && 'https://dentacarve.com' || 'https://staging.dentacarve.com' }}
+    # One deploy at a time per environment; never stop one half way.
+    concurrency:
+      group: deploy-${{ needs.changes.outputs.environment }}
+      cancel-in-progress: false
+    permissions:
+      contents: write # refs/deployed/<environment>
+    env:
+      ENVIRONMENT: ${{ needs.changes.outputs.environment }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      # Two quick pushes: the older run may reach this point last. Never let it
+      # put old code back over the newer release.
+      - name: Is this still the newest commit?
+        id: newest
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          HEAD_NOW=$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)
+          if [ "$HEAD_NOW" = "$GITHUB_SHA" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$BRANCH has moved on to ${HEAD_NOW:0:7}; its own run deploys instead."
+          fi
+      - uses: actions/setup-node@v4
+        if: ${{ steps.newest.outputs.ok == 'true' }}
+        with:
+          node-version-file: .nvmrc
+      # Upload a plain copy of the commit: only committed files can ever go up, and
+      # Vercel does not tie the deploy to whoever wrote the last commit.
+      - name: Prepare a clean copy
+        if: ${{ steps.newest.outputs.ok == 'true' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/site"
+      - name: Deploy the worker
+        if: ${{ steps.newest.outputs.ok == 'true' && needs.changes.outputs.worker == 'true' }}
+        env:
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_WORKER }}
+        run: .github/scripts/vercel-deploy.sh worker
+      - name: Deploy the API
+        if: ${{ steps.newest.outputs.ok == 'true' && needs.changes.outputs.api == 'true' }}
+        env:
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_API }}
+        run: .github/scripts/vercel-deploy.sh api
+      - name: Is the API answering?
+        if: ${{ steps.newest.outputs.ok == 'true' && needs.changes.outputs.api == 'true' }}
+        run: .github/scripts/smoke-test.sh api
+      - name: Deploy the website
+        if: ${{ steps.newest.outputs.ok == 'true' && needs.changes.outputs.web == 'true' }}
+        env:
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_WEB }}
+        run: .github/scripts/vercel-deploy.sh web
+      - name: Is everything answering?
+        if: ${{ steps.newest.outputs.ok == 'true' }}
+        run: .github/scripts/smoke-test.sh api web
+      - name: Remember this deploy
+        if: ${{ steps.newest.outputs.ok == 'true' }}
+        run: git push --force origin "HEAD:refs/deployed/$ENVIRONMENT"
+
+  # After the API: the new app code may call something the API only just gained.
+  app-update:
+    name: Phone app update
+    needs: [changes, checks, migrations, database, deploy]
+    if: ${{ !failure() && !cancelled() && vars.RELEASES_ENABLED == 'true' && needs.changes.outputs.app == 'true' }}
+    permissions:
+      contents: write # refs/deployed/<environment>-app
+      actions: write # start a store test build when native code changed
+    uses: ./.github/workflows/ota-publish.yml
+    with:
+      channel: ${{ needs.changes.outputs.environment }}
+      # Live app: 20% of phones first, then raise it in Admin → App releases.
+      # Staging: a draft, released by hand from the same screen.
+      rollout: ${{ needs.changes.outputs.environment == 'production' && 20 || 0 }}
+    secrets: inherit

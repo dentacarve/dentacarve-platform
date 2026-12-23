@@ -1,28 +1,31 @@
-name: OTA publish
+name: App update (OTA)
 
-# Manually publish a JS-only over-the-air update (ported from the earlier app's
-# ota-publish.yml). Per platform:
+# Send a JS-only update to phones that already have the app, without a store
+# release. deploy.yml calls this when app code changed; it can also be run by hand.
+# Per platform:
 #   fingerprint == committed baseline (apps/mobile/fingerprints/<channel>.<platform>.fingerprint)
-#     → JS-only: `expo export` + `pnpm --filter @dd/api ota:publish` (uploads the
-#       bundle + assets content-addressed to R2 through the API's presigned
-#       URLs, registers the release; the API signs the manifest server-side)
-#   fingerprint differs / no baseline
-#     → native change: NOT published (installed binaries can't run that JS);
-#       warning + job summary, and the production run fails so a blocked
-#       platform can't hide behind a green check.
+#     → JS-only: `expo export` + `pnpm --filter @dd/api ota:publish` (uploads through
+#       the API's presigned URLs, then registers the release)
+#   fingerprint differs
+#     → native change: NOT published, phones could not run that JS. A new store build
+#       is needed. On development it is started automatically (TestFlight / Play
+#       internal testing); on production it stays a deliberate manual step.
+#   no baseline
+#     → no store build has shipped on this channel yet: skipped.
+# A blocked platform fails the production run, so it cannot hide behind a green check.
 #
-# Inputs:
-#   channel   development | production   (production only from `main`)
-#   rollout   0 = DRAFT (roll out later from the admin OTA screen), 1–100 = publish live at that %
+# Rollout: production goes live to 20% of phones (raise it in Admin → App releases),
+# development is a draft (release it from the same screen).
 #
-# Secrets — set per GitHub Environment named after the channel
-# (Settings → Environments → `development` / `production`; put a required
-# reviewer on `production`):
-#   DD_API_URL      API base URL for that channel, e.g. https://api.<domain> (no /v1)
-#   DD_ADMIN_TOKEN  admin access token with `config.edit` (platform scope)
-# Not needed: EXPO_OTA_PRIVATE_KEY (the API holds it), R2 keys (API presigns).
+# Secret, per GitHub Environment (development / production): DD_RELEASE_TOKEN, the
+# API's RELEASE_TOKEN. It opens only the publishing routes.
 
 on:
+  workflow_call:
+    inputs:
+      channel: { required: true, type: string }
+      rollout: { required: true, type: number }
+      message: { required: false, type: string, default: '' }
   workflow_dispatch:
     inputs:
       channel:
@@ -44,7 +47,8 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write # refs/deployed/<channel>-app
+  actions: write # start a store test build when native code changed
 
 jobs:
   ota:
@@ -53,14 +57,15 @@ jobs:
     timeout-minutes: 30
     environment: ${{ inputs.channel }}
     steps:
-      # A production OTA reaches every installed store build: cut it from main.
-      - name: Guard — production OTA only from main
-        if: ${{ inputs.channel == 'production' && github.ref_name != 'main' }}
+      # Live phones only ever get code from main, test phones from development.
+      - name: Guard — each channel from its own branch
         env:
-          REF: ${{ github.ref_name }}
+          WANT: ${{ inputs.channel == 'production' && 'main' || 'development' }}
         run: |
-          echo "::error::Production OTA must run from 'main', not '$REF'."
-          exit 1
+          if [ "$GITHUB_REF" != "refs/heads/$WANT" ]; then
+            echo "::error::Updates for this channel are published from '$WANT', not '$GITHUB_REF_NAME'."
+            exit 1
+          fi
 
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-workspace
@@ -77,12 +82,15 @@ jobs:
           ROLLOUT: ${{ inputs.rollout }}
           MESSAGE: ${{ inputs.message }}
           RUNTIME: ${{ steps.cfg.outputs.runtime }}
-          DD_API_URL: ${{ secrets.DD_API_URL }}
-          DD_ADMIN_TOKEN: ${{ secrets.DD_ADMIN_TOKEN }}
+          DD_API_URL: ${{ inputs.channel == 'production' && 'https://api.dentacarve.com' || 'https://api-staging.dentacarve.com' }}
+          # The API the app itself will call, built into the bundle.
+          DF_API_URL: ${{ inputs.channel == 'production' && 'https://api.dentacarve.com' || 'https://api-staging.dentacarve.com' }}
+          DD_RELEASE_TOKEN: ${{ secrets.DD_RELEASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if [ -z "${DD_API_URL:-}" ] || [ -z "${DD_ADMIN_TOKEN:-}" ]; then
-            echo "::error::DD_API_URL / DD_ADMIN_TOKEN are not set for environment '$CHANNEL'."
+          if [ -z "${DD_RELEASE_TOKEN:-}" ]; then
+            echo "::error::DD_RELEASE_TOKEN is not set for environment '$CHANNEL' (scripts/setup-github.sh)."
             exit 1
           fi
           if ! [[ "$ROLLOUT" =~ ^[0-9]+$ ]] || [ "$ROLLOUT" -gt 100 ]; then
@@ -110,6 +118,12 @@ jobs:
             if [ "$CUR" != "$BASE" ]; then
               echo "::warning::NATIVE change for $CHANNEL/$PLATFORM (fingerprint differs) — needs a store build; not publishing."
               BLOCKED="$BLOCKED $PLATFORM(drift)"
+              if [ "$CHANNEL" = "development" ]; then
+                if [ "$PLATFORM" = "ios" ]; then TRACK=testflight; else TRACK=internal; fi
+                echo "Starting native-$PLATFORM.yml (track=$TRACK) for the native change"
+                gh workflow run "native-$PLATFORM.yml" --ref development -f track="$TRACK" ||
+                  echo "::warning::Could not start native-$PLATFORM.yml; run it by hand."
+              fi
               continue
             fi
 
@@ -139,6 +153,9 @@ jobs:
               echo "post-native-release.yml then commits the refreshed baseline."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+          # Decided for this commit either way: only a later app change runs this again.
+          git push --force origin "HEAD:refs/deployed/$CHANNEL-app"
 
           if [ "$CHANNEL" = "production" ] && [ -n "$BLOCKED" ]; then
             echo "::error::Production OTA did not publish for:$BLOCKED — see the job summary."

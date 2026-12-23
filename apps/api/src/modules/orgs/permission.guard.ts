@@ -39,6 +39,9 @@ export class PermissionGuard implements CanActivate {
       ctx.getClass(),
     ]);
     if (!reqd || !req.auth) return true;
+    // The release token is its own narrow permission: AuthGuard sets this only on
+    // routes marked @AllowReleaseToken().
+    if (req.viaReleaseToken) return true;
     const headerOrg = str(req.header(ORG_ID_HEADER));
     const { userId } = req.auth;
 

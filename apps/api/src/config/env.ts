@@ -123,6 +123,8 @@ export const EnvSchema = z
     /** Razorpay account supports international cards: allow non-INR orders. */
     RAZORPAY_INTERNATIONAL: bool,
     CRON_SECRET: optionalString,
+    /** Release pipeline (GitHub Actions): publish app updates and record store builds, nothing else. */
+    RELEASE_TOKEN: optionalString,
     /**
      * Exact-time scheduler (QStash-style delayed HTTP trigger). When QSTASH_TOKEN
      * is set, SLA/job wake-ups are published to QStash which calls back
@@ -253,6 +255,12 @@ export const EnvSchema = z
           code: 'custom',
           path: ['BLIND_INDEX_KEY'],
           message: 'BLIND_INDEX_KEY (>= 32 chars) is required in production',
+        });
+      if (env.RELEASE_TOKEN && env.RELEASE_TOKEN.length < 32)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['RELEASE_TOKEN'],
+          message: 'RELEASE_TOKEN must be at least 32 chars in production',
         });
       for (const k of ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET', 'CRON_SECRET'] as const) {
         if (!env[k] || env[k]!.length < 32)

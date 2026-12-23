@@ -1,18 +1,18 @@
 name: Migration check
 
-# PRs that touch the Prisma schema or migrations:
+# For PRs and releases (deploy.yml) that touch the Prisma schema or migrations:
 #   1. drift     — `prisma migrate deploy` on an EMPTY Postgres 17 (every
 #                  migration applies cleanly from zero), then
 #                  `prisma migrate diff --from-migrations … --to-schema-datamodel
 #                  … --exit-code` fails if schema.prisma changed without a
 #                  migration (or a migration doesn't match the schema).
-#   2. destructive — scans migration.sql files ADDED by the PR for
+#   2. destructive — scans migration.sql files ADDED since the base for
 #                  DROP TABLE / DROP COLUMN / ALTER COLUMN … TYPE / TRUNCATE /
-#                  DELETE FROM / RENAME, and refuses edits/deletes of migrations
-#                  that already exist on the base branch (they may already be
-#                  applied on Neon). Either fails unless the PR carries the label
-#                  `allow-destructive-migration` — adding/removing the label
-#                  re-runs this workflow.
+#                  DELETE FROM / RENAME, unless the file itself says why:
+#                      -- allow-destructive: <reason>
+#                  (so the approval is part of the diff and works for direct
+#                  pushes too). Editing or deleting a migration that is already
+#                  released is always refused: add a new one.
 #
 # Partial unique indexes and CHECK constraints live only in hand-written SQL
 # (Prisma can't express them); Prisma ignores them when diffing, so they do not
@@ -21,16 +21,21 @@ name: Migration check
 # No repository secrets are needed.
 
 on:
+  workflow_call:
+    inputs:
+      base:
+        description: 'Commit to compare with (the last deploy); empty = skip the scan'
+        type: string
+        default: ''
   pull_request:
     branches: [main, development]
-    types: [opened, synchronize, reopened, labeled, unlabeled]
     paths:
       - 'apps/api/prisma/**'
       - '.github/workflows/migration-check.yml'
   workflow_dispatch: {}
 
 concurrency:
-  group: migration-check-${{ github.event.pull_request.number || github.ref }}
+  group: migration-check-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -110,7 +115,7 @@ jobs:
 
   destructive:
     name: Destructive migration scan
-    if: ${{ github.event_name == 'pull_request' }}
+    if: ${{ github.event_name == 'pull_request' || inputs.base != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -118,10 +123,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Scan migrations changed by this PR
+      - name: Scan new migrations
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          ALLOWED: ${{ contains(github.event.pull_request.labels.*.name, 'allow-destructive-migration') }}
+          BASE_SHA: ${{ inputs.base || github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
           MIGRATIONS='apps/api/prisma/migrations'
@@ -143,7 +147,9 @@ jobs:
             while IFS= read -r f; do
               # Strip -- comments so documentation of a past change doesn't trip it.
               hits=$(sed -e 's/--.*$//' "$f" | grep -n -i -E "$PATTERN" || true)
-              if [ -n "$hits" ]; then
+              if [ -n "$hits" ] && grep -qiE '^[[:space:]]*--[[:space:]]*allow-destructive:[[:space:]]*[^[:space:]]' "$f"; then
+                echo "::warning file=$f::Destructive migration, allowed by the reason written in the file."
+              elif [ -n "$hits" ]; then
                 found=1
                 while IFS= read -r h; do
                   echo "::error file=$f,line=${h%%:*}::Destructive statement: ${h#*:}"
@@ -159,13 +165,11 @@ jobs:
           {
             echo "### Destructive / edited migration"
             echo ""
-            echo "This PR drops, retypes, renames or deletes data, or edits an applied migration."
+            echo "This drops, retypes, renames or deletes data, or edits a released migration."
             echo "Prefer expand → migrate data → contract across releases. If it is intended"
-            echo "(and a Neon branch/backup was taken), add the label \`allow-destructive-migration\`."
+            echo "(and a Neon branch/backup was taken), add a line to that migration.sql:"
+            echo ""
+            echo "    -- allow-destructive: <reason>"
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$ALLOWED" = "true" ]; then
-            echo "::warning::Destructive migration allowed by label 'allow-destructive-migration'."
-            exit 0
-          fi
-          echo "::error::Destructive migration without the 'allow-destructive-migration' label."
+          echo "::error::Destructive or edited migration, see the job summary."
           exit 1

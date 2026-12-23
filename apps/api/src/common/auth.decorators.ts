@@ -55,6 +55,16 @@ export function RequirePermission(
   return applyDecorators(...decorators);
 }
 
+export const RELEASE_TOKEN_ALLOWED = 'dd:releaseToken';
+/** User id recorded for actions taken by the release pipeline (GitHub Actions). */
+export const RELEASE_ACTOR = 'release-pipeline';
+/**
+ * Also accept `Authorization: Bearer <RELEASE_TOKEN>` on this route. For the few
+ * calls the release pipeline makes (upload an app update, record a store build);
+ * every other route refuses that token.
+ */
+export const AllowReleaseToken = () => SetMetadata(RELEASE_TOKEN_ALLOWED, true);
+
 /** Authenticated caller (set by AuthGuard). */
 export interface AuthContext {
   userId: string;
@@ -74,7 +84,12 @@ export interface AccessContext {
   caseId?: string;
 }
 
-export type AuthedRequest = Request & { auth?: AuthContext; access?: AccessContext };
+export type AuthedRequest = Request & {
+  auth?: AuthContext;
+  access?: AccessContext;
+  /** Set only by AuthGuard, for a valid release token on an @AllowReleaseToken() route. */
+  viaReleaseToken?: true;
+};
 
 export const CurrentAuth = createParamDecorator(
   (_d: unknown, ctx: ExecutionContext): AuthContext => {
