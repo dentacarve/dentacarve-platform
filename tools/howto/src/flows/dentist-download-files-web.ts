@@ -8,7 +8,7 @@ const flow: WebFlow = {
   start: '/app/cases/{id}',
   prepare: async () => {
     // Reuse a released demo case if there is one; otherwise make one.
-    const done = (await clinicCases()).find((x) => x.status === 'FILES_RELEASED' && x.reference.startsWith('DF-'));
+    const done = (await clinicCases()).find((x) => x.status === 'FILES_RELEASED' && x.reference.startsWith('DC-'));
     const c = done ?? (await releasedCase());
     return { id: c.id, ref: c.reference };
   },

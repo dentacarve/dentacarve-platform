@@ -63,11 +63,11 @@ def _read_zip(data):
 
 
 def test_single_file():
-    res = deidentify_dicom(make_dcm(1), "Doe_Jane_scan.dcm", case_ref="DF-2026-0001")
+    res = deidentify_dicom(make_dcm(1), "Doe_Jane_scan.dcm", case_ref="DC-2026-0001")
     files = _read_zip(res.data)
     assert list(files) == ["DICOM/IM00001.dcm"]  # original (PHI) file name not kept
     ds = files["DICOM/IM00001.dcm"]
-    assert str(ds.PatientName) == "DF-2026-0001" and ds.PatientID == "DF-2026-0001"
+    assert str(ds.PatientName) == "DC-2026-0001" and ds.PatientID == "DC-2026-0001"
     assert ds.PatientBirthDate == ""
     for kw in ("PatientAddress", "InstitutionName", "OperatorsName"):
         assert kw not in ds
@@ -88,7 +88,7 @@ def test_zip_series_uids_consistent():
     with zipfile.ZipFile(buf, "w") as zf:
         for n, d in entries:
             zf.writestr(n, d)
-    res = deidentify_dicom(buf.getvalue(), "study.zip", case_ref="DF-9")
+    res = deidentify_dicom(buf.getvalue(), "study.zip", case_ref="DC-9")
     files = list(_read_zip(res.data).values())
     assert len(files) == 3 and res.files == 3
     assert len(res.report["skippedNonDicom"]) == 1 and "Jane" not in res.report["skippedNonDicom"][0]

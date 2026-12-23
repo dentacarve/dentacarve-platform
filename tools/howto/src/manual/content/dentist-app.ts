@@ -292,7 +292,7 @@ export const app: ManualContent = {
           does: 'Reminder box: tap it to show only the cases that need you, so you can check the designs waiting.',
         },
         'Plan and credits': { does: 'Shows your plan and credits left. Tap to open Plan & credits.', to: 'app-plan' },
-        'DF-*': {
+        'DC-*': {
           does: 'One case: number, type, tooth and state. Tap to open the case page.',
           to: 'app-case-preview',
         },

@@ -49,7 +49,7 @@ function classify(segment: string, prev: string | undefined): string | null {
   if (SAFE_SEGMENTS.has(s.toLowerCase())) return null;
   if (UUID_RE.test(s) || CUID_RE.test(s) || HEX_RE.test(s)) return ':id';
   const digits = (s.match(/\d/g) ?? []).length;
-  // Phone numbers, order numbers, case references (DF-2026-000123), numeric ids.
+  // Phone numbers, order numbers, case references (DC-2026-000123), numeric ids.
   if (digits >= 4) return ':id';
   // Long mixed tokens (JWTs, base64url, signed keys).
   if (s.length >= 24 && /[A-Za-z]/.test(s) && /[\d_-]/.test(s)) return ':token';

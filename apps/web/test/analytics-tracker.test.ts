@@ -90,7 +90,7 @@ describe('page-view path redaction', () => {
     );
     expect(redactPath('/invite/abcDEF123')).toBe('/invite/:token');
     expect(redactPath('/u/jane.doe@clinic.com')).toBe('/u/:redacted');
-    expect(redactPath('/orders/DF-2026-000123')).toBe('/orders/:id');
+    expect(redactPath('/orders/DC-2026-000123')).toBe('/orders/:id');
     expect(redactPath('/pricing?utm_source=x&email=a@b.co')).toBe('/pricing');
     expect(redactPath('https://other.example/a/b?c=1')).toBe('/a/b');
   });

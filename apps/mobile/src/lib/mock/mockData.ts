@@ -304,7 +304,7 @@ function base(
 
 export function initialCases(): MockCase[] {
   return [
-    base('DF-24817', 'CROWN', 'RUSH', 'PREVIEW_READY', [16], {
+    base('DC-24817', 'CROWN', 'RUSH', 'PREVIEW_READY', [16], {
       createdAgo: 2 * HOUR,
       patientReference: 'PT-0412',
       designVersions: [dv('dv_24817_1', 1, iso(-80 * MIN)), dv('dv_24817_2', 2, iso(-12 * MIN))],
@@ -325,12 +325,12 @@ export function initialCases(): MockCase[] {
         ev('REVISION_REQUESTED', 'PREVIEW_READY', iso(-12 * MIN), null),
       ],
     }),
-    base('DF-24801', 'CROWN', 'RUSH', 'IN_QC', [11, 21], { dueIn: 48 * MIN, createdAgo: 2 * HOUR }),
-    base('DF-24812', 'IMPLANT_CROWN', 'EXPRESS', 'IN_DESIGN', [36], {
+    base('DC-24801', 'CROWN', 'RUSH', 'IN_QC', [11, 21], { dueIn: 48 * MIN, createdAgo: 2 * HOUR }),
+    base('DC-24812', 'IMPLANT_CROWN', 'EXPRESS', 'IN_DESIGN', [36], {
       dueIn: 5 * HOUR + 14 * MIN,
       intakeChannel: 'WHATSAPP',
     }),
-    base('DF-24809', 'BRIDGE_UNIT', 'STANDARD', 'ON_HOLD', [24, 25, 26], {
+    base('DC-24809', 'BRIDGE_UNIT', 'STANDARD', 'ON_HOLD', [24, 25, 26], {
       dueIn: 20 * HOUR,
       designerNotes: [
         note(
@@ -344,26 +344,26 @@ export function initialCases(): MockCase[] {
         ev('SUBMITTED', 'ON_HOLD', iso(-3 * HOUR), 'MISSING_SCAN'),
       ],
     }),
-    base('DF-24795', 'VENEER', 'STANDARD', 'READY_FOR_ASSIGNMENT', [12, 11, 21, 22], {
+    base('DC-24795', 'VENEER', 'STANDARD', 'READY_FOR_ASSIGNMENT', [12, 11, 21, 22], {
       dueIn: 19 * HOUR,
     }),
-    base('DF-24760', 'CROWN', 'EXPRESS', 'AWAITING_PAYMENT', [26], {
+    base('DC-24760', 'CROWN', 'EXPRESS', 'AWAITING_PAYMENT', [26], {
       designVersions: [dv('dv_24760_1', 1, iso(-26 * HOUR))],
       allowedActions: ['pay'],
       createdAgo: 30 * HOUR,
     }),
-    base('DF-24788', 'NIGHT_GUARD', 'EXPRESS', 'FILES_RELEASED', [], {
+    base('DC-24788', 'NIGHT_GUARD', 'EXPRESS', 'FILES_RELEASED', [], {
       createdAgo: 28 * HOUR,
       paid: true,
       designVersions: [dv('dv_24788_1', 1, iso(-22 * HOUR))],
       files: [
         file('SCAN_ARCH', 'upper_arch.stl', 21_000_000, 'arch'),
-        file('OUTPUT_RESTORATION', 'DF-24788_night_guard.stl', 4_800_000),
-        file('OUTPUT_PROJECT', 'DF-24788_project.zip', 12_600_000),
-        file('CASE_SUMMARY_PDF', 'DF-24788_summary.pdf', 240_000),
+        file('OUTPUT_RESTORATION', 'DC-24788_night_guard.stl', 4_800_000),
+        file('OUTPUT_PROJECT', 'DC-24788_project.zip', 12_600_000),
+        file('CASE_SUMMARY_PDF', 'DC-24788_summary.pdf', 240_000),
       ],
     }),
-    base('DF-24770', 'INLAY_ONLAY', 'STANDARD', 'COMPLETED', [46], {
+    base('DC-24770', 'INLAY_ONLAY', 'STANDARD', 'COMPLETED', [46], {
       createdAgo: 4 * 24 * HOUR,
       paid: true,
     }),
@@ -395,34 +395,34 @@ export function initialNotifications(): NotificationDto[] {
       'ntf_1',
       'case.preview_ready',
       'Preview ready',
-      'DF-24817 crown 16, version 2 is ready to review and approve.',
+      'DC-24817 crown 16, version 2 is ready to review and approve.',
       12 * MIN,
-      'case_DF-24817',
+      'case_DC-24817',
     ),
     n(
       'ntf_2',
       'case.on_hold',
       'Info needed',
-      'DF-24809 bridge needs a bite scan. Clock is paused until it arrives.',
+      'DC-24809 bridge needs a bite scan. Clock is paused until it arrives.',
       3 * HOUR,
-      'case_DF-24809',
+      'case_DC-24809',
     ),
     n(
       'ntf_3',
       'payment.received',
       'Payment received',
-      '$17.00 for DF-24788. Invoice DF-INV-2026-0412 is in Billing.',
+      '$17.00 for DC-24788. Invoice DC-INV-2026-0412 is in Billing.',
       4 * HOUR,
-      'case_DF-24788',
+      'case_DC-24788',
       true,
     ),
     n(
       'ntf_4',
       'case.files_released',
       'Files delivered',
-      'DF-24788 night guard files are ready to download.',
+      'DC-24788 night guard files are ready to download.',
       26 * HOUR,
-      'case_DF-24788',
+      'case_DC-24788',
       true,
     ),
     n(

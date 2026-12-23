@@ -161,7 +161,7 @@ export const articles: HelpArticle[] = [
       },
       {
         id: 'search',
-        say: 'Tapez le numéro de cas dans « Search », par exemple DF-24790.',
+        say: 'Tapez le numéro de cas dans « Search », par exemple DC-24790.',
       },
       {
         id: 'filters',

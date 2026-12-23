@@ -10,7 +10,7 @@ const flow: WebFlow = {
     const design = await freshCase('IN_DESIGN');
     const preview = await freshCase('PREVIEW_READY');
     const done =
-      (await clinicCases()).find((x) => x.status === 'FILES_RELEASED' && x.reference.startsWith('DF-')) ??
+      (await clinicCases()).find((x) => x.status === 'FILES_RELEASED' && x.reference.startsWith('DC-')) ??
       (await releasedCase());
     return { design: design.id, preview: preview.id, done: done.id };
   },

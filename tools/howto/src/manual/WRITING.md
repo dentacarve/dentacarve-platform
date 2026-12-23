@@ -33,7 +33,7 @@ buttons. The numbers and labels come from captures; the words come from
   that entry's `ctas` must also cover the buttons on the continued pages.
 - `ctas` is keyed by the button label exactly as in the JSON. For labels with a changing
   part (case numbers, names, counts like "Customer (1)"), use a prefix ending in `*`:
-  `"Customer (*"`, `"Account menu for*"`, `"DF-*"`. First match wins: exact key, then prefixes.
+  `"Customer (*"`, `"Account menu for*"`, `"DC-*"`. First match wins: exact key, then prefixes.
 - `common` holds buttons seen on many screens (side menu, header, help, language). Screen
   entries override `common`.
 - `to`: the screen id a button opens, when that screen is in the captured list (any id

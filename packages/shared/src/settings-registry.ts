@@ -347,14 +347,14 @@ export const SETTINGS = {
       sac: z.string().optional(),
     }),
     default: {
-      entityCode: 'DF-IN',
+      entityCode: 'DC-IN',
       legalName: 'DentaCarve (working name) — SAMPLE',
       address: 'Sample address, Bengaluru, Karnataka, India',
       gstin: '29AAAAA0000A1Z5',
       stateCode: '29',
       lutText:
         'Supply meant for export under LUT without payment of integrated tax (sample LUT ARN — founder to replace).',
-      prefix: 'DF',
+      prefix: 'DC',
       gstRateBps: 1800,
       sac: '998391',
     },

@@ -127,7 +127,7 @@ Needs Xcode 26 + CocoaPods for iOS, and JDK 17 + the Android SDK for Android.
 | `pnpm --filter @dd/mobile test` / `typecheck` / `lint` | Jest unit tests, `tsc`, ESLint                                                                                                                                            |
 
 - **API base URL:** `http://localhost:4000` on iOS and `http://10.0.2.2:4000` on the Android emulator in dev builds (the `/v1` is added by `@dd/api-client`). Override at bundle time with `EXPO_PUBLIC_API_URL=…` (or `DF_API_URL`), or at runtime in **Account → Demo mode** off + the API URL.
-- **Demo mode** (no API): `EXPO_PUBLIC_MOCK=1` / `DF_MOCK=1`, or toggle it in **Account**. Any phone or email works; the code is auto-filled in dev (`246810`). Sample cases include one ready to approve (DF-24817), and new orders move to "preview ready" after about 40 seconds.
+- **Demo mode** (no API): `EXPO_PUBLIC_MOCK=1` / `DF_MOCK=1`, or toggle it in **Account**. Any phone or email works; the code is auto-filled in dev (`246810`). Sample cases include one ready to approve (DC-24817), and new orders move to "preview ready" after about 40 seconds.
 - **Push:** a no-op until Firebase config files exist — see `apps/mobile/docs/PUSH.md`.
 - **Screenshots** (iOS simulator, real API): `apps/mobile/docs/screens/` (login, OTP, cases, case detail, 3D preview, alerts, account, new order).
 - **Real API demo login:** `+91 98765 43210` or `dr.demo@dentacarve.local`; in dev the API returns the code and the app fills it in. `DEMO-PREVIEW-READY` opens a real STL in the 3D viewer.

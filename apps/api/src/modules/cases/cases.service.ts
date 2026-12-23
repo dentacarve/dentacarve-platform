@@ -124,7 +124,7 @@ export class CasesService {
 
   private async nextReference(tx: Prisma.TransactionClient): Promise<string> {
     const [row] = await tx.$queryRaw<{ n: bigint }[]>`SELECT nextval('case_reference_seq') AS n`;
-    return `DF-${row!.n.toString()}`;
+    return `DC-${row!.n.toString()}`;
   }
 
   private async listOptions(): Promise<Record<string, string[]>> {

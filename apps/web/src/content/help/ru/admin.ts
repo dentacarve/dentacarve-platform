@@ -156,7 +156,7 @@ export const articles: HelpArticle[] = [
       },
       {
         id: 'search',
-        say: 'Введите номер работы в «Search», например DF-24790.',
+        say: 'Введите номер работы в «Search», например DC-24790.',
       },
       {
         id: 'filters',

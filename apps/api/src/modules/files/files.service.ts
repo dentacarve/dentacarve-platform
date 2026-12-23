@@ -75,7 +75,7 @@ export class FilesService {
 
   /**
    * Download name. Design outputs keep what the file is (exocad bundle naming):
-   * DF-10020_15_crown.stl, DF-10020_15_die.stl, DF-10020_15_modelbase.stl, so
+   * DC-10020_15_crown.stl, DC-10020_15_die.stl, DC-10020_15_modelbase.stl, so
    * the lab can tell the die from the model base. A later draft adds _2, _3.
    * Everything else stays <ref>_<slot|kind>_<n>.
    */

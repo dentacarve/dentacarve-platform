@@ -147,7 +147,7 @@ suite('order -> pay -> download (e2e)', () => {
     expect(c).toMatchObject({
       status: 'DRAFT',
       amountMinor: q.body.totalMinor,
-      reference: expect.stringMatching(/^DF-\d+$/),
+      reference: expect.stringMatching(/^DC-\d+$/),
     });
 
     // submit without files -> 422

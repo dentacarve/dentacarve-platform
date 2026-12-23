@@ -11,7 +11,7 @@ const flow: WebFlow = adminFlow({
     // A recent demo case (no new data needed to look one up).
     const ref = sql(
       `select c.reference from "Case" c join "Organization" o on o.id=c."organizationId" ` +
-        `where o."displayName"='Demo Dental Clinic' and c.reference like 'DF-%' and c.status='IN_DESIGN' order by c."createdAt" desc limit 1`,
+        `where o."displayName"='Demo Dental Clinic' and c.reference like 'DC-%' and c.status='IN_DESIGN' order by c."createdAt" desc limit 1`,
     );
     return { ref };
   },

@@ -112,7 +112,7 @@ suite('designer + QC + credits (e2e)', () => {
     expect(inv.body.items[0]).toMatchObject({
       totalMinor: starter.prices.INR,
       currency: 'INR',
-      number: expect.stringMatching(/^DF\/\d{4}-\d{2}\/\d{5}$/),
+      number: expect.stringMatching(/^DC\/\d{4}-\d{2}\/\d{5}$/),
     });
     // quote now says "covered by credits"
     const q = await h.http
@@ -131,7 +131,7 @@ suite('designer + QC + credits (e2e)', () => {
     const c = await readyCase(h, owner, orgId, ops);
     // The test DB keeps cases from earlier runs and the queue is SLA-sorted, so
     // page through it rather than assume the new case lands on page 1.
-    let row: { caseId: string } | undefined;
+    let row: { caseId: string; reference: string } | undefined;
     let cursor: string | undefined;
     for (let page = 0; page < 50 && !row; page++) {
       const queue = await h.http
@@ -205,12 +205,16 @@ suite('designer + QC + credits (e2e)', () => {
     const has = (b: { items: { caseId: string }[] }) => b.items.some((i) => i.caseId === c.id);
     const pool = await h.http
       .get('/v1/qc/queue')
-      .query({ scope: 'unassigned' })
+      .query({ scope: 'unassigned', q: row!.reference })
       .set(qc.auth)
       .expect(200);
     expect(has(pool.body)).toBe(true);
     expect(has((await h.http.get('/v1/qc/queue').set(qc.auth).expect(200)).body)).toBe(false);
-    const qq = await h.http.get('/v1/qc/queue').query({ scope: 'all' }).set(qc.auth).expect(200);
+    const qq = await h.http
+      .get('/v1/qc/queue')
+      .query({ scope: 'all', q: row!.reference })
+      .set(qc.auth)
+      .expect(200);
     expect(qq.body.items.some((i: { caseId: string }) => i.caseId === c.id)).toBe(true);
     const view = await h.http.post(`/v1/qc/cases/${c.id}/claim`).set(qc.auth).expect(200);
     const required = view.body.checklist

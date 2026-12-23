@@ -586,7 +586,7 @@ suite('payments + messaging, Phase 4 (e2e)', () => {
       .send({ text: 'veneer 11 express' })
       .expect(200);
     expect(['draft_created', 'draft_updated']).toContain(r.body.outcome);
-    expect(r.body.replies[0]).toContain('DF-');
+    expect(r.body.replies[0]).toContain('DC-');
     // customers can't impersonate other numbers
     await h.http
       .post('/v1/dev/whatsapp/simulate')

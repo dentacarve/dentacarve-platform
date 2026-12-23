@@ -74,7 +74,7 @@ export function CasesView() {
         />
         <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <Field label="Search" htmlFor="c-q">
-            <Input id="c-q" placeholder="DF-24790" value={f.q} onChange={set('q')} />
+            <Input id="c-q" placeholder="DC-24790" value={f.q} onChange={set('q')} />
           </Field>
           <Field label="Status" htmlFor="c-status">
             <Select id="c-status" value={f.status} onChange={set('status')}>

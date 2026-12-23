@@ -144,7 +144,7 @@ export const web: ManualContent = {
       reach: 'It opens after signing in, or click "Home" in the left menu.',
       ctas: {
         'Files ready to download*': { does: 'A recent alert: the files of a paid case are ready. Click to open that case.' },
-        'Download DF-*': { does: 'Opens that case so you can download its final files.' },
+        'Download DC-*': { does: 'Opens that case so you can download its final files.' },
         'New order': {
           does: 'Starts a new order so you can send scans to a designer.',
           to: 'web-new-order',
@@ -163,7 +163,7 @@ export const web: ManualContent = {
           does: 'An update about one case. Click it to open that case.',
           to: 'web-case-in-design',
         },
-        'Open DF-*': { does: 'Opens that case.', to: 'web-case-in-design' },
+        'Open DC-*': { does: 'Opens that case.', to: 'web-case-in-design' },
         'Start a new order': { does: 'Starts a new order.', to: 'web-new-order' },
       },
       tips: [
@@ -218,7 +218,7 @@ export const web: ManualContent = {
         },
         'Case type': { does: 'Shows only one kind of case, for example crowns.' },
         Turnaround: { does: 'Shows only one speed: Standard, Express or Rush.' },
-        'DF-*': {
+        'DC-*': {
           does: 'Opens that case’s page.',
           to: 'web-case-preview',
         },
@@ -476,7 +476,7 @@ export const web: ManualContent = {
         Disconnect: {
           does: 'Stops this connection. Asks you to confirm first. Scans and orders you already have stay.',
         },
-        'Open DF-*': { does: 'Opens the case made from this scan.', to: 'web-case-draft' },
+        'Open DC-*': { does: 'Opens the case made from this scan.', to: 'web-case-draft' },
         'New email address': {
           does: 'Gives you a new private email address to send scans to. It is shown once, so note it down.',
         },
@@ -512,7 +512,7 @@ export const web: ManualContent = {
         },
         'Monthly statements': { does: 'Opens the month-by-month summary.', to: 'web-statements' },
         'Download *': { does: 'Saves that invoice as a PDF file.' },
-        'DF-*': { does: 'Opens the case this credit was used for.', to: 'web-case-files' },
+        'DC-*': { does: 'Opens the case this credit was used for.', to: 'web-case-files' },
       },
       tips: [
         'One credit pays for one standard case.',
@@ -529,7 +529,7 @@ export const web: ManualContent = {
         Month: { does: 'Choose which month to show.' },
         'Download PDF': { does: 'Saves this month’s statement as a PDF file.' },
         'DEMO-*': { does: 'Opens that case.', to: 'web-case-in-design' },
-        'DF-*': { does: 'Opens that case.', to: 'web-case-in-design' },
+        'DC-*': { does: 'Opens that case.', to: 'web-case-in-design' },
       },
       tips: ['Times are in UTC, the world standard time.'],
     },

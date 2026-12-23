@@ -163,7 +163,7 @@ export const ops: ManualContent = {
         'The list of every case from every customer, with its status, type, speed and deadline. Use the filters to find a case quickly.',
       reach: 'Click “Cases” in the side menu.',
       ctas: {
-        Search: { does: 'Type a case number (like DF-…) to find that case.' },
+        Search: { does: 'Type a case number (like DC-…) to find that case.' },
         Status: { does: 'Shows only cases in the status you pick, for example “In Design”.' },
         'Case type': { does: 'Shows only one kind of case, for example crowns.' },
         Tier: { does: 'Shows only cases with the turnaround speed you pick.' },
@@ -216,7 +216,7 @@ export const ops: ManualContent = {
         Unreviewed: { does: 'Shows chats with flagged messages still waiting for review.' },
         All: { does: 'Shows every chat.' },
         'PAYGO-*': { does: 'The case number. Opens that chat so you can read all its messages.', to: 'web-chat' },
-        'DF-*': { does: 'The case number. Opens that chat so you can read all its messages.', to: 'web-chat' },
+        'DC-*': { does: 'The case number. Opens that chat so you can read all its messages.', to: 'web-chat' },
       },
       tips: ['This page is for checking only. You cannot send or delete messages here.'],
     },

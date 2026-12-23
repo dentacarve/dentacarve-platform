@@ -110,12 +110,12 @@ describe('NotificationsService.render (language precedence)', () => {
       {} as never,
       { get: async () => ({ productName: 'DentaCarve' }) } as never,
     );
-  const vars = { caseRef: 'DF-1', caseType: 'Crown' };
+  const vars = { caseRef: 'DC-1', caseType: 'Crown' };
 
   it('built-in Arabic text when there is no override', async () => {
     const r = await svc([]).render('CASE_SUBMITTED', 'IN_APP', vars, 'ar');
     expect(r!.title).toBe(
-      TEMPLATE_TRANSLATIONS.ar.CASE_SUBMITTED!.title.replace('{caseRef}', 'DF-1'),
+      TEMPLATE_TRANSLATIONS.ar.CASE_SUBMITTED!.title.replace('{caseRef}', 'DC-1'),
     );
     expect(r!.locale).toBe('ar');
   });
@@ -124,10 +124,10 @@ describe('NotificationsService.render (language precedence)', () => {
     const en = { locale: 'en', subject: 'EN custom', body: 'EN body', active: true, version: 2 };
     const fr = { locale: 'fr', subject: 'FR {caseRef}', body: 'FR body', active: true, version: 1 };
     expect((await svc([en, fr]).render('CASE_SUBMITTED', 'IN_APP', vars, 'fr'))!.title).toBe(
-      'FR DF-1',
+      'FR DC-1',
     );
     const ru = await svc([en]).render('CASE_SUBMITTED', 'IN_APP', vars, 'ru');
-    expect(ru!.title).toContain('DF-1');
+    expect(ru!.title).toContain('DC-1');
     expect(ru!.title).not.toBe('EN custom');
     expect((await svc([en]).render('CASE_SUBMITTED', 'IN_APP', vars, 'en'))!.title).toBe(
       'EN custom',
@@ -139,7 +139,7 @@ describe('NotificationsService.render (language precedence)', () => {
     expect(await svc([off]).render('CASE_SUBMITTED', 'IN_APP', vars, 'ar')).toBeNull();
     const arOn = { locale: 'ar', subject: null, body: 'ع {caseRef}', active: true, version: 1 };
     expect((await svc([off, arOn]).render('CASE_SUBMITTED', 'IN_APP', vars, 'ar'))!.body).toBe(
-      'ع DF-1',
+      'ع DC-1',
     );
   });
 });

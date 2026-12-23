@@ -235,7 +235,7 @@ suite('privacy / data rights (e2e)', () => {
       data: {
         organizationId: orgId,
         number: `E2E-PRIV-${Date.now()}`,
-        sellerEntity: 'DF',
+        sellerEntity: 'DC',
         status: 'PAID',
         currency: 'INR',
         subtotalMinor: 100,
