@@ -48,7 +48,7 @@ ask_file() { # ask_file <question> → path on stdout, empty = skip
 
 if want deploy; then
   echo "Environments and deploy keys"
-  read -r -s -p "  Vercel token (vercel.com/account/tokens; hidden as you paste): " VERCEL; echo
+  read -r -s -p "  Vercel token (vercel.com/account/tokens; hidden as you paste): " VERCEL || true; echo # piped text has no line ending
   [ -n "$VERCEL" ] || { echo "  A Vercel token is needed to deploy."; exit 1; }
   for pair in development:staging:development production:production:main; do
     IFS=: read -r ENVIRONMENT NAME BRANCH <<<"$pair"
