@@ -95,7 +95,7 @@ const ar: Record<string, LocalizedTemplate> = {
   },
   FILES_RELEASED: {
     title: 'الملفات جاهزة للتنزيل',
-    body: 'تم الدفع — الملفات النهائية الجاهزة للطباعة للحالة {caseRef} متاحة للتنزيل.',
+    body: 'الملفات النهائية للحالة {caseRef} جاهزة للتنزيل.',
   },
   CASE_CANCELLED: {
     title: 'تم إلغاء الحالة {caseRef}',
@@ -234,7 +234,7 @@ const fr: Record<string, LocalizedTemplate> = {
   },
   FILES_RELEASED: {
     title: 'Fichiers prêts à télécharger',
-    body: 'Paiement effectué — les fichiers finaux prêts à imprimer du cas {caseRef} sont disponibles au téléchargement.',
+    body: 'Les fichiers finaux du cas {caseRef} sont prêts à être téléchargés.',
   },
   CASE_CANCELLED: {
     title: 'Cas {caseRef} annulé',
@@ -373,7 +373,7 @@ const ru: Record<string, LocalizedTemplate> = {
   },
   FILES_RELEASED: {
     title: 'Файлы готовы к скачиванию',
-    body: 'Оплата прошла — итоговые файлы для печати по кейсу {caseRef} готовы к скачиванию.',
+    body: 'Итоговые файлы по кейсу {caseRef} готовы к скачиванию.',
   },
   CASE_CANCELLED: {
     title: 'Кейс {caseRef} отменён',
