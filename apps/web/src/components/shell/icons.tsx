@@ -22,6 +22,7 @@ import {
   type LucideIcon,
   Mail,
   Receipt,
+  Share2,
   Shield,
   SlidersHorizontal,
   Smartphone,
@@ -78,6 +79,7 @@ export const ICONS: Record<string, LucideIcon | typeof ToothIcon> = {
   plus: Plus,
   list: List,
   bell: Bell,
+  share: Share2,
   // Phase 4: integrations-ai
   plug: Plug,
   scan: ScanLine,

@@ -1905,3 +1905,67 @@ model ExpenseOption {
   @@unique([field, label])
   @@index([field, isActive])
 }
+
+// ─── Social media accounts (admin) ──────────────────────────────────────────
+
+/// Our own account on one platform: app keys plus the saved sign-in (both encrypted).
+model SocialAccount {
+  /// FACEBOOK | INSTAGRAM | LINKEDIN | YOUTUBE | X
+  platform       String    @id
+  clientId       String
+  clientSecret   String
+  tokens         String?
+  tokenExpiresAt DateTime?
+  externalId     String?
+  name           String?
+  handle         String?
+  profileUrl     String?
+  followers      Int?
+  statsAt        DateTime?
+  needsReconnect Boolean   @default(false)
+  lastError      String?
+  connectedAt    DateTime?
+  connectedById  String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model SocialPost {
+  id               String             @id @default(cuid())
+  text             String
+  title            String?
+  mediaKey         String?
+  /// IMAGE | VIDEO
+  mediaType        String?
+  mediaContentType String?
+  mediaBytes       Int?
+  scheduledFor     DateTime?
+  createdById      String?
+  createdAt        DateTime           @default(now())
+  targets          SocialPostTarget[]
+
+  @@index([createdAt])
+}
+
+/// One post on one platform.
+model SocialPostTarget {
+  id          String     @id @default(cuid())
+  postId      String
+  post        SocialPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  platform    String
+  /// WAITING | PUBLISHING | PUBLISHED | FAILED | CANCELLED
+  status      String     @default("WAITING")
+  /// Upload the platform is still processing
+  pendingRef  String?
+  checks      Int        @default(0)
+  externalId  String?
+  url         String?
+  error       String?
+  likes       Int?
+  comments    Int?
+  publishedAt DateTime?
+  updatedAt   DateTime   @updatedAt
+
+  @@unique([postId, platform])
+  @@index([status, updatedAt])
+}

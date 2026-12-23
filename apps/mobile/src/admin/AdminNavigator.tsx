@@ -35,6 +35,7 @@ import { PushScreen } from './screens/PushScreen';
 import { ReleasesScreen } from './screens/ReleasesScreen';
 import { ReportsScreen } from './screens/ReportsScreen';
 import { RolesScreen } from './screens/RolesScreen';
+import { SocialScreen } from './screens/SocialScreen';
 import { TemplatesScreen } from './screens/TemplatesScreen';
 import { TiersScreen } from './screens/TiersScreen';
 import { TrustedDevicesScreen } from './screens/TrustedDevicesScreen';
@@ -69,6 +70,7 @@ const SECTIONS: Record<AdminSection, () => React.JSX.Element> = {
   Ai: AiScreen,
   Releases: ReleasesScreen,
   Push: PushScreen,
+  Social: SocialScreen,
   Orgs: OrgsScreen,
   Users: UsersScreen,
   Roles: RolesScreen,

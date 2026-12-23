@@ -21,6 +21,7 @@ import {
   ReceiptText,
   Route,
   Shapes,
+  Share2,
   Shield,
   SlidersHorizontal,
   Smartphone,
@@ -241,6 +242,14 @@ export const ADMIN_MENU: AdminMenuItem[] = [
     group: 'Configuration',
     icon: Bell,
     permissions: ['notification.broadcast', 'notification.template.edit'],
+  },
+  {
+    screen: 'Social',
+    href: '/admin/social',
+    label: 'Social media',
+    group: 'Configuration',
+    icon: Share2,
+    permissions: ['social.manage', 'config.edit'],
   },
   {
     screen: 'Orgs',
