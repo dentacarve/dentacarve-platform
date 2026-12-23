@@ -309,7 +309,7 @@ export function Expenses() {
                     {e.dueDate ? `due ${fmtDate(e.dueDate)}` : 'no due date'}
                   </p>
                 </div>
-                <span className="font-heading font-semibold text-ink">
+                <span className="font-heading font-semibold text-primary">
                   {money(e.amountMinor, e.currency)}
                 </span>
                 <Badge tone="warning">Pending</Badge>
@@ -424,7 +424,7 @@ export function Expenses() {
                   {s.transfers.map((t) => (
                     <li
                       key={`${t.from}-${t.to}`}
-                      className="flex items-center gap-2 rounded-card border border-lime-400/50 bg-lime-200/30 px-3 py-2.5 text-small"
+                      className="flex items-center gap-2 rounded-card border border-aqua-400/50 bg-mint-200/30 px-3 py-2.5 text-small"
                     >
                       <strong>{t.from}</strong>
                       <ArrowRight className="size-4 text-ink-muted" aria-hidden />
@@ -484,7 +484,7 @@ export function Expenses() {
                     <input
                       type="checkbox"
                       aria-label="Select all reimbursable"
-                      className="accent-forest-700"
+                      className="accent-teal-700"
                       checked={settleable.length > 0 && settleable.every((e) => selected.has(e.id))}
                       onChange={(ev) =>
                         setSelected(
@@ -510,7 +510,7 @@ export function Expenses() {
                         <input
                           type="checkbox"
                           aria-label={`Select ${e.item}`}
-                          className="accent-forest-700"
+                          className="accent-teal-700"
                           checked={selected.has(e.id)}
                           onChange={(ev) => {
                             const n = new Set(selected);
@@ -546,7 +546,7 @@ export function Expenses() {
                       ) : e.settledAt ? (
                         <Badge tone="success">Reimbursed</Badge>
                       ) : (
-                        <Badge tone="lime">Owed back</Badge>
+                        <Badge tone="mint">Owed back</Badge>
                       )}
                     </Td>
                     <Td className="text-right">

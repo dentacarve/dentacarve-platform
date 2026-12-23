@@ -51,7 +51,7 @@ const NAME: Record<string, string> = {
   TEST: 'Test provider',
 };
 const TONE: Record<string, BadgeTone> = {
-  RAZORPAY: 'lime',
+  RAZORPAY: 'mint',
   STRIPE: 'dark',
   BANK_TRANSFER: 'outline',
   TEST: 'warning',

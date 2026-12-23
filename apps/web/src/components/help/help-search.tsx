@@ -44,7 +44,7 @@ export function HelpSearch({
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={label}
-          className="h-14 w-full rounded-full border border-border bg-surface-raised ps-12 pe-5 text-body text-ink shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-lime-300"
+          className="h-14 w-full rounded-full border border-border bg-surface-raised ps-12 pe-5 text-body text-ink shadow-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-aqua-300"
         />
       </label>
       {q.trim() ? (
@@ -54,9 +54,9 @@ export function HelpSearch({
               <li key={h.href}>
                 <Link
                   href={h.href}
-                  className="flex flex-col gap-0.5 px-5 py-3 hover:bg-lime-200/40"
+                  className="flex flex-col gap-0.5 px-5 py-3 hover:bg-mint-200/40"
                 >
-                  <span className="text-caption font-semibold text-forest-700">{h.tag}</span>
+                  <span className="text-caption font-semibold text-teal-700">{h.tag}</span>
                   <span className="font-semibold text-ink">{h.title}</span>
                   <span className="line-clamp-1 text-small text-ink-muted">{h.summary}</span>
                 </Link>

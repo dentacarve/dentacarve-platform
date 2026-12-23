@@ -10,14 +10,15 @@
 		024A0800E04339755ECDFD5C /* Inter-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 91980E6A5F92D1EFAB242CE2 /* Inter-Medium.ttf */; };
 		02DB060A1A47A4C47742804D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A2C28216D7729399237F88EB /* PrivacyInfo.xcprivacy */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
-		2989A9CA86B7CA70DD2BD490 /* Sora-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6D2F8297FAA869331E0AC8EB /* Sora-SemiBold.ttf */; };
+		2989A9CA86B7CA70DD2BD490 /* Hind-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6D2F8297FAA869331E0AC8EB /* Hind-SemiBold.ttf */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
 		44BECD60CC337999A4C38A1F /* Inter-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 51FBD402842112218AAA10EE /* Inter-Regular.ttf */; };
-		51892361DE4ED2C558A12D6C /* Sora-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 52F9F59BB7E6BE0E3908326D /* Sora-Medium.ttf */; };
+		51892361DE4ED2C558A12D6C /* Hind-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 52F9F59BB7E6BE0E3908326D /* Hind-Medium.ttf */; };
+		51892361DE4ED2C558A1F1D0 /* Hind-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 52F9F59BB7E6BE0E3908F1D0 /* Hind-Regular.ttf */; };
 		8064D82F849CC38EE91AED17 /* Inter-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A41A7E87E18AD2CE0BEF122A /* Inter-SemiBold.ttf */; };
 		9E3E835A2E2292F625293767 /* libPods-DentaCarve.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 820F4651434EBDD7AC8143DA /* libPods-DentaCarve.a */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
-		C41C55BF5B3F7D3F16975DE3 /* Sora-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 408B9F6B2AFF44775817A325 /* Sora-Bold.ttf */; };
+		C41C55BF5B3F7D3F16975DE3 /* Hind-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 408B9F6B2AFF44775817A325 /* Hind-Bold.ttf */; };
 		E964779F58F88399DC1337B3 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF3033409E604CF1527CE56 /* ExpoModulesProvider.swift */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
 		FF6FBF8EB416C81B9090EA4C /* Inter-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 11EA7C05037B9599A055A1C6 /* Inter-Bold.ttf */; };
@@ -29,10 +30,11 @@
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = DentaCarve/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = DentaCarve/Info.plist; sourceTree = "<group>"; };
 		1EE61B52119F27FFF9FB253F /* Pods-DentaCarve.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DentaCarve.debug.xcconfig"; path = "Target Support Files/Pods-DentaCarve/Pods-DentaCarve.debug.xcconfig"; sourceTree = "<group>"; };
-		408B9F6B2AFF44775817A325 /* Sora-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Sora-Bold.ttf"; sourceTree = "<group>"; };
+		408B9F6B2AFF44775817A325 /* Hind-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Hind-Bold.ttf"; sourceTree = "<group>"; };
 		51FBD402842112218AAA10EE /* Inter-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Inter-Regular.ttf"; sourceTree = "<group>"; };
-		52F9F59BB7E6BE0E3908326D /* Sora-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Sora-Medium.ttf"; sourceTree = "<group>"; };
-		6D2F8297FAA869331E0AC8EB /* Sora-SemiBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Sora-SemiBold.ttf"; sourceTree = "<group>"; };
+		52F9F59BB7E6BE0E3908326D /* Hind-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Hind-Medium.ttf"; sourceTree = "<group>"; };
+		52F9F59BB7E6BE0E3908F1D0 /* Hind-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Hind-Regular.ttf"; sourceTree = "<group>"; };
+		6D2F8297FAA869331E0AC8EB /* Hind-SemiBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Hind-SemiBold.ttf"; sourceTree = "<group>"; };
 		820F4651434EBDD7AC8143DA /* libPods-DentaCarve.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-DentaCarve.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		91980E6A5F92D1EFAB242CE2 /* Inter-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Inter-Medium.ttf"; sourceTree = "<group>"; };
 		A2C28216D7729399237F88EB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = DentaCarve/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -146,9 +148,10 @@
 				91980E6A5F92D1EFAB242CE2 /* Inter-Medium.ttf */,
 				51FBD402842112218AAA10EE /* Inter-Regular.ttf */,
 				A41A7E87E18AD2CE0BEF122A /* Inter-SemiBold.ttf */,
-				408B9F6B2AFF44775817A325 /* Sora-Bold.ttf */,
-				52F9F59BB7E6BE0E3908326D /* Sora-Medium.ttf */,
-				6D2F8297FAA869331E0AC8EB /* Sora-SemiBold.ttf */,
+				408B9F6B2AFF44775817A325 /* Hind-Bold.ttf */,
+				52F9F59BB7E6BE0E3908326D /* Hind-Medium.ttf */,
+				52F9F59BB7E6BE0E3908F1D0 /* Hind-Regular.ttf */,
+				6D2F8297FAA869331E0AC8EB /* Hind-SemiBold.ttf */,
 			);
 			name = Fonts;
 			path = ../assets/fonts;
@@ -231,9 +234,10 @@
 				024A0800E04339755ECDFD5C /* Inter-Medium.ttf in Resources */,
 				44BECD60CC337999A4C38A1F /* Inter-Regular.ttf in Resources */,
 				8064D82F849CC38EE91AED17 /* Inter-SemiBold.ttf in Resources */,
-				C41C55BF5B3F7D3F16975DE3 /* Sora-Bold.ttf in Resources */,
-				51892361DE4ED2C558A12D6C /* Sora-Medium.ttf in Resources */,
-				2989A9CA86B7CA70DD2BD490 /* Sora-SemiBold.ttf in Resources */,
+				C41C55BF5B3F7D3F16975DE3 /* Hind-Bold.ttf in Resources */,
+				51892361DE4ED2C558A12D6C /* Hind-Medium.ttf in Resources */,
+				51892361DE4ED2C558A1F1D0 /* Hind-Regular.ttf in Resources */,
+				2989A9CA86B7CA70DD2BD490 /* Hind-SemiBold.ttf in Resources */,
 				02DB060A1A47A4C47742804D /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

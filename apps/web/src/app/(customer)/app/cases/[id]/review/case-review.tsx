@@ -38,7 +38,7 @@ function ViewerLoading() {
   const t = useT('portal').review;
   return (
     <div
-      className="aspect-[4/3] w-full animate-pulse rounded-card bg-forest-900"
+      className="aspect-[4/3] w-full animate-pulse rounded-card bg-mint-200"
       role="status"
       aria-label={t.loadingViewer}
     />
@@ -219,7 +219,7 @@ function Review({ c }: { c: CaseDetail }) {
         title={
           <span className="flex flex-wrap items-center gap-3">
             {c.reference} · {typeName} {L.teethShort(c.teeth)}
-            {c.tierCode === 'RUSH' ? <Badge tone="limeStrong">{L.tier('RUSH')}</Badge> : null}
+            {c.tierCode === 'RUSH' ? <Badge tone="rush">{L.tier('RUSH')}</Badge> : null}
             <CaseStatusBadge status={c.status} label={c.statusLabel} />
           </span>
         }
@@ -227,10 +227,10 @@ function Review({ c }: { c: CaseDetail }) {
       <div className="relative grid gap-6 xl:grid-cols-[1fr_340px]">
         <div className="flex min-w-0 flex-col gap-6">
           <section
-            className="overflow-hidden rounded-card-lg bg-forest-950 shadow-card"
+            className="overflow-hidden rounded-card-lg bg-mint-200"
             aria-label={t.previewLabel}
           >
-            <div className="flex flex-wrap items-center gap-2 border-b border-on-dark/10 bg-forest-900 px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2 border-b border-aqua-300 px-4 py-3">
               <Button
                 variant="primary"
                 size="icon"
@@ -242,7 +242,7 @@ function Review({ c }: { c: CaseDetail }) {
               <div
                 role="radiogroup"
                 aria-label={t.displayMode}
-                className="flex gap-1 rounded-pill bg-forest-800 p-1"
+                className="flex gap-1 rounded-pill bg-surface-raised p-1"
               >
                 {MODES.map((m) => (
                   <button
@@ -253,7 +253,7 @@ function Review({ c }: { c: CaseDetail }) {
                     onClick={() => setMode(m.key)}
                     className={cn(
                       'h-8 rounded-pill px-3.5 text-small font-semibold',
-                      mode === m.key ? 'bg-lime-400 text-ink' : 'text-on-dark hover:bg-on-dark/10',
+                      mode === m.key ? 'bg-teal-600 text-on-accent' : 'text-ink hover:bg-mint-200',
                     )}
                   >
                     {t.modes[m.key]}
@@ -262,7 +262,7 @@ function Review({ c }: { c: CaseDetail }) {
               </div>
               {canDecide && preview ? (
                 <Button
-                  variant={pinMode ? 'primary' : 'onDark'}
+                  variant={pinMode ? 'primary' : 'secondary'}
                   size="sm"
                   aria-pressed={pinMode}
                   onClick={() => setPinMode((v) => !v)}
@@ -283,7 +283,7 @@ function Review({ c }: { c: CaseDetail }) {
               resetKey={resetKey}
               onPick={canDecide ? onPick : undefined}
               watermark={fmt(t.watermark, { ref: c.reference })}
-              className="relative aspect-[4/3] w-full overflow-hidden bg-forest-950 xl:aspect-[16/10]"
+              className="relative aspect-[4/3] w-full overflow-hidden bg-mint-200 xl:aspect-[16/10]"
               caption={pinMode ? t.captionPin : t.captionDefault}
             />
             {dv.isError ? (
@@ -298,7 +298,7 @@ function Review({ c }: { c: CaseDetail }) {
           {version ? (
             <Card className="flex flex-wrap items-center gap-3">
               <div className="min-w-0 flex-1">
-                <h2 className="font-heading text-body font-semibold text-ink">
+                <h2 className="font-heading text-body font-semibold text-primary">
                   {fmt(t.htmlTitle, { n: version.number })}
                 </h2>
                 <p className="text-small text-ink-muted">
@@ -420,7 +420,7 @@ function Review({ c }: { c: CaseDetail }) {
                   <span
                     className={cn(
                       'flex size-6 flex-none items-center justify-center rounded-pill text-caption font-bold',
-                      cm.pinned ? 'bg-lime-400 text-ink' : 'bg-card text-ink-muted',
+                      cm.pinned ? 'bg-teal-600 text-on-accent' : 'bg-card text-ink-muted',
                     )}
                   >
                     {cm.pinned ?? '•'}
@@ -433,7 +433,7 @@ function Review({ c }: { c: CaseDetail }) {
               ))}
               {pins.map((p, i) => (
                 <li key={p.id} className="flex gap-3">
-                  <span className="flex size-6 flex-none items-center justify-center rounded-pill bg-lime-400 text-caption font-bold text-ink">
+                  <span className="flex size-6 flex-none items-center justify-center rounded-pill bg-teal-600 text-caption font-bold text-on-accent">
                     {existing.length + i + 1}
                   </span>
                   <div className="flex min-w-0 flex-1 gap-1.5">
@@ -471,13 +471,13 @@ function Review({ c }: { c: CaseDetail }) {
 
           <Card>
             <div className="mb-3 flex items-baseline justify-between gap-3">
-              <span className="font-heading text-body font-semibold text-ink">
+              <span className="font-heading text-body font-semibold text-primary">
                 {plural(L.locale, units, t.units).replace(
                   '{type}',
                   c.tierCode === 'RUSH' ? fmt(t.rushPrefix, { type: typeName }) : typeName,
                 )}
               </span>
-              <span className="font-heading text-h-2 font-bold text-ink tabular-nums">
+              <span className="font-heading text-h-2 font-bold text-primary tabular-nums">
                 {c.coveredByCredits ? t.credits : L.price(c.amountMinor, c.currency)}
               </span>
             </div>
@@ -643,7 +643,7 @@ function RequestChangesDialog({
                     'h-9 rounded-pill border px-3.5 text-small font-semibold',
                     on
                       ? 'border-primary bg-primary text-on-primary'
-                      : 'border-border bg-surface-raised text-ink hover:bg-lime-200',
+                      : 'border-border bg-surface-raised text-ink hover:bg-mint-200',
                   )}
                 >
                   {(t.categories as Record<string, string>)[c.code] ?? c.label}

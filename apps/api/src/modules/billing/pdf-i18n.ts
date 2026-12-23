@@ -3,7 +3,7 @@
  * languages (en source). Values that come from data (names, addresses, line
  * descriptions, tax names) are printed as stored.
  *
- * Arabic needs an Arabic-capable font (Sora / Inter have no Arabic glyphs):
+ * Arabic needs an Arabic-capable font (Hind / Inter have no Arabic glyphs):
  * the renderer uses Arabic labels only when assets/fonts/NotoNaskhArabic-Regular.ttf
  * is present (see assets/fonts/README.md); otherwise Arabic users get English labels.
  */

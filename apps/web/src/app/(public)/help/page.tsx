@@ -54,17 +54,17 @@ export default async function HelpHome() {
               <li key={a}>
                 <Link
                   href={`/help/${a}`}
-                  className="group flex h-full flex-col gap-4 rounded-card border border-border bg-surface-raised p-6 shadow-sm transition hover:border-emerald-500 hover:shadow-md"
+                  className="group flex h-full flex-col gap-4 rounded-card bg-surface p-6 shadow-sm transition hover:bg-mint-200 hover:shadow-md"
                 >
-                  <span className="flex gap-2 text-forest-700">
+                  <span className="flex gap-2 text-teal-700">
                     {app ? <Smartphone aria-hidden className="size-5" /> : null}
                     <Monitor aria-hidden className="size-5" />
                   </span>
-                  <span className="font-heading text-h-3 font-semibold text-ink">
+                  <span className="font-heading text-h-3 font-semibold text-primary">
                     {v.ui.audience[a].title}
                   </span>
                   <span className="flex-1 text-small text-ink-muted">{v.ui.audience[a].lead}</span>
-                  <span className="flex items-center justify-between text-caption font-semibold text-forest-700">
+                  <span className="flex items-center justify-between text-caption font-semibold text-teal-700">
                     <span className="flex items-center gap-3">
                       <span>{fill(c.guides, { n: list.length })}</span>
                       <span className="flex items-center gap-1">

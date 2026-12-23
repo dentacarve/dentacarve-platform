@@ -1,7 +1,7 @@
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Sparkles, X } from 'lucide-react-native';
-import { color, palette, radius, shadow, spacing } from '../theme';
+import { color, radius, shadow, spacing } from '../theme';
 import { Text } from './ui';
 import { env } from '../config/env';
 import { useI18n } from '../i18n';
@@ -26,7 +26,7 @@ export function UpdateBanner({
       accessibilityRole="alert"
     >
       <View style={styles.icon}>
-        <Sparkles size={18} color={palette.ink} />
+        <Sparkles size={18} color={color.onWarm} />
       </View>
       <View style={{ flex: 1 }}>
         <Text variant="small" weight="700" color={color.onDark}>
@@ -48,7 +48,7 @@ export function UpdateBanner({
           accessibilityLabel={t('app.update.updateNow')}
           style={styles.cta}
         >
-          <Text variant="caption" weight="700" color={palette.ink}>
+          <Text variant="caption" weight="700" color={color.onWarm}>
             {t('app.update.update')}
           </Text>
         </Pressable>
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: palette.lime400,
+    backgroundColor: color.warm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -90,6 +90,6 @@ const styles = StyleSheet.create({
     minHeight: 32,
     justifyContent: 'center',
     borderRadius: radius.pill,
-    backgroundColor: palette.lime400,
+    backgroundColor: color.warm,
   },
 });

@@ -169,7 +169,7 @@ function PaySheet({
     return (
       <Card className="flex flex-col items-center gap-3 py-10 text-center">
         <Sparkles className="size-14 text-success-icon" strokeWidth={1.6} aria-hidden />
-        <h2 className="font-heading text-h-3 font-semibold text-ink">{t.coveredTitle}</h2>
+        <h2 className="font-heading text-h-3 font-semibold text-primary">{t.coveredTitle}</h2>
         <p className="text-small text-ink-muted">
           {fmt(t.nothingToPay, { ref: c.reference })}{' '}
           {opts.paid ? t.filesUnlocked : t.filesUnlockSoon}
@@ -190,7 +190,7 @@ function PaySheet({
         ) : (
           <Hourglass className="size-14 text-warning-icon" strokeWidth={1.6} aria-hidden />
         )}
-        <h2 className="font-heading text-h-3 font-semibold text-ink">
+        <h2 className="font-heading text-h-3 font-semibold text-primary">
           {opts.paid ? t.alreadyPaid : t.verifyingTitle}
         </h2>
         <p className="text-small text-ink-muted">
@@ -218,13 +218,13 @@ function PaySheet({
 
   return (
     <div className="flex flex-col gap-5">
-      <section className="rounded-card-lg bg-dark-card p-6 text-on-dark shadow-card">
+      <section className="rounded-card-lg bg-warm-soft p-6 text-on-warm">
         <div className="flex items-center justify-between">
-          <span className="text-small text-on-dark-muted-gradient">{c.reference}</span>
-          {copy.testMode ? <Badge tone="limeStrong">{t.testMode}</Badge> : null}
+          <span className="text-small text-on-warm">{c.reference}</span>
+          {copy.testMode ? <Badge tone="rush">{t.testMode}</Badge> : null}
         </div>
         <p className="mt-1 font-heading text-display font-bold tabular-nums">{amount}</p>
-        <p className="text-small text-on-dark-muted-gradient">{copy.note}</p>
+        <p className="text-small text-on-warm">{copy.note}</p>
       </section>
       <Card>
         <fieldset>
@@ -261,7 +261,7 @@ function PaySheet({
                     onChange={() => setMethod(key)}
                   />
                   <Icon
-                    className={cn('size-5', on ? 'text-forest-700' : 'text-ink-muted')}
+                    className={cn('size-5', on ? 'text-teal-700' : 'text-ink-muted')}
                     aria-hidden
                   />
                   <span className="min-w-0 flex-1">

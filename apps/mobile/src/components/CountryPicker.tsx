@@ -36,7 +36,7 @@ export function CountryPicker({
             icon={<X size={20} color={color.ink} />}
             onPress={onClose}
             label={t('auth.country.close')}
-            onDark={false}
+            onHeader={false}
           />
         </View>
         <FlatList

@@ -90,15 +90,15 @@ export function OnboardingScreen() {
       >
         <GradientHeader bottomPad={60} style={{ gap: spacing[2], paddingHorizontal: spacing[6] }}>
           <View style={styles.headRow}>
-            <Text variant="label" color={color.onDarkMuted} style={{ flex: 1 }}>
+            <Text variant="label" color={color.onHeroMuted} style={{ flex: 1 }}>
               {t('auth.onboarding.step')}
             </Text>
-            <LanguageChip onDark />
+            <LanguageChip onHeader />
           </View>
-          <Text variant="h2" weight="700" color={color.onDark} accessibilityRole="header">
+          <Text variant="h2" weight="700" color={color.onHero} accessibilityRole="header">
             {t('auth.onboarding.title')}
           </Text>
-          <Text variant="body" color={color.onDarkMuted}>
+          <Text variant="body" color={color.onHeroMuted}>
             {t('auth.onboarding.subtitle')}
           </Text>
         </GradientHeader>

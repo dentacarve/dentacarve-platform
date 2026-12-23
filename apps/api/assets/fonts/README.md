@@ -1,6 +1,6 @@
 # PDF fonts
 
-Bundled (SIL Open Font License): Inter (body, Latin + Cyrillic + ₹), Sora (Latin headings).
+Bundled (SIL Open Font License): Hind (Latin + ₹), Inter (Cyrillic, which Hind lacks).
 
 Arabic invoice / receipt labels need an Arabic-capable font. Drop
 `NotoNaskhArabic-Regular.ttf` (Noto Naskh Arabic, SIL OFL 1.1, from

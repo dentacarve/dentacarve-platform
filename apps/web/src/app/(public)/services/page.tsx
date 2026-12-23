@@ -31,7 +31,7 @@ export default async function ServicesPage() {
         <CtaLink href={START_HREF} cta="services_hero_start" arrow>
           {m.common.cta.sendCase}
         </CtaLink>
-        <CtaLink href="/pricing" cta="services_hero_pricing" variant="ghostDark">
+        <CtaLink href="/pricing" cta="services_hero_pricing" variant="warm">
           {t.seeAllPrices}
         </CtaLink>
       </PageHero>

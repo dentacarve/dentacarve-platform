@@ -1,5 +1,3 @@
-import { useId } from 'react';
-
 /** DentaCarve faceted-tooth paths (24×24) — design/brand-dentacarve/mark.svg. */
 export const MARK = {
   outline:
@@ -9,33 +7,27 @@ export const MARK = {
   core: 'M9.2 10H14.8L12 15Z',
 };
 
-/** Lime faceted tooth on the forest tile: the DentaCarve logo mark. */
-export function LogoMark({ className = 'size-9' }: { className?: string }) {
-  const id = useId().replace(/:/g, '');
+/** Faceted tooth. `tone` is the surface it sits on: dark (deep teal) or light (white, mint). */
+export function LogoMark({
+  tone = 'dark',
+  className = 'size-9',
+}: {
+  tone?: 'dark' | 'light';
+  className?: string;
+}) {
+  const line = tone === 'dark' ? 'var(--color-on-dark)' : 'var(--color-accent)';
   return (
-    <span
-      className={`flex flex-none items-center justify-center rounded-[28%] bg-[linear-gradient(135deg,#04221C,#0F5240_60%,#1F8A5E)] ${className}`}
-      aria-hidden
-    >
-      <svg viewBox="0 0 24 24" fill="none" className="size-[72%]">
-        <defs>
-          <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="4" y1="3" x2="20" y2="21">
-            <stop offset="0" stopColor="#D4F08A" />
-            <stop offset="0.5" stopColor="#B8E655" />
-            <stop offset="1" stopColor="#8FD14F" />
-          </linearGradient>
-        </defs>
-        <g stroke={`url(#${id})`} strokeLinejoin="round" strokeLinecap="round">
-          <path d={MARK.outline} strokeWidth={1.8} />
-          <path d={MARK.facets} strokeWidth={1.3} opacity={0.75} />
-        </g>
-        <path d={MARK.core} fill="#B8E655" opacity={0.9} />
-      </svg>
-    </span>
+    <svg viewBox="2.4 2.4 19.2 19.4" fill="none" className={`flex-none ${className}`} aria-hidden>
+      <path d={MARK.core} fill="var(--color-aqua-400)" />
+      <g strokeLinejoin="round" strokeLinecap="round">
+        <path d={MARK.facets} strokeWidth={1.3} stroke="var(--color-aqua-400)" />
+        <path d={MARK.outline} strokeWidth={1.8} stroke={line} />
+      </g>
+    </svg>
   );
 }
 
-/** "Denta" + lime "Carve" wordmark in the heading font. */
+/** "Denta" + teal "Carve" wordmark in the heading font. */
 export function Wordmark({
   tone = 'dark',
   className = '',
@@ -45,9 +37,9 @@ export function Wordmark({
 }) {
   return (
     <span
-      className={`font-heading font-bold ${tone === 'light' ? 'text-ink' : 'text-on-dark'} ${className}`}
+      className={`font-heading font-bold ${tone === 'light' ? 'text-primary' : 'text-on-dark'} ${className}`}
     >
-      Denta<span className={tone === 'light' ? 'text-forest-800' : 'text-lime-400'}>Carve</span>
+      Denta<span className={tone === 'light' ? 'text-accent' : 'text-aqua-400'}>Carve</span>
     </span>
   );
 }

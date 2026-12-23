@@ -29,7 +29,7 @@ const k = {
 };
 
 const IMPORT_TONE: Record<ScannerImportDto['status'], BadgeTone> = {
-  NEW: 'lime',
+  NEW: 'mint',
   IMPORTING: 'neutral',
   IMPORTED: 'success',
   ATTACHED: 'success',
@@ -248,7 +248,7 @@ export function Scanners({ justConnected }: { justConnected: boolean }) {
               </ul>
             )}
             {inbound ? (
-              <div className="mt-3 rounded-card bg-lime-200 p-3 text-small text-ink" role="status">
+              <div className="mt-3 rounded-card bg-mint-200 p-3 text-small text-ink" role="status">
                 <p className="font-semibold">{t.inboundTitle}</p>
                 <p className="break-all font-mono" dir="ltr">
                   {inbound}

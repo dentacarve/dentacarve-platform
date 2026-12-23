@@ -244,7 +244,8 @@ export const account: Messages['account'] = {
     perCredit: '{{price}} par crédit',
     buy: 'Acheter',
     buyConfirmTitle: 'Acheter {{name}} ?',
-    buyConfirmBody: '{{price}} pour {{credits}} crédits. Vous choisissez ensuite le mode de paiement.',
+    buyConfirmBody:
+      '{{price}} pour {{credits}} crédits. Vous choisissez ensuite le mode de paiement.',
     buyConfirmOk: 'Passer au paiement',
     history: 'Historique des crédits',
     noActivity: 'Aucun mouvement de crédits pour l’instant.',

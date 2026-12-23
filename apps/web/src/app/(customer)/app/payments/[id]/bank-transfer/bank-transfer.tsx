@@ -115,8 +115,8 @@ export function BankTransfer({ id, caseId }: { id: string; caseId: string | null
           </Card>
         ) : (
           <>
-            <section className="rounded-card-lg bg-dark-card p-6 text-on-dark shadow-card">
-              <p className="text-small text-on-dark-muted-gradient">{t.transferExactly}</p>
+            <section className="rounded-card-lg bg-warm-soft p-6 text-on-warm">
+              <p className="text-small text-on-warm">{t.transferExactly}</p>
               <div className="mt-1 flex items-center justify-between gap-3">
                 <p
                   className="font-heading text-display font-bold tabular-nums"
@@ -126,10 +126,10 @@ export function BankTransfer({ id, caseId }: { id: string; caseId: string | null
                 </p>
                 <CopyButton onDark label={t.amount} value={(d.amountMinor / 100).toFixed(2)} />
               </div>
-              <div className="mt-4 flex items-center gap-3 rounded-md bg-forest-950 p-3">
+              <div className="mt-4 flex items-center gap-3 rounded-md bg-surface-raised p-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-caption text-on-dark-muted-gradient">{t.referenceHint}</p>
-                  <p className="truncate font-bold text-lime-300" data-testid="bank-reference">
+                  <p className="text-caption text-on-warm">{t.referenceHint}</p>
+                  <p className="truncate font-bold text-on-warm" data-testid="bank-reference">
                     {d.reference}
                   </p>
                 </div>

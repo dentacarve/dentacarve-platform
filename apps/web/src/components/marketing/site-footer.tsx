@@ -12,9 +12,9 @@ import { track } from './track';
 export async function SiteFooter() {
   const { m, locale } = await getI18n();
   const { nav, footer, cta, consent } = m.common;
-  const link = 'text-small text-on-dark no-underline hover:text-lime-300';
+  const link = 'text-small text-on-dark no-underline hover:text-aqua-300';
   return (
-    <footer className="bg-forest-950 text-on-dark">
+    <footer className="bg-primary text-on-dark">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 md:grid-cols-[1.3fr_1fr_1fr_0.8fr]">
         <div>
           <Brand />
@@ -41,7 +41,7 @@ export async function SiteFooter() {
           </div>
         </div>
         <nav aria-label={footer.services}>
-          <h2 className="text-label font-semibold tracking-[0.08em] text-lime-300 uppercase">
+          <h2 className="text-label font-semibold tracking-[0.08em] text-aqua-300 uppercase">
             {footer.services}
           </h2>
           <ul className="mt-3 flex flex-col gap-2">
@@ -55,7 +55,7 @@ export async function SiteFooter() {
           </ul>
         </nav>
         <nav aria-label={footer.learnMore}>
-          <h2 className="text-label font-semibold tracking-[0.08em] text-lime-300 uppercase">
+          <h2 className="text-label font-semibold tracking-[0.08em] text-aqua-300 uppercase">
             {footer.learnMore}
           </h2>
           <ul className="mt-3 flex flex-col gap-2">
@@ -69,7 +69,7 @@ export async function SiteFooter() {
           </ul>
         </nav>
         <nav aria-label={footer.legal}>
-          <h2 className="text-label font-semibold tracking-[0.08em] text-lime-300 uppercase">
+          <h2 className="text-label font-semibold tracking-[0.08em] text-aqua-300 uppercase">
             {footer.legal}
           </h2>
           <ul className="mt-3 flex flex-col gap-2">

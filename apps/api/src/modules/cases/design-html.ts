@@ -65,12 +65,12 @@ export function renderStandaloneViewerHtml(x: StandaloneHtmlInput): string {
   const title = `${x.reference} · Draft ${x.versionNumber}`;
   const theme = {
     restoration: palette.raisedCard,
-    gingiva: '#D3DFD6',
+    gingiva: palette.border,
     margin: palette.warningIcon,
-    lightSky: '#EAF5EE',
-    lightGround: palette.forest800,
-    lightKey: '#FBFDF9',
-    lightRim: palette.lime400,
+    lightSky: palette.textOnDark,
+    lightGround: palette.teal800,
+    lightKey: palette.raisedCard,
+    lightRim: palette.aqua300,
   };
   const inner = x.viewerJs
     ? '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:transparent;touch-action:none}canvas{display:block}</style></head><body><script>window.__DF_THEME__=' +
@@ -85,18 +85,18 @@ export function renderStandaloneViewerHtml(x: StandaloneHtmlInput): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:-apple-system,system-ui,Inter,sans-serif;background:#E8EEEA;color:#0A2A22}
-header{background:linear-gradient(120deg,${palette.forest900},#1A6B50);color:#EAF5EE;padding:20px 24px 28px;border-radius:0 0 28px 28px}
-header h1{margin:0;font-family:Sora,-apple-system,system-ui,sans-serif;font-size:22px}header p{margin:4px 0 0;opacity:.8;font-size:14px}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:-apple-system,system-ui,sans-serif;background:${palette.ground};color:${palette.ink}}
+header{background:${palette.mint200};color:${palette.teal800};padding:20px 24px 28px;border-radius:0 0 28px 28px}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:${palette.mutedOnLight};font-size:14px}
 main{max-width:960px;margin:0 auto;padding:18px}
-.stage{position:relative;height:min(68vh,620px);background:${palette.forest900};border-radius:24px;overflow:hidden}
+.stage{position:relative;height:min(68vh,620px);background:${palette.mint200};border-radius:24px;overflow:hidden}
 .stage iframe{border:0;width:100%;height:100%;display:block}
-.badge{position:absolute;top:14px;left:14px;background:#FDEBD3;color:#9A4A06;font-weight:600;font-size:13px;padding:6px 12px;border-radius:99px;pointer-events:none}
-.mark{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;transform:rotate(-20deg);color:rgba(234,245,238,.08);font-weight:800;font-size:26px;letter-spacing:4px;text-align:center;line-height:2.4}
+.badge{position:absolute;top:14px;left:14px;background:${palette.warningBg};color:${palette.warningText};font-weight:600;font-size:13px;padding:6px 12px;border-radius:99px;pointer-events:none}
+.mark{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;transform:rotate(-20deg);color:rgba(19,71,68,.12);font-weight:800;font-size:26px;letter-spacing:4px;text-align:center;line-height:2.4}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-button{font:inherit;font-weight:600;border:1px solid #C9D8CF;background:#FBFDF9;color:#0A2A22;padding:10px 16px;border-radius:99px;cursor:pointer}
-button.on{background:linear-gradient(90deg,${palette.lime400},#8FD14F);border-color:transparent}
-#status,.note{margin-top:12px;font-size:13px;color:#3D5C52}
+button{font:inherit;font-weight:600;border:1px solid ${palette.border};background:${palette.raisedCard};color:${palette.ink};padding:10px 16px;border-radius:14px;cursor:pointer}
+button.on{background:${palette.teal600};color:${palette.textOnDark};border-color:transparent}
+#status,.note{margin-top:12px;font-size:13px;color:${palette.mutedOnLight}}
 </style></head><body>
 <header><h1>${escapeHtml(title)}</h1><p>${escapeHtml(x.productName)} design preview · drag to rotate · scroll or pinch to zoom</p></header>
 <main>

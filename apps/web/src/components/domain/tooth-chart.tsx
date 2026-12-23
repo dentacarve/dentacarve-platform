@@ -11,7 +11,7 @@ const LOWER = [
   [31, 32, 33, 34, 35, 36, 37, 38],
 ];
 
-/** FDI tooth chart (read-only), selected teeth in lime. */
+/** FDI tooth chart (read-only), selected teeth in teal. */
 export function ToothChart({ selected }: { selected: number[] }) {
   const t = useT('caseKit').teeth;
   const cell = (n: number) => (
@@ -21,7 +21,7 @@ export function ToothChart({ selected }: { selected: number[] }) {
       className={cn(
         'flex h-7 items-center justify-center rounded-sm border text-[12px] font-semibold tabular-nums',
         selected.includes(n)
-          ? 'border-lime-500 bg-lime-400 text-ink'
+          ? 'border-teal-600 bg-teal-600 text-on-accent'
           : 'border-border bg-surface-raised text-ink',
       )}
     >

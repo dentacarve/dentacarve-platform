@@ -44,10 +44,10 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-2 rounded-card border border-dashed border-border px-6 py-10 text-center">
-      <span className="flex size-11 items-center justify-center rounded-pill bg-lime-200 text-ink">
+      <span className="flex size-11 items-center justify-center rounded-pill bg-mint-200 text-ink">
         {icon ?? <Inbox className="size-5" aria-hidden />}
       </span>
-      <p className="font-heading text-body font-semibold text-ink">{title}</p>
+      <p className="font-heading text-body font-semibold text-primary">{title}</p>
       {children ? <p className="max-w-md text-small text-ink-muted">{children}</p> : null}
       {action}
     </div>

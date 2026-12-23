@@ -11,7 +11,7 @@ export interface TextFieldProps extends TextInputProps {
   multilineHeight?: number;
 }
 
-/** Pill input; focus = emerald border + lime ring (style board). */
+/** Rounded input; focus = teal border + soft ring. */
 export const TextField = forwardRef<TextInput, TextFieldProps>(function TextField(
   { label, error, leading, containerStyle, multilineHeight, style, onFocus, onBlur, ...rest },
   ref,
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
   wrap: { gap: spacing[2] },
   field: {
     minHeight: 52,
-    borderRadius: radius.pill,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: color.border,
     backgroundColor: color.surfaceRaised,

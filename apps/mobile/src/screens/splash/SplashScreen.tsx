@@ -1,15 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { Gradient } from '../../components/ui/Gradient';
-import Svg, { Path } from 'react-native-svg';
 import { LogoMark, Text } from '../../components/ui';
 import { env } from '../../config/env';
-import { color, gradient, palette, spacing } from '../../theme';
+import { color, gradient, spacing } from '../../theme';
 import { useI18n } from '../../i18n';
 
 /**
  * Animated JS splash on every cold start (the earlier app App.tsx pattern). The native
- * launch screen is plain forest 950, so this takes over invisibly; while it
+ * launch screen is plain mint, so this takes over invisibly; while it
  * runs the session restores and a pending OTA update may be applied.
  */
 export function SplashScreen({ onDone, ready }: { onDone: () => void; ready: boolean }) {
@@ -50,23 +49,17 @@ export function SplashScreen({ onDone, ready }: { onDone: () => void; ready: boo
 
   return (
     <Gradient {...gradient.hero} style={styles.root}>
-      <Svg width={320} height={320} viewBox="0 0 200 200" style={styles.blob}>
-        <Path
-          d="M148 34c22 18 32 50 22 78s-38 52-70 56-62-12-74-40 0-60 22-80 78-32 100-14z"
-          fill={palette.lime400}
-        />
-      </Svg>
       <Animated.View style={[styles.center, { opacity: fade, transform: [{ translateY: lift }] }]}>
         <LogoMark size={84} />
-        <Text variant="h1" weight="700" color={color.onDark} style={{ marginTop: spacing[5] }}>
+        <Text variant="h1" weight="700" color={color.onHero} style={{ marginTop: spacing[5] }}>
           {env.brandName}
         </Text>
-        <Text variant="bodyLg" color={color.onDarkMuted}>
+        <Text variant="bodyLg" color={color.onHeroMuted}>
           {locale === 'en' ? env.tagline : t('common.tagline')}
         </Text>
       </Animated.View>
       <View style={styles.foot}>
-        <Text variant="label" color={color.onDarkMuted}>
+        <Text variant="label" color={color.onHeroMuted}>
           {t('app.splashFoot')}
         </Text>
       </View>
@@ -76,7 +69,6 @@ export function SplashScreen({ onDone, ready }: { onDone: () => void; ready: boo
 
 const styles = StyleSheet.create({
   root: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  blob: { position: 'absolute', right: -120, top: -100, opacity: 0.18 },
   center: { alignItems: 'center', gap: spacing[1], paddingHorizontal: spacing[6] },
   foot: { position: 'absolute', bottom: 56 },
 });

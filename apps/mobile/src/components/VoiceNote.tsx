@@ -16,7 +16,7 @@ import { VOICE_NOTE_MAX_SECONDS } from '@dd/shared';
 // Type-only: erased at build time, so the native module is still loaded lazily below.
 import type * as ExpoAudioModule from 'expo-audio';
 import { ProgressBar, Text } from './ui';
-import { alpha, color, palette, radius, spacing } from '../theme';
+import { alpha, color, radius, spacing } from '../theme';
 import { clipDuration } from '../screens/order/orderLogic';
 import { useI18n } from '../i18n';
 
@@ -187,7 +187,7 @@ function Recorder({
           {recording ? (
             <Square size={18} color={color.onDark} fill={color.onDark} />
           ) : (
-            <Mic size={20} color={palette.ink} />
+            <Mic size={20} color={color.onAccent} />
           )}
         </Pressable>
         <View style={{ flex: 1, gap: 2 }}>
@@ -202,7 +202,10 @@ function Recorder({
         </View>
       </View>
       {recording ? (
-        <ProgressBar value={state.durationMillis / (maxSeconds * 1000)} label={t('order.voice.recordingTime')} />
+        <ProgressBar
+          value={state.durationMillis / (maxSeconds * 1000)}
+          label={t('order.voice.recordingTime')}
+        />
       ) : null}
     </View>
   );
@@ -279,7 +282,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: palette.lime400,
+    backgroundColor: color.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },

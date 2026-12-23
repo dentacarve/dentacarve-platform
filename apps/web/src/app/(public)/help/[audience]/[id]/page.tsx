@@ -57,10 +57,7 @@ export default async function HelpArticlePage({ params }: Params) {
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 lg:grid-cols-[1fr_260px]">
         <article className="flex min-w-0 max-w-3xl flex-col gap-8 text-body text-ink">
           {v.english.has(audience) ? (
-            <p
-              role="note"
-              className="rounded-card border border-border bg-surface-raised px-4 py-3 text-small text-ink-muted"
-            >
+            <p role="note" className="rounded-card bg-surface px-4 py-3 text-small text-ink-muted">
               {c.englishGuide}
             </p>
           ) : null}
@@ -76,7 +73,7 @@ export default async function HelpArticlePage({ params }: Params) {
                     playsInline
                     src={video.src}
                     poster={video.poster}
-                    className="aspect-video w-full rounded-card border border-border bg-forest-900"
+                    className="aspect-video w-full rounded-card border border-border bg-primary"
                     lang={video.lang}
                   />
                   {video.lang !== locale ? (
@@ -92,8 +89,8 @@ export default async function HelpArticlePage({ params }: Params) {
           ) : null}
 
           {a.needs?.length ? (
-            <section className="rounded-card border-s-4 border-lime-400 bg-lime-200/50 px-5 py-4">
-              <h2 className="font-heading text-h-3 font-semibold">{v.ui.needs}</h2>
+            <section className="rounded-card border-s-4 border-aqua-400 bg-mint-200/50 px-5 py-4">
+              <h2 className="font-heading text-h-3 font-semibold text-primary">{v.ui.needs}</h2>
               <ul className="mt-2 flex list-disc flex-col gap-1 ps-5 text-small">
                 {a.needs.map((n) => (
                   <li key={n}>{n}</li>
@@ -103,13 +100,13 @@ export default async function HelpArticlePage({ params }: Params) {
           ) : null}
 
           <section>
-            <h2 className="font-heading text-[26px] font-bold">{v.ui.steps}</h2>
+            <h2 className="font-heading text-[26px] font-bold text-primary">{v.ui.steps}</h2>
             <ol className="mt-4 flex flex-col gap-4">
               {a.steps.map((s, n) => (
                 <li key={s.id} className="flex gap-4">
                   <span
                     aria-hidden
-                    className="flex size-9 shrink-0 items-center justify-center rounded-full bg-forest-800 font-semibold text-lime-300"
+                    className="flex size-9 shrink-0 items-center justify-center rounded-full bg-teal-800 font-semibold text-aqua-300"
                   >
                     {n + 1}
                   </span>
@@ -126,15 +123,15 @@ export default async function HelpArticlePage({ params }: Params) {
           </section>
 
           {a.tips?.length ? (
-            <section className="rounded-card border border-border bg-surface-raised px-5 py-4">
-              <h2 className="flex items-center gap-2 font-heading text-h-3 font-semibold">
-                <Lightbulb aria-hidden className="size-5 text-emerald-600" />
+            <section className="rounded-card bg-surface px-5 py-4">
+              <h2 className="flex items-center gap-2 font-heading text-h-3 font-semibold text-primary">
+                <Lightbulb aria-hidden className="size-5 text-teal-600" />
                 {v.ui.tips}
               </h2>
               <ul className="mt-3 flex flex-col gap-2 text-small">
                 {a.tips.map((t) => (
                   <li key={t} className="flex gap-2">
-                    <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                    <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-teal-600" />
                     <span>{t}</span>
                   </li>
                 ))}
@@ -169,7 +166,7 @@ export default async function HelpArticlePage({ params }: Params) {
 
         <aside className="text-small lg:sticky lg:top-6 lg:self-start">
           <nav aria-label={c.inThisSection}>
-            <h2 className="text-label font-semibold tracking-[0.08em] text-forest-700 uppercase">
+            <h2 className="text-label font-semibold tracking-[0.08em] text-teal-700 uppercase">
               {section?.title ?? c.inThisSection}
             </h2>
             <ul className="mt-3 flex flex-col gap-2">

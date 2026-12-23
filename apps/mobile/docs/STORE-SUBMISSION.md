@@ -350,7 +350,7 @@ Verified locally: with `otp.reviewer` enabled for the seeded demo dentist,
   and `adb exec-out screencap -p > fastlane/screenshots/android/en-US/phoneScreenshots/<n>_<screen>.png`.
   Play rejects screenshots whose long side is more than 2x the short side; the
   Pixel 10 Pro XL emulator is 1344x2992 (2.23:1), so pad each to 1496x2992
-  with brand forest: `sips -p 2992 1496 --padColor 04221C <file>`.
+  with brand deep teal: `sips -p 2992 1496 --padColor 134744 <file>`.
   Reviewer/demo logins on a release build: `devCode` is never auto-filled
   outside `__DEV__`, so either use the `otp.reviewer` setting (then DELETE it)
   or sign in on a debug build.

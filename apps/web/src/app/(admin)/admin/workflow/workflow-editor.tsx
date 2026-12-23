@@ -71,7 +71,7 @@ export function WorkflowEditor() {
             ) : null}
             {!editable && wf ? (
               <Button
-                variant="onDark"
+                variant="secondary"
                 loading={busy === 'draft'}
                 onClick={() =>
                   run('draft', () => admin.createWorkflowDraft(wf.code), {
@@ -305,7 +305,7 @@ export function WorkflowEditor() {
                       <Td className="font-mono text-[12.5px]">
                         {s.code}
                         {s.code === def.initialStatus ? (
-                          <Badge tone="lime" className="ml-1">
+                          <Badge tone="mint" className="ml-1">
                             start
                           </Badge>
                         ) : null}

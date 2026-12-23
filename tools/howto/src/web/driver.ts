@@ -43,7 +43,7 @@ const POINTER = `
     addEventListener('mousedown', e => {
       p.style.transform = 'scale(.85)';
       const r = document.createElement('div');
-      r.style.cssText = 'position:fixed;z-index:2147483646;pointer-events:none;border-radius:50%;border:3px solid #B8E655;' +
+      r.style.cssText = 'position:fixed;z-index:2147483646;pointer-events:none;border-radius:50%;border:3px solid #E8B04B;' +
         'left:' + (e.clientX - 22) + 'px;top:' + (e.clientY - 22) + 'px;width:44px;height:44px;opacity:.95;transition:all .5s ease-out;';
       document.documentElement.appendChild(r);
       requestAnimationFrame(() => { r.style.transform = 'scale(1.8)'; r.style.opacity = '0'; });

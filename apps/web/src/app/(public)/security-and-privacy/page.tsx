@@ -36,11 +36,8 @@ export default async function SecurityPage() {
       <Section id="controls" title={t.controlsTitle}>
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {t.controls.map((c) => (
-            <li
-              key={c.h}
-              className="rounded-card-lg border border-border bg-surface-raised p-6 shadow-card-soft"
-            >
-              <h3 className="font-heading text-h-3 font-semibold">{c.h}</h3>
+            <li key={c.h} className="rounded-card-lg bg-surface p-6">
+              <h3 className="font-heading text-h-3 font-semibold text-primary">{c.h}</h3>
               <p className="mt-2 text-small text-ink-muted">{c.b}</p>
             </li>
           ))}

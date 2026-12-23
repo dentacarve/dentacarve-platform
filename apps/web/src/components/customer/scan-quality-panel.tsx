@@ -40,8 +40,8 @@ export function useScanQuality(
   });
 }
 
-function scoreTone(f: ScanAnalysisDto): 'forest' | 'warning' | 'danger' {
-  return f.verdict === 'BLOCK' ? 'danger' : f.verdict === 'WARN' ? 'warning' : 'forest';
+function scoreTone(f: ScanAnalysisDto): 'brand' | 'warning' | 'danger' {
+  return f.verdict === 'BLOCK' ? 'danger' : f.verdict === 'WARN' ? 'warning' : 'brand';
 }
 
 function FileRow({ f, staff }: { f: ScanAnalysisDto; staff: boolean }) {

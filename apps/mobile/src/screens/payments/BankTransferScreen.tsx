@@ -29,7 +29,7 @@ import {
 } from '../../lib/paymentState';
 import { uploadProof, type PickedProof } from '../../lib/proofUpload';
 import { useInvalidateCase } from '../../hooks/queries';
-import { color, HIT, palette, radius, spacing } from '../../theme';
+import { color, HIT, radius, spacing } from '../../theme';
 import type { RootStackParamList } from '../../navigation/types';
 import { useI18n } from '../../i18n';
 
@@ -165,30 +165,29 @@ export function BankTransferScreen() {
           ) : null}
           {d ? (
             <>
-              <Card dark style={{ gap: spacing[2] }}>
-                <Text variant="small" color={color.onDarkMutedGradient}>
+              <Card tone="warm" style={{ gap: spacing[2] }}>
+                <Text variant="small" color={color.onWarm}>
                   {t('payments.bank.transferExactly')}
                 </Text>
                 <View style={styles.between}>
-                  <Text variant="h1" color={color.onDark} tabular>
+                  <Text variant="h1" color={color.onWarm} tabular>
                     {formatPrice(d.amountMinor, d.currency)}
                   </Text>
                   <CopyChip
                     label={t('payments.bank.amount')}
                     copied={copied === 'amount'}
-                    onDark
                     onPress={() => copy('amount', (d.amountMinor / 100).toFixed(2))}
                   />
                 </View>
                 <View style={styles.refBox}>
                   <View style={{ flex: 1 }}>
-                    <Text variant="caption" color={color.onDarkMutedGradient}>
+                    <Text variant="caption" color={color.onWarm}>
                       {t('payments.bank.referenceHint')}
                     </Text>
                     <Text
                       variant="body"
                       weight="700"
-                      color={palette.lime300}
+                      color={color.onWarm}
                       selectable
                       numberOfLines={1}
                     >
@@ -198,7 +197,6 @@ export function BankTransferScreen() {
                   <CopyChip
                     label={t('payments.bank.reference')}
                     copied={copied === 'reference'}
-                    onDark
                     onPress={() => copy('reference', d.reference)}
                   />
                 </View>
@@ -298,12 +296,10 @@ function CopyChip({
   label,
   copied,
   onPress,
-  onDark,
 }: {
   label: string;
   copied: boolean;
   onPress: () => void;
-  onDark?: boolean;
 }) {
   const { t } = useI18n();
   return (
@@ -312,18 +308,14 @@ function CopyChip({
       accessibilityRole="button"
       accessibilityLabel={t('payments.bank.copyA11y', { label })}
       hitSlop={6}
-      style={[styles.copy, onDark ? styles.copyDark : styles.copyLight, copied && styles.copied]}
+      style={[styles.copy, styles.copyLight, copied && styles.copied]}
     >
       {copied ? (
-        <Check size={14} color={palette.ink} />
+        <Check size={14} color={color.onAccent} />
       ) : (
-        <Copy size={14} color={onDark ? color.onDark : color.primary} />
+        <Copy size={14} color={color.primary} />
       )}
-      <Text
-        variant="caption"
-        weight="700"
-        color={copied ? palette.ink : onDark ? color.onDark : color.primary}
-      >
+      <Text variant="caption" weight="700" color={copied ? color.onAccent : color.primary}>
         {copied ? t('common.actions.copied') : t('common.actions.copy')}
       </Text>
     </Pressable>
@@ -340,7 +332,7 @@ const styles = StyleSheet.create({
     gap: spacing[3],
     padding: spacing[3],
     borderRadius: radius.md,
-    backgroundColor: palette.forest950,
+    backgroundColor: color.surfaceRaised,
   },
   row: {
     flexDirection: 'row',
@@ -358,8 +350,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   copyLight: { backgroundColor: color.accentSoft },
-  copyDark: { backgroundColor: palette.forest800, borderWidth: 1, borderColor: palette.forest600 },
-  copied: { backgroundColor: palette.lime400, borderColor: palette.lime400 },
+  copied: { backgroundColor: color.accent },
   proof: {
     flexDirection: 'row',
     alignItems: 'center',

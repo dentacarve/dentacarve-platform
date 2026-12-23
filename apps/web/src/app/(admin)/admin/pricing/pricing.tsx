@@ -94,7 +94,7 @@ export function Pricing() {
             {live ? <Badge tone="success">v{live.version} live</Badge> : null}
             {draft ? <Badge tone="warning">v{draft.version} draft</Badge> : null}
             {!draft ? (
-              <Button variant="onDark" onClick={() => setNewDraft(true)}>
+              <Button variant="secondary" onClick={() => setNewDraft(true)}>
                 <Copy className="size-4" aria-hidden /> New draft
               </Button>
             ) : null}

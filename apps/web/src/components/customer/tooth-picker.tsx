@@ -9,7 +9,7 @@ const ROWS: { label: 'upper' | 'lower'; teeth: number[] }[] = [
   { label: 'lower', teeth: [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38] },
 ];
 
-/** FDI tooth picker: toggle buttons (keyboard + screen reader friendly), selected in lime. */
+/** FDI tooth picker: toggle buttons (keyboard + screen reader friendly), selected in teal. */
 export function ToothPicker({
   selected,
   onToggle,
@@ -40,8 +40,8 @@ export function ToothPicker({
                     'flex h-11 items-center justify-center rounded-md border text-small font-semibold tabular-nums transition-colors',
                     i === 8 && 'sm:ms-2',
                     on
-                      ? 'border-forest-700 bg-lime-400 text-ink shadow-card-soft'
-                      : 'border-border bg-surface-raised text-ink hover:bg-lime-200',
+                      ? 'border-teal-700 bg-teal-600 text-on-accent shadow-card-soft'
+                      : 'border-border bg-surface-raised text-ink hover:bg-mint-200',
                   )}
                 >
                   {n}

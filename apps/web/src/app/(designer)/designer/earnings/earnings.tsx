@@ -13,7 +13,7 @@ import { credits, titleCase } from '@/lib/format';
 import { useFormat, useT } from '@/lib/i18n/client';
 import { DesignerStatementCard } from './statement';
 
-const TONE = { PENDING: 'warning', APPROVED: 'lime', PAID: 'success', VOID: 'neutral' } as const;
+const TONE = { PENDING: 'warning', APPROVED: 'mint', PAID: 'success', VOID: 'neutral' } as const;
 
 export function Earnings() {
   const [status, setStatus] = useState('');

@@ -84,7 +84,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         <CtaLink href={START_HREF} cta={`service_${service.slug}_start`} arrow>
           {m.common.cta.sendCase}
         </CtaLink>
-        <CtaLink href="/pricing" cta={`service_${service.slug}_pricing`} variant="ghostDark">
+        <CtaLink href="/pricing" cta={`service_${service.slug}_pricing`} variant="warm">
           {t.allPrices}
         </CtaLink>
       </PageHero>
@@ -96,15 +96,12 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             { h: t.whatToSend, items: service.inputs },
             { h: t.whatYouGet, items: service.outputs },
           ].map((col) => (
-            <div
-              key={col.h}
-              className="rounded-card-lg border border-border bg-surface-raised p-6 shadow-card-soft"
-            >
-              <h3 className="font-heading text-h-3 font-semibold">{col.h}</h3>
+            <div key={col.h} className="rounded-card-lg bg-surface p-6">
+              <h3 className="font-heading text-h-3 font-semibold text-primary">{col.h}</h3>
               <ul className="mt-3 flex flex-col gap-2 text-small text-ink-muted">
                 {col.items.map((i) => (
                   <li key={i} className="flex gap-2">
-                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-forest-700" aria-hidden />
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-teal-700" aria-hidden />
                     <span>{i}</span>
                   </li>
                 ))}
@@ -120,14 +117,17 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         className="mx-auto max-w-6xl scroll-mt-6 px-6 py-6"
         {...track('pricing_view', { placement: `service_${service.slug}` })}
       >
-        <h2 id="price-title" className="font-heading text-[28px] font-bold md:text-[32px]">
+        <h2
+          id="price-title"
+          className="font-heading text-[28px] font-bold md:text-[32px] text-primary"
+        >
           {t.priceTitle}
         </h2>
         {types.length ? (
-          <div className="mt-6 overflow-x-auto rounded-card-lg border border-border bg-surface-raised shadow-card-soft">
+          <div className="mt-6 overflow-x-auto rounded-card-lg border border-border bg-surface-raised">
             <table className="w-full min-w-[560px] text-start text-small">
               <caption className="sr-only">{t.tableCaption}</caption>
-              <thead className="bg-forest-950 text-on-dark">
+              <thead className="bg-primary text-on-dark">
                 <tr>
                   <th scope="col" className="px-5 py-3 text-start font-semibold">
                     {t.design}
@@ -190,7 +190,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 
       {service.faqs.length ? (
         <section aria-labelledby="service-faq" className="mx-auto max-w-3xl px-6 py-8">
-          <h2 id="service-faq" className="font-heading text-[26px] font-bold">
+          <h2 id="service-faq" className="font-heading text-[26px] font-bold text-primary">
             {fmt(t.faqTitle, {
               service: locale === 'en' ? service.shortName.toLowerCase() : service.shortName,
             })}
@@ -204,7 +204,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       <Section id="related" title={t.relatedTitle}>
         <div className="grid gap-8 md:grid-cols-2">
           <div>
-            <h3 className="font-heading text-h-3 font-semibold">{t.guides}</h3>
+            <h3 className="font-heading text-h-3 font-semibold text-primary">{t.guides}</h3>
             <ul className="mt-3 flex flex-col gap-2 text-body">
               {guides.map((g) => (
                 <li key={g.slug}>
@@ -217,7 +217,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             </ul>
           </div>
           <div>
-            <h3 className="font-heading text-h-3 font-semibold">{t.otherServices}</h3>
+            <h3 className="font-heading text-h-3 font-semibold text-primary">{t.otherServices}</h3>
             <ul className="mt-3 flex flex-col gap-2 text-body">
               {related.map((s) => (
                 <li key={s.slug}>

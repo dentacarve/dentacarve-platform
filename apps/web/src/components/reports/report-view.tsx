@@ -25,7 +25,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { AXIS, GRID, SERIES, TOOLTIP } from '@/components/charts/theme';
+import { AXIS, GRID, SERIES, TOOLTIP, LEGEND } from '@/components/charts/theme';
 import { Card, CardHeader, StatCard } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/states';
 import { Table, TableWrap, Td, Th, THead, Tr } from '@/components/ui/table';
@@ -83,7 +83,7 @@ function SectionChart({ section }: { section: ReportSection }) {
                       )
                     }
                   />
-                  {chart.series.length > 1 ? <Legend wrapperStyle={{ fontSize: 12 }} /> : null}
+                  {chart.series.length > 1 ? <Legend {...LEGEND} /> : null}
                   {chart.series.map((s, i) =>
                     chart.kind === 'line' ? (
                       <Line

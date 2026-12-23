@@ -28,9 +28,9 @@ export const ViewerWebView = forwardRef<ViewerHandle, { onEvent?: (e: ViewerEven
         gingiva: color.border,
         margin: palette.warningIcon,
         lightSky: color.onDark,
-        lightGround: palette.forest800,
+        lightGround: palette.teal800,
         lightKey: color.surfaceRaised,
-        lightRim: palette.lime400,
+        lightRim: palette.aqua300,
       };
       return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><style>html,body{margin:0;height:100%;overflow:hidden;background:transparent;touch-action:none}canvas{display:block}</style></head><body><script>window.__DF_THEME__=${JSON.stringify(
         t,

@@ -90,13 +90,13 @@ function Bubble({ m, thread, caseId }: { m: ChatMessageDto; thread: ChatThread; 
         className={cn(
           'max-w-[85%] rounded-2xl px-3.5 py-2.5 text-small shadow-sm',
           m.mine
-            ? 'rounded-ee-md bg-lime-200 text-ink'
+            ? 'rounded-ee-md bg-mint-200 text-ink'
             : 'rounded-es-md border border-border bg-surface-raised text-ink',
           m.blocked && 'border border-danger/40 bg-danger-bg',
         )}
       >
         {!m.mine ? (
-          <p className="mb-0.5 text-caption font-semibold text-forest-700">{m.authorLabel}</p>
+          <p className="mb-0.5 text-caption font-semibold text-teal-700">{m.authorLabel}</p>
         ) : null}
         {m.body ? <p className="whitespace-pre-wrap break-words">{m.body}</p> : null}
         {m.attachments.length ? (
@@ -250,7 +250,7 @@ export function CaseChat({
           </p>
           <p className="text-caption opacity-80">{tr.about}</p>
         </div>
-        {viewer === 'admin' ? <Badge tone="lime">{tr.adminView}</Badge> : null}
+        {viewer === 'admin' ? <Badge tone="mint">{tr.adminView}</Badge> : null}
       </div>
 
       <div

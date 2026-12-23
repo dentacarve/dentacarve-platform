@@ -1,8 +1,8 @@
 import { StyleSheet, View, type ViewStyle } from 'react-native';
-import { radius, tones, type Tone } from '../../theme';
+import { CENTER_NUDGE, radius, tones, type Tone } from '../../theme';
 import { Text } from './Text';
 
-/** Capsule status chip (12 px bold). Rush = lime. */
+/** Capsule status chip (12 px bold). Rush = cream. */
 export function Chip({
   label,
   tone = 'neutral',
@@ -25,7 +25,7 @@ export function Chip({
         style,
       ]}
     >
-      <Text variant="chip" color={t.fg} numberOfLines={1} tabular>
+      <Text variant="chip" style={CENTER_NUDGE} color={t.fg} numberOfLines={1} tabular>
         {label}
       </Text>
     </View>

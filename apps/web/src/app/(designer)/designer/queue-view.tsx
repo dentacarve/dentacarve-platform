@@ -43,12 +43,11 @@ const statusLabel = (t: Messages['designer']['queue'], c: QueueItem, mine: boole
   const you = (label: string) => (mine ? fmt(t.youSuffix, { label }) : label);
   if (!c.assignedDesignerId) return { text: t.statusUnclaimed, tone: 'neutral' as const };
   if (c.status === 'REVISION_REQUESTED')
-    return { text: you(fmt(t.statusRevision, { n: c.revisionCount })), tone: 'lime' as const };
+    return { text: you(fmt(t.statusRevision, { n: c.revisionCount })), tone: 'mint' as const };
   if (c.status === 'IN_QC') return { text: t.statusInQc, tone: 'success' as const };
   if (c.status === 'ON_HOLD') return { text: t.statusWaiting, tone: 'neutral' as const };
-  if (mine && c.status === 'ASSIGNED')
-    return { text: t.statusAssigned, tone: 'limeStrong' as const };
-  return { text: you(t.statusInDesign), tone: 'lime' as const };
+  if (mine && c.status === 'ASSIGNED') return { text: t.statusAssigned, tone: 'dark' as const };
+  return { text: you(t.statusInDesign), tone: 'mint' as const };
 };
 
 export function QueueView() {
@@ -149,21 +148,18 @@ export function QueueView() {
               <span
                 className={cn(
                   'inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-caption font-semibold',
-                  p.onShift ? 'bg-lime-200 text-forest-800' : 'bg-surface-raised text-ink',
+                  p.onShift ? 'bg-mint-200 text-teal-800' : 'bg-surface-raised text-ink',
                 )}
               >
                 <span
-                  className={cn(
-                    'size-2 rounded-full',
-                    p.onShift ? 'bg-forest-700' : 'bg-ink-muted',
-                  )}
+                  className={cn('size-2 rounded-full', p.onShift ? 'bg-teal-700' : 'bg-ink-muted')}
                   aria-hidden
                 />
                 {p.onShift ? t.onShift : t.offShift}
                 {shift ? ` ${shift}` : ''}
               </span>
             ) : null}
-            <Button variant="onDark" loading={nexting} onClick={getNext}>
+            <Button variant="secondary" loading={nexting} onClick={getNext}>
               <Sparkles className="size-4" aria-hidden /> {t.getNext}
             </Button>
           </>

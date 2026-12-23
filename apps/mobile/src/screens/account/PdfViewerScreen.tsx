@@ -21,7 +21,7 @@ export function PdfViewerScreen() {
         bottomPad={32}
         right={
           <IconButton
-            icon={<Share size={20} color={color.onDark} />}
+            icon={<Share size={20} color={color.onHero} />}
             label={t('account.pdf.share')}
             onPress={() => void sharePdf(params.uri, params.title)}
           />

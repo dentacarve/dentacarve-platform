@@ -203,7 +203,7 @@ function SignInMethods({ me }: { me: Me }) {
       <ul className="flex flex-col divide-y divide-border">
         {rows.map((r) => (
           <li key={r.type} className="flex items-center gap-3 py-3">
-            <r.Icon className="size-5 text-forest-700" aria-hidden />
+            <r.Icon className="size-5 text-teal-700" aria-hidden />
             <span className="min-w-0 flex-1">
               <span className="block text-caption text-ink-muted">{r.label}</span>
               <span className="block font-semibold text-ink" dir="ltr">
@@ -1047,7 +1047,7 @@ function NotificationPrefs() {
         <div className="flex flex-col gap-4">
           {rows.map(({ field, Icon, title, detail, disabled }) => (
             <div key={field} className="flex items-center gap-3">
-              <Icon className="size-5 flex-none text-forest-700" aria-hidden />
+              <Icon className="size-5 flex-none text-teal-700" aria-hidden />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold text-ink">{title}</span>
                 <span className="block text-caption text-ink-muted">{detail}</span>
@@ -1133,7 +1133,7 @@ function YourData() {
         <label className="flex items-start gap-3 text-small text-ink">
           <input
             type="checkbox"
-            className="mt-0.5 size-4 accent-forest-700"
+            className="mt-0.5 size-4 accent-teal-700"
             checked={marketing}
             disabled={consents.isPending}
             onChange={async (e) => {

@@ -105,7 +105,7 @@ export function CaseTypes() {
         eyebrow="Admin console · Configuration"
         title="Case types"
         actions={
-          <Button variant="onDark" onClick={() => setEditing({ code: null, draft: blank() })}>
+          <Button variant="secondary" onClick={() => setEditing({ code: null, draft: blank() })}>
             <Plus className="size-4" aria-hidden /> New case type
           </Button>
         }

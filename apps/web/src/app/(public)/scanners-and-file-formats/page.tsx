@@ -34,10 +34,10 @@ export default async function ScannersPage() {
       />
 
       <Section id="scanners" title={t.scannersTitle}>
-        <div className="overflow-x-auto rounded-card-lg border border-border bg-surface-raised shadow-card-soft">
+        <div className="overflow-x-auto rounded-card-lg border border-border bg-surface-raised">
           <table className="w-full min-w-[640px] text-start text-small">
             <caption className="sr-only">{t.scannersCaption}</caption>
-            <thead className="bg-forest-950 text-on-dark">
+            <thead className="bg-primary text-on-dark">
               <tr>
                 <th scope="col" className="px-5 py-3 text-start font-semibold">
                   {t.colScanner}
@@ -80,10 +80,10 @@ export default async function ScannersPage() {
           </p>
         }
       >
-        <div className="overflow-x-auto rounded-card-lg border border-border bg-surface-raised shadow-card-soft">
+        <div className="overflow-x-auto rounded-card-lg border border-border bg-surface-raised">
           <table className="w-full min-w-[640px] text-start text-small">
             <caption className="sr-only">{t.formatsCaption}</caption>
-            <thead className="bg-forest-950 text-on-dark">
+            <thead className="bg-primary text-on-dark">
               <tr>
                 <th scope="col" className="px-5 py-3 text-start font-semibold">
                   {t.colFormat}

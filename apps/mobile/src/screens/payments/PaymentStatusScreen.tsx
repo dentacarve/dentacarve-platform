@@ -1,20 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  AppState,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  View,
-} from 'react-native';
-import {
-  type RouteProp,
-  StackActions,
-  useFocusEffect,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, AppState, ScrollView, StyleSheet, View } from 'react-native';
+import { type RouteProp, StackActions, useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
@@ -48,14 +34,6 @@ export function PaymentStatusScreen() {
   const nav = useNavigation();
   const insets = useSafeAreaInsets();
   const { t } = useI18n();
-  // Light surface screen: dark status-bar text while focused, back to the app-wide
-  // light-content (dark gradient headers) when another screen (e.g. PdfViewer) covers it.
-  useFocusEffect(
-    useCallback(() => {
-      StatusBar.setBarStyle('dark-content', true);
-      return () => StatusBar.setBarStyle('light-content', true);
-    }, []),
-  );
   const qc = useQueryClient();
   const invalidate = useInvalidateCase();
   const attempts = useRef(0);
@@ -196,7 +174,7 @@ export function PaymentStatusScreen() {
           icon={<X size={20} color={color.ink} />}
           label={t('common.actions.close')}
           onPress={() => nav.goBack()}
-          onDark={false}
+          onHeader={false}
         />
       </View>
       <ScrollView

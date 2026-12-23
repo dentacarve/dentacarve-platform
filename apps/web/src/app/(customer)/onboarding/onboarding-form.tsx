@@ -116,7 +116,7 @@ export function OnboardingForm({
                   'h-10 rounded-pill border px-4 text-small font-semibold',
                   type === code
                     ? 'border-primary bg-primary text-on-primary'
-                    : 'border-border bg-surface-raised text-ink hover:bg-lime-200',
+                    : 'border-border bg-surface-raised text-ink hover:bg-mint-200',
                 )}
               >
                 {t.types[code]}
@@ -148,7 +148,7 @@ export function OnboardingForm({
         <label className="flex items-start gap-3 text-small text-ink">
           <input
             type="checkbox"
-            className="mt-0.5 size-4 accent-forest-700"
+            className="mt-0.5 size-4 accent-teal-700"
             checked={accept}
             onChange={(e) => setAccept(e.target.checked)}
             data-testid="ob-accept"
@@ -174,7 +174,7 @@ export function OnboardingForm({
         <label className="flex items-start gap-3 text-small text-ink">
           <input
             type="checkbox"
-            className="mt-0.5 size-4 accent-forest-700"
+            className="mt-0.5 size-4 accent-teal-700"
             checked={marketing}
             onChange={(e) => setMarketing(e.target.checked)}
           />

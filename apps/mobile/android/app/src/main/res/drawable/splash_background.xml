@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launch window before Android 12: forest 950 + centred lime tooth mark (no white flash before the JS splash). -->
+<!-- Launch window before Android 12: mint + centred teal tooth mark (no white flash before the JS splash). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/splashscreen_background"/>
     <item>

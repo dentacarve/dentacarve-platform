@@ -23,13 +23,13 @@ export function Section({
       className={`mx-auto max-w-6xl scroll-mt-6 px-6 py-14 md:py-16 ${className}`}
     >
       {eyebrow ? (
-        <p className="text-label font-semibold tracking-[0.08em] text-forest-700 uppercase">
+        <p className="text-label font-semibold tracking-[0.08em] text-teal-700 uppercase">
           {eyebrow}
         </p>
       ) : null}
       <h2
         id={`${id}-title`}
-        className="mt-2 max-w-3xl font-heading text-[28px] leading-tight font-bold md:text-[36px]"
+        className="mt-2 max-w-3xl font-heading text-[28px] leading-tight font-bold md:text-[36px] text-primary"
       >
         {title}
       </h2>

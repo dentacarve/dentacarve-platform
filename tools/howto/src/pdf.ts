@@ -34,7 +34,7 @@ async function main() {
         displayHeaderFooter: true,
         headerTemplate: '<span></span>',
         footerTemplate:
-          '<div style="width:100%;font-size:8px;color:#5b6b66;text-align:center;font-family:sans-serif">DentaCarve · <span class="pageNumber"></span> / <span class="totalPages"></span></div>',
+          '<div style="width:100%;font-size:8px;color:#4E6866;text-align:center;font-family:sans-serif">DentaCarve · <span class="pageNumber"></span> / <span class="totalPages"></span></div>',
       });
       console.log(`✓ ${path.relative(ROOT, file)}`);
     }

@@ -1,18 +1,17 @@
 /**
- * Branded invoice / receipt PDFs (pdfkit). Colours come from @dd/design-tokens
- * (forest / lime / mint), fonts are Sora (headings) + Inter (body),
- * bundled in apps/api/assets/fonts (copied from apps/mobile/assets/fonts).
+ * Branded invoice / receipt PDFs (pdfkit). Colours come from @dd/design-tokens,
+ * the font is Hind (bundled in apps/api/assets/fonts); text in scripts Hind
+ * lacks, such as Cyrillic, is drawn in Inter (common/pdf-fonts.ts).
  *
- * Fixed labels follow the reader's language (pdf-i18n.ts). Sora has no
- * Cyrillic (or ₹) glyphs, so Russian headings use Inter SemiBold; Arabic
- * labels need assets/fonts/NotoNaskhArabic-Regular.ttf (OFL, see README there)
- * and are only used when it is present. Data (names, addresses, descriptions)
- * stays in Inter.
+ * Fixed labels follow the reader's language (pdf-i18n.ts). Arabic labels need
+ * assets/fonts/NotoNaskhArabic-Regular.ttf (OFL, see README there) and are
+ * only used when it is present.
  */
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { palette } from '@dd/design-tokens';
 import PDFDocument from 'pdfkit';
+import { registerBrandFonts } from '../../common/pdf-fonts';
 import { type PdfTitle, pdfLabels, pdfLocale } from './pdf-i18n';
 
 const FONT_DIR_CANDIDATES = [
@@ -95,29 +94,15 @@ export function renderPdf(input: PdfDocInput): Promise<Buffer> {
     const locale = pdfLocale(input.locale);
     const arabic = locale === 'ar' ? arabicFontPath() : null;
     const T = pdfLabels(locale, Boolean(arabic));
-    // head = brand / Latin headings; num = amounts (needs ₹); label / labelSemi = fixed labels.
+    const brand = registerBrandFonts(doc, dir);
+    // head = brand / Latin headings; num = amounts; label / labelSemi = fixed labels.
     const F = {
-      body: 'Helvetica',
-      semi: 'Helvetica-Bold',
-      head: 'Helvetica-Bold',
-      num: 'Helvetica-Bold',
-      label: 'Helvetica',
-      labelSemi: 'Helvetica-Bold',
-      labelHead: 'Helvetica-Bold',
+      ...brand,
+      num: brand.semi,
+      label: brand.body,
+      labelSemi: brand.semi,
+      labelHead: brand.head,
     };
-    if (dir) {
-      doc.registerFont('Inter', join(dir, 'Inter-Regular.ttf'));
-      doc.registerFont('Inter-SemiBold', join(dir, 'Inter-SemiBold.ttf'));
-      doc.registerFont('Sora', join(dir, 'Sora-Bold.ttf'));
-      F.body = 'Inter';
-      F.semi = 'Inter-SemiBold';
-      F.head = 'Sora';
-      F.num = 'Inter-SemiBold';
-      F.label = 'Inter';
-      F.labelSemi = 'Inter-SemiBold';
-      // Sora has no Cyrillic glyphs.
-      F.labelHead = locale === 'ru' ? 'Inter-SemiBold' : 'Sora';
-    }
     if (arabic) {
       // fontkit shapes Arabic (joining forms, RTL glyph order) for single-script runs;
       // labels are pure Arabic, so no bidi mixing is needed.
@@ -149,19 +134,18 @@ export function renderPdf(input: PdfDocInput): Promise<Buffer> {
     const L = 48;
     const R = W - 48;
 
-    // Header band: deep forest with a lime accent stripe.
-    doc.rect(0, 0, W, 96).fill(palette.forest900);
-    doc.rect(0, 96, W, 4).fill(palette.lime400);
-    doc.font(F.head).fontSize(22).fillColor(palette.textOnDark).text('DentaCarve', L, 34);
+    // Header band: mint with deep teal text.
+    doc.rect(0, 0, W, 96).fill(palette.mint200);
+    doc.font(F.head).fontSize(22).fillColor(palette.teal800).text('DentaCarve', L, 34);
     doc
       .font(lf(T.titles[input.title], 'labelSemi'))
       .fontSize(10)
-      .fillColor(palette.lime300)
+      .fillColor(palette.teal700)
       .text(T.titles[input.title], L, 40, { width: R - L, align: 'right' });
     doc
       .font(F.body)
       .fontSize(9)
-      .fillColor(palette.mutedOnDark)
+      .fillColor(palette.mutedOnLight)
       .text(input.number, L, 56, { width: R - L, align: 'right' });
 
     // Parties
@@ -209,7 +193,7 @@ export function renderPdf(input: PdfDocInput): Promise<Buffer> {
     y += metaH + 18;
 
     // Lines table
-    doc.rect(L, y, R - L, 22).fill(palette.forest800);
+    doc.rect(L, y, R - L, 22).fill(palette.teal800);
     doc.fontSize(8.5).fillColor(palette.textOnDark);
     doc.font(lf(T.description, 'labelSemi')).text(T.description, L + 10, y + 7);
     doc.font(lf(T.sac, 'labelSemi')).text(T.sac, L + 300, y + 7);
@@ -222,7 +206,7 @@ export function renderPdf(input: PdfDocInput): Promise<Buffer> {
       // Line descriptions carry translated case-type names, so they may be Arabic.
       doc.font(arabic && ARABIC.test(ln.description) ? 'Arabic' : F.body).fontSize(9.5);
       const h = Math.max(22, doc.heightOfString(ln.description, { width: 280 }) + 12);
-      if (i % 2 === 1) doc.rect(L, y, R - L, h).fill(palette.raisedCard);
+      if (i % 2 === 1) doc.rect(L, y, R - L, h).fill(palette.card);
       doc.fillColor(palette.ink).text(ln.description, L + 10, y + 6, { width: 280 });
       doc
         .font(F.body)
@@ -249,13 +233,12 @@ export function renderPdf(input: PdfDocInput): Promise<Buffer> {
       y += 16;
     }
     y += 4;
-    doc.roundedRect(L + 250, y, R - L - 250, 30, 6).fill(palette.lime400);
+    doc.roundedRect(L + 250, y, R - L - 250, 30, 6).fill(palette.cream200);
     doc
       .font(lf(input.grandTotal[0], 'labelHead'))
       .fontSize(12)
-      .fillColor(palette.ink)
+      .fillColor(palette.creamInk)
       .text(input.grandTotal[0], L + 262, y + 9);
-    // Amounts in Inter: Sora has no ₹ glyph.
     doc.font(F.num).text(input.grandTotal[1], L, y + 9, { width: R - L - 12, align: 'right' });
     y += 50;
 

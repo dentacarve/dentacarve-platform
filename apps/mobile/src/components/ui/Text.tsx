@@ -26,6 +26,25 @@ const headingFont: Record<Weight, string> = {
   '700': font.heading700,
 };
 
+/** Hind has no Cyrillic: Russian uses Inter throughout. */
+const cyrillicFont: Record<Weight, string> = {
+  '400': 'Inter-Regular',
+  '500': 'Inter-Medium',
+  '600': 'Inter-SemiBold',
+  '700': 'Inter-Bold',
+};
+const HEADINGS: ReadonlySet<Variant> = new Set<Variant>(['display', 'h1', 'h2', 'h3']);
+
+const BASE_WEIGHT: Partial<Record<Variant, Weight>> = {
+  display: '600',
+  h1: '600',
+  h2: '600',
+  h3: '600',
+  small: '500',
+  caption: '500',
+  label: '600',
+  chip: '700',
+};
 const NO_SPACING: TextStyle = { letterSpacing: 0 };
 
 /** Typography from the token type scale. Dynamic Type is on (capped at 1.6×). */
@@ -39,15 +58,17 @@ export function Text({
   ...rest
 }: AppTextProps) {
   const base = text[variant];
-  const isHeading = base.fontFamily.startsWith('Sora');
-  const fontFamily = weight ? (isHeading ? headingFont : bodyFont)[weight] : base.fontFamily;
+  const isHeading = HEADINGS.has(variant);
+  const w = weight ?? BASE_WEIGHT[variant] ?? '400';
+  const fontFamily =
+    getLocale() === 'ru' ? cyrillicFont[w] : (isHeading ? headingFont : bodyFont)[w];
   return (
     <RNText
       maxFontSizeMultiplier={1.6}
       {...rest}
       style={[
         base,
-        { fontFamily, color: color ?? c.ink },
+        { fontFamily, color: color ?? (isHeading ? c.primary : c.ink) },
         align ? { textAlign: align } : null,
         tabular ? { fontVariant: ['tabular-nums'] } : null,
         // Arabic letters join up: spacing (and caps) from the label style breaks them apart.

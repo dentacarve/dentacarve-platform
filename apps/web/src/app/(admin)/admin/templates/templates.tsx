@@ -91,7 +91,7 @@ export function Templates() {
           }}
           options={APP_LOCALES.map((l) => ({ value: l, label: APP_LOCALE_NAMES[l].native }))}
         />
-        <p className="text-caption text-on-dark-muted-gradient">
+        <p className="text-caption text-on-hero-muted">
           Each user gets the version in the language they chose in the app; missing ones fall back
           to English.
         </p>
@@ -123,7 +123,7 @@ export function Templates() {
                             className={cn(
                               'flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-small',
                               key(x) === key(t)
-                                ? 'bg-lime-200 font-semibold'
+                                ? 'bg-mint-200 font-semibold'
                                 : 'hover:bg-surface-raised',
                             )}
                           >
@@ -132,7 +132,7 @@ export function Templates() {
                             </span>
                             <Badge
                               tone={
-                                x.override ? (x.override.active ? 'lime' : 'neutral') : 'outline'
+                                x.override ? (x.override.active ? 'mint' : 'neutral') : 'outline'
                               }
                             >
                               {x.channel.toLowerCase().replace('_', '-')}

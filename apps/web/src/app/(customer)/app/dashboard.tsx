@@ -33,7 +33,7 @@ function greeting(t: PortalT, now: number, name: string) {
 const ACTION = {
   review: {
     Icon: Eye,
-    tone: 'bg-lime-200 text-forest-700',
+    tone: 'bg-mint-200 text-teal-700',
     href: (c: CaseSummary) => `/app/cases/${c.id}/review`,
     primary: true,
   },
@@ -197,7 +197,7 @@ export function Dashboard() {
           {casesQ.isPending ? (
             <Skeleton className="h-9 w-12 bg-on-dark/20" />
           ) : (
-            <span className="font-heading text-h-1 font-bold text-lime-300">{active.length}</span>
+            <span className="font-heading text-h-1 font-bold text-aqua-300">{active.length}</span>
           )}
           <span className="text-caption text-on-dark-muted-gradient">
             {fmt(d.rushExpress, { rush, express })}
@@ -433,7 +433,7 @@ function Kpi({
       {value === null ? (
         <Skeleton className="h-9 w-16" />
       ) : (
-        <span className="font-heading text-h-1 font-bold text-ink tabular-nums">
+        <span className="font-heading text-h-1 font-bold text-primary tabular-nums">
           {value}
           {suffix ? (
             <span className="ms-1.5 text-body font-semibold text-ink-muted">{suffix}</span>

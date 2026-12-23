@@ -219,7 +219,7 @@ export function VoiceNoteField({
           aria-valuemax={100}
           aria-valuenow={progress}
         >
-          <div className="h-full rounded-pill bg-forest-700" style={{ width: `${progress}%` }} />
+          <div className="h-full rounded-pill bg-teal-700" style={{ width: `${progress}%` }} />
         </div>
       ) : null}
       {error ? (

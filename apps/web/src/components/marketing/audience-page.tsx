@@ -65,7 +65,7 @@ export async function AudiencePage({
         <CtaLink href={START_HREF} cta={`${slug}_hero_start`} arrow>
           {m.common.cta.sendCase}
         </CtaLink>
-        <CtaLink href="/pricing" cta={`${slug}_hero_pricing`} variant="ghostDark">
+        <CtaLink href="/pricing" cta={`${slug}_hero_pricing`} variant="warm">
           {m.common.cta.seePricing}
         </CtaLink>
       </PageHero>
@@ -73,10 +73,7 @@ export async function AudiencePage({
       <Section id="why" title={t.whyTitle}>
         <ul className="grid gap-5 md:grid-cols-3">
           {reasons.map((r) => (
-            <li
-              key={r.h}
-              className="rounded-card-lg border border-border bg-surface-raised p-6 shadow-card-soft"
-            >
+            <li key={r.h} className="rounded-card-lg bg-surface p-6">
               <h3 className="font-heading text-h-3 font-semibold">{r.h}</h3>
               <p className="mt-2 text-small text-ink-muted">{r.b}</p>
             </li>
@@ -88,7 +85,7 @@ export async function AudiencePage({
         <ul className="flex max-w-3xl flex-col gap-2 text-body">
           {fit.map((f) => (
             <li key={f} className="flex gap-2">
-              <CheckCircle2 className="mt-1 size-4 shrink-0 text-forest-700" aria-hidden />
+              <CheckCircle2 className="mt-1 size-4 shrink-0 text-teal-700" aria-hidden />
               <span>{f}</span>
             </li>
           ))}
@@ -114,10 +111,7 @@ export async function AudiencePage({
         >
           <ul className="grid gap-5 md:grid-cols-2">
             {plans.map((p) => (
-              <li
-                key={p.code}
-                className="rounded-card-lg bg-dark-card p-6 text-on-dark shadow-card"
-              >
+              <li key={p.code} className="rounded-card-lg bg-dark-card p-6 text-on-dark">
                 <h3 className="font-heading text-h-3 font-semibold">{p.name.split(' / ')[0]}</h3>
                 <p className="mt-1 text-small">
                   {fmt(t.creditsAMonth, { credits: Math.round(p.monthlyCreditsCenti / 100) })} ·{' '}

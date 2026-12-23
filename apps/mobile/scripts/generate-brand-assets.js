@@ -47,7 +47,7 @@ const sharp = loadSharp();
 const ROOT = path.resolve(__dirname, '..');
 const BRAND = path.join(ROOT, 'assets/brand');
 const svg = (name) => fs.readFileSync(path.join(BRAND, name));
-const FOREST_950 = { r: 0x04, g: 0x22, b: 0x1c, alpha: 1 };
+const TEAL_800 = { r: 0x13, g: 0x47, b: 0x44, alpha: 1 };
 
 function write(file, buf) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -61,7 +61,7 @@ function render(svgBuf, size, { flatten = false } = {}) {
     size,
     size,
   );
-  if (flatten) img = img.flatten({ background: FOREST_950 }).removeAlpha();
+  if (flatten) img = img.flatten({ background: TEAL_800 }).removeAlpha();
   return img.png().toBuffer();
 }
 
@@ -156,7 +156,7 @@ async function android() {
     write(path.join(dir, 'ic_launcher_monochrome.png'), await render(mono, layer));
 
     const ddir = path.join(RES, `drawable-${dpi}`);
-    // Pre-Android-12 launch window: 112dp mark centred on forest 950 (drawable/splash_background.xml).
+    // Pre-Android-12 launch window: 112dp mark centred on mint (drawable/splash_background.xml).
     write(path.join(ddir, 'splash_logo.png'), await render(splash, Math.round(112 * k)));
     // Android 12+ SplashScreen icon: 288dp canvas, content must fit the 192dp circle → 150dp mark.
     const canvas = Math.round(288 * k);
@@ -194,10 +194,10 @@ async function store() {
     .resize(1024, 500, { fit: 'cover' })
     .png()
     .toBuffer();
-  const markBuf = await render(svg('splash-mark.svg'), 300);
+  const markBuf = await render(svg('icon-foreground.svg'), 460);
   const feature = await sharp(bgBuf)
-    .composite([{ input: markBuf, left: 362, top: 100 }])
-    .flatten({ background: FOREST_950 })
+    .composite([{ input: markBuf, left: 282, top: 20 }])
+    .flatten({ background: TEAL_800 })
     .removeAlpha()
     .png()
     .toBuffer();

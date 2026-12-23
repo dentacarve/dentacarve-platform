@@ -45,7 +45,7 @@ export function Roles() {
         title="Roles & permissions"
         actions={
           <Button
-            variant="onDark"
+            variant="secondary"
             onClick={() =>
               setDraft({
                 code: '',
@@ -88,7 +88,7 @@ export function Roles() {
                     }}
                     className={cn(
                       'w-full rounded-md px-3 py-2 text-left',
-                      current?.code === r.code ? 'bg-lime-200' : 'hover:bg-surface-raised',
+                      current?.code === r.code ? 'bg-mint-200' : 'hover:bg-surface-raised',
                     )}
                   >
                     <span className="flex items-center gap-1.5 text-small font-semibold">

@@ -25,8 +25,8 @@ const COLUMNS = [
 const FILL: Record<string, string> = {
   draft: palette.raisedCard,
   intake: palette.card,
-  production: palette.lime200,
-  review: palette.lime300,
+  production: palette.mint200,
+  review: palette.aqua300,
   payment: palette.warningBg,
   done: palette.successBg,
   cancelled: palette.dangerBg,
@@ -61,7 +61,7 @@ export function WorkflowGraph({
         style: {
           background: FILL[s.category],
           color: palette.ink,
-          border: `${s.code === def.initialStatus ? 2 : 1}px solid ${s.code === def.initialStatus ? palette.forest700 : palette.border}`,
+          border: `${s.code === def.initialStatus ? 2 : 1}px solid ${s.code === def.initialStatus ? palette.teal700 : palette.border}`,
           borderRadius: 14,
           fontSize: 13,
           fontWeight: 600,
@@ -76,7 +76,7 @@ export function WorkflowGraph({
   const edges: Edge[] = def.transitions.map((t) => {
     const id = `${t.from}->${t.to}`;
     const sel = id === selectedEdge;
-    const stroke = sel ? palette.lime500 : t.system ? palette.mutedOnLight : palette.forest700;
+    const stroke = sel ? palette.mustard500 : t.system ? palette.mutedOnLight : palette.teal700;
     return {
       id,
       source: t.from,

@@ -88,7 +88,6 @@ export function StatementsScreen() {
             label={monthLabel(m)}
             selected={m === month}
             onPress={() => setMonth(m)}
-            onDark={false}
           />
         ))}
       </ScrollView>

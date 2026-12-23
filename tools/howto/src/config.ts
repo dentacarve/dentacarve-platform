@@ -51,11 +51,11 @@ export const ACCOUNTS = {
 export type AccountKey = keyof typeof ACCOUNTS;
 
 export const BRAND = {
-  forest950: '#04221C',
-  forest900: '#062E26',
-  forest800: '#0A3D32',
-  forest700: '#0F5240',
-  emerald: '#1F8A5E',
-  lime: '#B8E655',
-  ink: '#0B1F1A',
+  teal900: '#0F3D3A',
+  teal800: '#134744',
+  tealBar: '#134744',
+  teal600: '#157F7B',
+  tealAlt: '#157F7B',
+  mustard: '#E8B04B',
+  ink: '#1E2A2C',
 };

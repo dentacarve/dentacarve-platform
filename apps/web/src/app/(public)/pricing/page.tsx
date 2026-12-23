@@ -55,7 +55,7 @@ export default async function PricingPage() {
         <CtaLink href={START_HREF} cta="pricing_hero_start" arrow>
           {m.common.cta.sendCase}
         </CtaLink>
-        <CtaLink href="#plans" cta="pricing_hero_plans" variant="ghostDark">
+        <CtaLink href="#plans" cta="pricing_hero_plans" variant="warm">
           {t.comparePlans}
         </CtaLink>
       </PageHero>
@@ -71,10 +71,10 @@ export default async function PricingPage() {
         </h2>
         <p className="mt-3 max-w-2xl text-body text-ink-muted">{t.perDesignBody}</p>
         {base ? (
-          <div className="mt-8 overflow-x-auto rounded-card-lg border border-border bg-surface-raised shadow-card-soft">
-            <table className="w-full min-w-[720px] text-start text-small">
+          <div className="mt-8 overflow-x-auto rounded-card-lg border border-border bg-surface-raised">
+            <table className="w-full min-w-[720px] text-start [&_th]:text-start text-small">
               <caption className="sr-only">{t.tableCaption}</caption>
-              <thead className="bg-forest-950 text-on-dark">
+              <thead className="bg-primary text-on-dark">
                 <tr>
                   <th scope="col" className="px-5 py-3 font-semibold">
                     {t.designType}
@@ -159,7 +159,7 @@ export default async function PricingPage() {
         className="mx-auto max-w-6xl scroll-mt-6 px-6 py-14"
         {...track('pricing_view', { placement: 'pricing_plans' })}
       >
-        <p className="text-label font-semibold tracking-[0.08em] text-forest-700 uppercase">
+        <p className="text-label font-semibold tracking-[0.08em] text-teal-700 uppercase">
           {t.plansEyebrow}
         </p>
         <h2 id="plans-title" className="mt-2 font-heading text-[28px] font-bold md:text-[36px]">
@@ -175,7 +175,7 @@ export default async function PricingPage() {
             return (
               <li
                 key={p.code}
-                className={`flex flex-col gap-2 rounded-card-lg p-6 shadow-card ${dark ? 'bg-dark-card text-on-dark' : 'border border-border bg-surface-raised'}`}
+                className={`flex flex-col gap-2 rounded-card-lg p-6 ${dark ? 'bg-dark-card text-on-dark' : 'bg-surface'}`}
               >
                 <h3 className="font-heading text-h-3 font-semibold">{p.name.split(' / ')[0]}</h3>
                 <p className={`text-caption ${dark ? 'text-on-dark' : 'text-ink-muted'}`}>
@@ -183,7 +183,7 @@ export default async function PricingPage() {
                 </p>
                 <p className="mt-1">
                   <span
-                    className={`font-heading text-h-2 font-bold ${dark ? 'text-lime-300' : 'text-forest-700'}`}
+                    className={`font-heading text-h-2 font-bold ${dark ? 'text-aqua-300' : 'text-teal-700'}`}
                   >
                     {credits(p.monthlyCreditsCenti)}
                   </span>

@@ -14,7 +14,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { AXIS, GRID, SERIES, TOOLTIP } from '@/components/charts/theme';
+import { AXIS, GRID, SERIES, TOOLTIP, LEGEND } from '@/components/charts/theme';
 import { PageHeader } from '@/components/shell/page-header';
 import { Card, CardHeader, Meter, StatCard } from '@/components/ui/card';
 import { ErrorState, LoadingBlock, StubBadge, EmptyState } from '@/components/ui/states';
@@ -193,7 +193,7 @@ export function Overview() {
                     <XAxis dataKey="name" {...AXIS} />
                     <YAxis allowDecimals={false} {...AXIS} />
                     <Tooltip {...TOOLTIP} />
-                    <Legend />
+                    <Legend {...LEGEND} />
                     <Bar dataKey="n" name="Cases" fill={SERIES[2]} radius={[8, 8, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -230,7 +230,7 @@ export function Overview() {
                         <Meter
                           value={d.activeCases}
                           max={d.maxActiveCases || 1}
-                          tone={pct >= 100 ? 'danger' : pct >= 80 ? 'warning' : 'forest'}
+                          tone={pct >= 100 ? 'danger' : pct >= 80 ? 'warning' : 'brand'}
                           label={`${d.name} utilisation`}
                         />
                       </li>

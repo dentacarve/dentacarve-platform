@@ -13,7 +13,7 @@ export interface OtpBoxesHandle {
  * 6-box code entry — the earlier app OtpScreen technique: one hidden TextInput
  * collects keystrokes (so paste, iOS QuickType "From Messages" and Android
  * SMS autofill all land in one place) and the boxes mirror it. Focus ring =
- * emerald border + lime glow on the next empty box (Login.dc.html).
+ * teal border + soft glow on the next empty box (Login.dc.html).
  */
 export const OtpBoxes = forwardRef<
   OtpBoxesHandle,

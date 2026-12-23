@@ -49,7 +49,7 @@ export function PushAnalyticsPanel() {
                     />
                   ) : null}
                   <div
-                    className={d.failed ? 'bg-forest-700' : 'rounded-t-sm bg-forest-700'}
+                    className={d.failed ? 'bg-teal-700' : 'rounded-t-sm bg-teal-700'}
                     style={{ height: `${(d.sent / max) * 100}%` }}
                   />
                 </div>
@@ -61,7 +61,7 @@ export function PushAnalyticsPanel() {
             </div>
             <div className="mt-3 flex gap-4 text-caption">
               <span className="flex items-center gap-1.5">
-                <span className="size-2.5 rounded-sm bg-forest-700" /> Sent
+                <span className="size-2.5 rounded-sm bg-teal-700" /> Sent
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-sm bg-danger" /> Failed

@@ -10,7 +10,7 @@ export function DetailHeader({
   title,
   subtitle,
   right,
-  bottomPad = 40,
+  bottomPad = spacing[4],
 }: {
   title: string;
   subtitle?: string;
@@ -23,7 +23,7 @@ export function DetailHeader({
     <GradientHeader bottomPad={bottomPad} style={styles.head}>
       <View style={styles.row}>
         <IconButton
-          icon={<ChevronLeft size={22} color={color.onDark} style={flipX()} />}
+          icon={<ChevronLeft size={22} color={color.onHero} style={flipX()} />}
           onPress={() => nav.goBack()}
           label={t('common.actions.back')}
         />
@@ -31,7 +31,7 @@ export function DetailHeader({
           <Text
             variant="h2"
             weight="700"
-            color={color.onDark}
+            color={color.onHero}
             style={{ fontSize: 24, lineHeight: 30 }}
             accessibilityRole="header"
             numberOfLines={1}
@@ -39,7 +39,7 @@ export function DetailHeader({
             {title}
           </Text>
           {subtitle ? (
-            <Text variant="caption" color={color.onDarkMuted} numberOfLines={1}>
+            <Text variant="caption" color={color.onHeroMuted} numberOfLines={1}>
               {subtitle}
             </Text>
           ) : null}

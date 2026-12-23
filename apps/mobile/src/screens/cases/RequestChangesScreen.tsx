@@ -127,7 +127,7 @@ export function RequestChangesScreen() {
             icon={<X size={20} color={color.ink} />}
             label={t('common.actions.close')}
             onPress={() => nav.goBack()}
-            onDark={false}
+            onHeader={false}
           />
         </View>
         <Text variant="small" color={color.inkMuted}>
@@ -178,7 +178,7 @@ export function RequestChangesScreen() {
               icon={<X size={16} color={color.ink} />}
               label={t('cases.request.removeA11y', { name: p.name })}
               onPress={() => setPhotos((list) => list.filter((_, j) => j !== i))}
-              onDark={false}
+              onHeader={false}
             />
           </View>
         ))}

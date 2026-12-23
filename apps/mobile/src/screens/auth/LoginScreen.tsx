@@ -217,7 +217,7 @@ export function LoginScreen() {
         keyboardShouldPersistTaps="handled"
         bounces={false}
       >
-        <GradientHeader bottomPad={64} secondBlob style={styles.header}>
+        <GradientHeader bottomPad={spacing[8]} style={styles.header}>
           <View style={styles.headRow}>
             <Pressable
               onLongPress={toggleDemo}
@@ -227,7 +227,7 @@ export function LoginScreen() {
               <Logo />
             </Pressable>
             <View style={styles.headRight}>
-              <LanguageChip onDark />
+              <LanguageChip onHeader />
               {mock ? <Chip label={t('auth.login.demoChip')} tone="rush" /> : null}
               {asModal ? (
                 <Pressable
@@ -237,7 +237,7 @@ export function LoginScreen() {
                   accessibilityLabel={t('auth.login.close')}
                   hitSlop={8}
                 >
-                  <X size={20} color={color.onDark} />
+                  <X size={20} color={color.onHero} />
                 </Pressable>
               ) : (
                 <Pressable
@@ -250,7 +250,7 @@ export function LoginScreen() {
                   accessibilityHint={t('auth.login.skipHint')}
                   testID="skip-login"
                 >
-                  <Text variant="small" weight="700" color={color.onDark}>
+                  <Text variant="small" weight="700" color={color.onHero}>
                     {t('auth.login.skip')}
                   </Text>
                 </Pressable>
@@ -261,13 +261,13 @@ export function LoginScreen() {
             <Text
               variant="h2"
               weight="700"
-              color={color.onDark}
+              color={color.onHero}
               style={styles.title}
               accessibilityRole="header"
             >
               {t('auth.login.title')}
             </Text>
-            <Text variant="body" color={color.onDark}>
+            <Text variant="body" color={color.onHero}>
               {mode === 'PHONE' ? t('auth.login.subtitlePhone') : t('auth.login.subtitleEmail')}
             </Text>
           </View>
@@ -500,8 +500,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[4],
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: alpha(color.onDark, 0.35),
-    backgroundColor: alpha(color.onDark, 0.08),
+    borderColor: alpha(color.onHero, 0.35),
+    backgroundColor: alpha(color.onHero, 0.08),
   },
   closeBtn: {
     width: 40,
@@ -509,7 +509,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: alpha(color.onDark, 0.12),
+    backgroundColor: alpha(color.onHero, 0.12),
   },
   title: { fontSize: 30, lineHeight: 35 },
   body: { flex: 1, paddingHorizontal: spacing[6], paddingTop: spacing[1], gap: 22 },

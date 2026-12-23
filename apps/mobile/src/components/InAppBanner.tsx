@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bell } from 'lucide-react-native';
-import { color, palette, radius, shadow, spacing } from '../theme';
+import { color, radius, shadow, spacing } from '../theme';
 import { Text } from './ui';
 
 /** Foreground push banner (iOS shows no system banner while the app is open — the earlier app pattern). */
@@ -29,7 +29,7 @@ export function InAppBanner({
       style={[styles.wrap, shadow.raised, { top: insets.top + spacing[2] }]}
     >
       <View style={styles.icon}>
-        <Bell size={18} color={palette.ink} />
+        <Bell size={18} color={color.onWarm} />
       </View>
       <View style={{ flex: 1 }}>
         <Text variant="small" weight="700" color={color.onDark}>
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: palette.lime400,
+    backgroundColor: color.warm,
     alignItems: 'center',
     justifyContent: 'center',
   },

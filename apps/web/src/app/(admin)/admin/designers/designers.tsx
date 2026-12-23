@@ -96,7 +96,7 @@ export function Designers() {
                       <Meter
                         value={p.activeCases}
                         max={p.maxActiveCases}
-                        tone={p.activeCases >= p.maxActiveCases ? 'danger' : 'forest'}
+                        tone={p.activeCases >= p.maxActiveCases ? 'danger' : 'brand'}
                         label={`${p.name} load`}
                       />
                     </Td>

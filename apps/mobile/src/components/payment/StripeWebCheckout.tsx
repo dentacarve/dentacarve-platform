@@ -54,7 +54,7 @@ export function StripeWebCheckout({
           <IconButton
             icon={<X size={20} color={color.ink} />}
             label={t('payments.checkout.close')}
-            onDark={false}
+            onHeader={false}
             onPress={() => finish({ kind: 'cancel' })}
           />
         </View>

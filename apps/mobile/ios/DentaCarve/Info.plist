@@ -64,9 +64,10 @@
 		<string>Inter-Medium.ttf</string>
 		<string>Inter-SemiBold.ttf</string>
 		<string>Inter-Bold.ttf</string>
-		<string>Sora-Medium.ttf</string>
-		<string>Sora-SemiBold.ttf</string>
-		<string>Sora-Bold.ttf</string>
+		<string>Hind-Regular.ttf</string>
+		<string>Hind-Medium.ttf</string>
+		<string>Hind-SemiBold.ttf</string>
+		<string>Hind-Bold.ttf</string>
 	</array>
 	<key>UIBackgroundModes</key>
 	<array>
@@ -79,7 +80,7 @@
 		<string>arm64</string>
 	</array>
 	<key>UIStatusBarStyle</key>
-	<string>UIStatusBarStyleLightContent</string>
+	<string>UIStatusBarStyleDarkContent</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

@@ -91,7 +91,7 @@ export function AiPrecheckPanel({
             <p className="text-small text-ink-muted">{t.noScans}</p>
           )}
           {d.quality.suggestedCaseTypeCode && d.quality.suggestedCaseTypeCode !== caseTypeCode ? (
-            <p className="rounded-card bg-lime-200 p-2 text-small text-ink">
+            <p className="rounded-card bg-mint-200 p-2 text-small text-ink">
               {fmt(t.mismatch, {
                 suggested: d.quality.suggestedCaseTypeCode.toLowerCase().replace(/_/g, ' '),
                 ordered: caseTypeCode.toLowerCase().replace(/_/g, ' '),

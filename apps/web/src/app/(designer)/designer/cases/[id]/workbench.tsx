@@ -44,14 +44,14 @@ import { AiPrecheckPanel } from './ai-precheck';
 
 const ModelViewer = dynamic(() => import('@/components/viewer/model-viewer'), {
   ssr: false,
-  loading: () => <div className="aspect-[4/3] w-full animate-pulse rounded-card bg-forest-900" />,
+  loading: () => <div className="aspect-[4/3] w-full animate-pulse rounded-card bg-mint-200" />,
 });
 
 const LAYER_COLOURS = [
   palette.mutedOnGradient,
   palette.mutedOnDark,
-  palette.lime500,
-  palette.lime200,
+  palette.teal600,
+  palette.mint200,
 ];
 
 function useWorkTimer(caseId: string) {
@@ -193,7 +193,7 @@ export function Workbench({ id }: { id: string }) {
             label: fmt(t.designVersion, { n: versionQ.data.number }),
             url: browserUrl(versionQ.data.preview.url),
             format: versionQ.data.preview.format,
-            color: palette.lime400,
+            color: palette.aqua400,
             visible: visible.design ?? true,
           },
         ]
@@ -287,17 +287,17 @@ export function Workbench({ id }: { id: string }) {
         title={c.reference}
         actions={<StubBadge show={stub} className="bg-warning-bg" />}
       />
-      <div className="relative mb-5 flex items-center gap-2 rounded-pill bg-lime-200 px-5 py-2.5 text-small font-semibold text-forest-800">
+      <div className="relative mb-5 flex items-center gap-2 rounded-pill bg-mint-200 px-5 py-2.5 text-small font-semibold text-teal-800">
         <ShieldCheck className="size-4" aria-hidden /> {t.identityHidden}
       </div>
 
       {c.status === 'ON_HOLD' && !stub ? (
         <div
           role="status"
-          className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-card border-s-4 border-lime-400 bg-lime-200/60 px-5 py-4"
+          className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-card border-s-4 border-aqua-400 bg-mint-200/60 px-5 py-4"
         >
           <div className="flex max-w-3xl flex-col gap-1">
-            <p className="flex items-center gap-2 font-semibold text-forest-800">
+            <p className="flex items-center gap-2 font-semibold text-teal-800">
               <HelpCircle className="size-4" aria-hidden /> {t.waitingTitle}
             </p>
             <p className="text-small text-ink">{t.waitingBody}</p>
@@ -324,7 +324,7 @@ export function Workbench({ id }: { id: string }) {
             {c.caseTypeName}
             {c.teeth.length ? ` · ${c.teeth.join(', ')}` : ''}
           </span>
-          {revision ? <Badge tone="lime">{fmt(t.revision, { n: revision })}</Badge> : null}
+          {revision ? <Badge tone="mint">{fmt(t.revision, { n: revision })}</Badge> : null}
           <Badge tone="outline">{c.statusLabel}</Badge>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -362,7 +362,7 @@ export function Workbench({ id }: { id: string }) {
                   .filter((f) => !f.kind.startsWith('OUTPUT_') && !f.kind.startsWith('PREVIEW'))
                   .map((f) => (
                     <li key={f.id} className="flex items-center gap-3 py-2.5">
-                      <span className="flex size-9 flex-none items-center justify-center rounded-md bg-lime-200">
+                      <span className="flex size-9 flex-none items-center justify-center rounded-md bg-mint-200">
                         <Folder className="size-4" aria-hidden />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -647,7 +647,7 @@ function NotesCard({
             key={n.id}
             className={cn(
               'rounded-md px-3 py-2 text-small',
-              n.fromCustomer ? 'bg-lime-200' : 'bg-surface-raised',
+              n.fromCustomer ? 'bg-mint-200' : 'bg-surface-raised',
             )}
           >
             <p>{n.body}</p>

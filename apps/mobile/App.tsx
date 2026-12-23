@@ -93,7 +93,7 @@ function Shell() {
 export default function App() {
   return (
     <AppProviders>
-      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+      <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
       <Shell />
     </AppProviders>
   );

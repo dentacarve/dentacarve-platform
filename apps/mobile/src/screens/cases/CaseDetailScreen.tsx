@@ -172,7 +172,7 @@ export function CaseDetailScreen() {
             <Button
               label={t('cases.detail.viewDesign')}
               onPress={() => nav.navigate('Preview', { caseId: c.id, designVersionId: latest.id })}
-              icon={<Eye size={18} color={palette.ink} />}
+              icon={<Eye size={18} color={color.onAccent} />}
             />
           </Card>
         ) : null}
@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: palette.lime400,
+    backgroundColor: palette.aqua400,
     alignItems: 'center',
     justifyContent: 'center',
   },

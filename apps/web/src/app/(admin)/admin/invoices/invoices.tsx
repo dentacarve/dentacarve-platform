@@ -91,7 +91,7 @@ export function Invoices() {
                     <Td>
                       <Badge
                         tone={
-                          i.status === 'PAID' ? 'success' : i.status === 'VOID' ? 'neutral' : 'lime'
+                          i.status === 'PAID' ? 'success' : i.status === 'VOID' ? 'neutral' : 'mint'
                         }
                       >
                         {titleCase(i.status)}

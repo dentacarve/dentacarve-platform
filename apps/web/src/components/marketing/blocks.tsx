@@ -34,10 +34,11 @@ export function basisText(b: Blocks, basis: string): string {
 /** Turnaround tier cards (live tiers from the catalogue). */
 export async function TierCards({
   tiers,
-  dark = false,
+  onMint = false,
 }: {
   tiers: MarketingTier[];
-  dark?: boolean;
+  /** On a mint band the plain cards turn white. */
+  onMint?: boolean;
 }) {
   const b = (await getI18n()).m.marketing.blocks;
   return (
@@ -47,21 +48,19 @@ export async function TierCards({
         const label = tierHoursText(b, t);
         const long = fmt(b.hoursLong, { hours: tierHours(t).replace(/ h$/, '') });
         const card = rush
-          ? 'bg-pill text-ink shadow-card'
-          : dark
-            ? 'border border-on-dark/15 bg-on-dark/5'
-            : 'border border-border bg-surface-raised shadow-card-soft';
+          ? 'bg-warm-soft text-on-warm'
+          : onMint
+            ? 'bg-surface-raised'
+            : 'bg-surface';
         return (
           <li key={t.code} className={`flex flex-col gap-2 rounded-card-lg p-7 ${card}`}>
             <span
-              className={`text-label font-semibold tracking-[0.08em] uppercase ${rush ? 'text-forest-800' : dark ? 'text-lime-300' : 'text-forest-700'}`}
+              className={`text-label font-semibold tracking-[0.08em] uppercase ${rush ? 'text-rush' : 'text-teal-700'}`}
             >
               {tierName(b, t)}
             </span>
             <span className="font-heading text-[44px] leading-none font-bold">{label}</span>
-            <p
-              className={`text-small ${rush ? 'text-forest-900' : dark ? 'text-on-dark' : 'text-ink-muted'}`}
-            >
+            <p className={`text-small ${rush ? 'text-on-warm' : 'text-ink-muted'}`}>
               {fmt(b.promisedWithin, { hours: long })}{' '}
               {(b.tierCopy as Record<string, string>)[t.code] ?? ''}
             </p>
@@ -103,14 +102,14 @@ export async function ServiceGrid({
           <li key={s.slug}>
             <Link
               href={`/services/${s.slug}`}
-              className="group flex h-full flex-col gap-2 rounded-card-lg border border-border bg-surface-raised p-6 text-ink no-underline shadow-card-soft hover:border-forest-700 hover:text-ink"
+              className="group flex h-full flex-col gap-2 rounded-card-lg bg-surface p-6 text-ink no-underline hover:bg-mint-200 hover:text-ink"
             >
-              <h3 className="font-heading text-h-3 font-semibold">{s.shortName}</h3>
+              <h3 className="font-heading text-h-3 font-semibold text-primary">{s.shortName}</h3>
               <p className="text-small text-ink-muted">{s.description}</p>
-              <span className="mt-auto pt-2 text-caption font-semibold text-forest-700">
+              <span className="mt-auto pt-2 text-caption font-semibold text-teal-700">
                 {price ?? b.seePricing}
               </span>
-              <span className="inline-flex items-center gap-1 text-small font-semibold text-forest-700 group-hover:text-forest-950">
+              <span className="inline-flex items-center gap-1 text-small font-semibold text-teal-700 group-hover:text-teal-950">
                 {b.details} <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
               </span>
             </Link>
@@ -132,13 +131,13 @@ export function StepList({
         <li
           key={s.id}
           id={s.id}
-          className={`flex scroll-mt-6 flex-col gap-3 rounded-card-lg p-6 hyphens-auto shadow-card ${i === 2 ? 'bg-dark-card text-on-dark' : 'border border-border bg-surface-raised'}`}
+          className="flex scroll-mt-6 flex-col gap-3 rounded-card-lg bg-surface p-6 hyphens-auto"
         >
-          <span className="flex size-8 items-center justify-center rounded-pill bg-lime-400 text-caption font-bold text-ink">
+          <span className="flex size-9 items-center justify-center rounded-md bg-mint-200 text-small font-bold text-primary">
             {i + 1}
           </span>
-          <h3 className="font-heading text-h-3 font-semibold">{s.name}</h3>
-          <p className={`text-small ${i === 2 ? 'text-on-dark' : 'text-ink-muted'}`}>{s.text}</p>
+          <h3 className="font-heading text-h-3 font-semibold text-primary">{s.name}</h3>
+          <p className="text-small text-ink-muted">{s.text}</p>
         </li>
       ))}
     </ol>
@@ -153,12 +152,12 @@ export async function GuideCards({ guides }: { guides: Guide[] }) {
         <li key={g.slug}>
           <Link
             href={`/guides/${g.slug}`}
-            className="flex h-full flex-col gap-2 rounded-card-lg border border-border bg-surface-raised p-6 text-ink no-underline shadow-card-soft hover:border-forest-700 hover:text-ink"
+            className="flex h-full flex-col gap-2 rounded-card-lg bg-surface p-6 text-ink no-underline hover:bg-mint-200 hover:text-ink"
           >
-            <span className="text-caption font-semibold text-forest-700">
+            <span className="text-caption font-semibold text-teal-700">
               {fmt(b.guideMeta, { minutes: g.minutes })}
             </span>
-            <h3 className="font-heading text-h-3 font-semibold">{g.title}</h3>
+            <h3 className="font-heading text-h-3 font-semibold text-primary">{g.title}</h3>
             <p className="text-small text-ink-muted">{g.summary}</p>
           </Link>
         </li>
@@ -171,10 +170,7 @@ export async function GuideCards({ guides }: { guides: Guide[] }) {
 export async function OfflinePricesNote() {
   const b = (await getI18n()).m.marketing.blocks;
   return (
-    <p
-      role="note"
-      className="mt-4 rounded-card border border-border bg-surface-raised px-4 py-3 text-small text-ink-muted"
-    >
+    <p role="note" className="mt-4 rounded-card bg-surface px-4 py-3 text-small text-ink-muted">
       {b.offlinePrices}
     </p>
   );

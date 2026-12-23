@@ -413,11 +413,11 @@ function LockScreenPreview({
   imageUrl: string;
 }) {
   return (
-    <Card className="self-start bg-forest-950 text-on-dark">
+    <Card className="self-start bg-primary text-on-dark">
       <p className="mb-3 text-caption text-on-dark-muted-gradient">Lock-screen preview</p>
       <div className="rounded-[18px] bg-white/90 p-3 text-ink shadow-card">
         <div className="mb-1 flex items-center gap-2 text-caption text-ink-muted">
-          <span className="flex size-5 items-center justify-center rounded-md bg-forest-700 text-lime-300">
+          <span className="flex size-5 items-center justify-center rounded-md bg-teal-700 text-aqua-300">
             <Bell className="size-3" aria-hidden />
           </span>
           DentaCarve · now

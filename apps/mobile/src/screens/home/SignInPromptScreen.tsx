@@ -25,7 +25,7 @@ export function SignInPromptScreen() {
       <GradientHeader>
         <View style={styles.headRow}>
           <Logo />
-          <LanguageChip onDark />
+          <LanguageChip onHeader />
         </View>
       </GradientHeader>
       <View style={styles.body}>

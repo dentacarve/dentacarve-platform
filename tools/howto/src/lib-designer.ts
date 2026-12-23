@@ -113,7 +113,7 @@ export function demoFiles(): { zip: string; crown: string; voice: string; dir: s
     );
     writeFileSync(
       path.join(dir, 'DEMO.html'),
-      '<!DOCTYPE html><html><head><meta charset="utf-8"><title>DEMO 36 crown</title></head><body style="font-family:sans-serif;background:#062E26;color:#fff;display:grid;place-items:center;height:100vh;margin:0"><p>Demo design preview · crown 36</p></body></html>\n',
+      '<!DOCTYPE html><html><head><meta charset="utf-8"><title>DEMO 36 crown</title></head><body style="font-family:sans-serif;background:#134744;color:#fff;display:grid;place-items:center;height:100vh;margin:0"><p>Demo design preview · crown 36</p></body></html>\n',
     );
     execFileSync('zip', ['-q', '-j', zip, ...['DEMO -36-crown_cad.stl', 'DEMO -36-modeldie.stl', 'DEMO -35-36-37-modelbase.stl', 'DEMO.constructionInfo', 'DEMO.html'].map((f) => path.join(dir, f))]);
   }

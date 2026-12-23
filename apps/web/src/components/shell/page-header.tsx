@@ -21,10 +21,10 @@ function UserChip() {
       <DropdownMenu.Trigger asChild>
         <button
           type="button"
-          className="flex items-center gap-2 rounded-pill py-1 ps-1 pe-2 text-on-dark hover:bg-on-dark/10"
+          className="flex items-center gap-2 rounded-pill py-1 ps-1 pe-2 text-on-hero hover:bg-on-hero/5"
           aria-label={fmt(t.accountMenu, { name: s.name })}
         >
-          <span className="flex size-9 items-center justify-center rounded-pill bg-lime-300 text-small font-bold text-ink">
+          <span className="flex size-9 items-center justify-center rounded-pill bg-mint-200 text-small font-bold text-primary">
             {initials(s.name)}
           </span>
           <span className="hidden text-small font-semibold sm:inline">{s.name}</span>
@@ -76,20 +76,20 @@ function AlertsBell() {
     refetchInterval: 60_000,
   });
   const cls =
-    'relative flex size-10 items-center justify-center rounded-pill border border-on-dark/25 bg-on-dark/10 text-on-dark';
+    'relative flex size-10 items-center justify-center rounded-pill border border-on-hero/25 bg-on-hero/5 text-on-hero';
   // Staff portals have no alerts inbox: show no bell rather than one that does nothing.
   if (!s.alertsHref) return null;
   const n = unread.data?.count ?? 0;
   return (
     <Link
       href={s.alertsHref}
-      className={`${cls} no-underline hover:bg-on-dark/20 hover:text-on-dark`}
+      className={`${cls} no-underline hover:bg-on-hero/10 hover:text-on-hero`}
       aria-label={n ? fmt(t.alertsUnread, { count: n }) : t.alerts}
     >
       <Bell className="size-[18px]" aria-hidden />
       {n ? (
         <span
-          className="absolute top-1.5 end-2 size-2.5 rounded-pill bg-lime-400 ring-2 ring-forest-900"
+          className="absolute top-1.5 end-2 size-2.5 rounded-pill bg-mustard-500 ring-2 ring-ground"
           aria-hidden
         />
       ) : null}
@@ -97,7 +97,7 @@ function AlertsBell() {
   );
 }
 
-/** Title row inside the gradient band (on-dark colours). */
+/** Title row of a portal page. */
 export function PageHeader({
   eyebrow,
   title,
@@ -113,41 +113,41 @@ export function PageHeader({
   back?: { href: string; label: string };
 }) {
   return (
-    <header className="relative mb-6 flex flex-wrap items-start justify-between gap-4 pt-1">
-      <div className="min-w-0 flex-1">
+    <header className="relative mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-3 pt-1 md:grid-cols-[minmax(240px,1fr)_minmax(0,auto)]">
+      <div className="min-w-0 md:row-span-2">
         {back ? (
           <Link
             href={back.href}
-            className="mb-1 inline-flex items-center gap-1 text-small font-semibold text-lime-300 no-underline hover:text-lime-200"
+            className="mb-1 inline-flex items-center gap-1 text-small font-semibold text-teal-700 no-underline hover:text-teal-950"
           >
             <ArrowLeft className="size-3.5 rtl:-scale-x-100" aria-hidden /> {back.label}
           </Link>
         ) : eyebrow ? (
-          <p className="mb-1 text-small text-on-dark-muted-gradient">{eyebrow}</p>
+          <p className="mb-1 text-small text-on-hero-muted">{eyebrow}</p>
         ) : null}
-        <h1 className="font-heading text-h-2 font-bold text-on-dark md:text-[32px] md:leading-[38px]">
+        <h1 className="font-heading text-h-2 font-bold text-on-hero md:text-[32px] md:leading-[38px]">
           {title}
         </h1>
-        {description ? <p className="mt-1.5 text-body text-on-dark">{description}</p> : null}
+        {description ? <p className="mt-1.5 text-body text-on-hero">{description}</p> : null}
       </div>
-      {/* The bell and account chip stay top-right; page buttons sit under them and wrap. */}
-      <div className="flex min-w-0 flex-col items-end gap-3">
-        <div className="flex flex-none items-center gap-2.5">
-          <AlertsBell />
-          <UserChip />
+      {/* Bell and account chip stay top-right. Page buttons: own row on phones, under the chip from md up. */}
+      <div className="flex items-center gap-2.5 justify-self-end">
+        <AlertsBell />
+        <UserChip />
+      </div>
+      {actions ? (
+        <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-2.5 md:col-span-1 md:col-start-2 md:justify-end">
+          {actions}
         </div>
-        {actions ? (
-          <div className="flex min-w-0 flex-wrap items-center justify-end gap-2.5">{actions}</div>
-        ) : null}
-      </div>
+      ) : null}
     </header>
   );
 }
 
-/** Lime notice strip that sits on the band's lower edge (mockups: audit/version notes). */
+/** Mint notice strip that sits on the band's lower edge (mockups: audit/version notes). */
 export function BandNotice({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="relative mb-6 flex flex-wrap items-center justify-between gap-3 rounded-pill bg-lime-200 px-5 py-2.5 text-small font-semibold text-forest-800">
+    <div className="relative mb-6 flex flex-wrap items-center justify-between gap-3 rounded-pill bg-mint-200 px-5 py-2.5 text-small font-semibold text-teal-800">
       <span>{children}</span>
       {action}
     </div>

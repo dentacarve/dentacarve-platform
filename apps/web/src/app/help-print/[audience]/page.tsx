@@ -38,15 +38,15 @@ export default async function HelpPrint({ params }: { params: Promise<{ audience
         .help-print .section { break-before: page; }
       `}</style>
 
-      <header className="flex min-h-[85vh] flex-col justify-center gap-6 rounded-[20px] bg-forest-900 p-12 text-white">
+      <header className="flex min-h-[85vh] flex-col justify-center gap-6 rounded-[20px] bg-teal-900 p-12 text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <span className="flex items-center gap-3 self-start">
           <img src="/logo.png" alt="" className="size-12 rounded-xl" />
           <span className="font-heading text-[26px] font-semibold">
-            Denta<span className="text-lime-300">Carve</span>
+            Denta<span className="text-aqua-300">Carve</span>
           </span>
         </span>
-        <p className="text-[13px] font-semibold tracking-[0.12em] text-lime-300 uppercase">
+        <p className="text-[13px] font-semibold tracking-[0.12em] text-aqua-300 uppercase">
           {c.printTitle}
         </p>
         <h1 className="font-heading text-[40px] leading-tight font-bold">
@@ -81,20 +81,20 @@ export default async function HelpPrint({ params }: { params: Promise<{ audience
 
       {sections.map((s, i) => (
         <section key={s.id} className="section flex flex-col gap-6 pt-2">
-          <h2 className="border-b-2 border-lime-400 pb-2 font-heading text-[24px] font-bold">
+          <h2 className="border-b-2 border-aqua-400 pb-2 font-heading text-[24px] font-bold">
             {i + 1}. {s.title}
           </h2>
           {articlesIn(v, audience, s.id).map((a) => (
             <article key={a.id} className="article flex flex-col gap-2">
               <h3 className="font-heading text-[17px] font-semibold">
                 {a.title}{' '}
-                <span className="ms-1 rounded-full bg-lime-200 px-2 py-0.5 align-middle text-[10px] font-semibold text-forest-800">
+                <span className="ms-1 rounded-full bg-mint-200 px-2 py-0.5 align-middle text-[10px] font-semibold text-teal-800">
                   {v.ui.platform[a.platform]}
                 </span>
               </h3>
               <p className="text-ink-muted">{a.summary}</p>
               {a.needs?.length ? (
-                <div className="rounded-lg bg-lime-200/50 px-3 py-2">
+                <div className="rounded-lg bg-mint-200/50 px-3 py-2">
                   <p className="font-semibold">{v.ui.needs}</p>
                   <ul className="list-disc ps-5">
                     {a.needs.map((n) => (
@@ -106,7 +106,7 @@ export default async function HelpPrint({ params }: { params: Promise<{ audience
               <ol className="flex flex-col gap-1.5">
                 {a.steps.map((st, n) => (
                   <li key={st.id} className="flex gap-3">
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-forest-800 text-[11px] font-semibold text-lime-300">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-teal-800 text-[11px] font-semibold text-aqua-300">
                       {n + 1}
                     </span>
                     <span>

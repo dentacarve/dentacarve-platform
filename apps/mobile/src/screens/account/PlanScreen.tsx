@@ -369,7 +369,7 @@ export function PlanScreen() {
             ) : null}
           </View>
           <View style={styles.balance}>
-            <Coins size={28} color={palette.lime400} />
+            <Coins size={28} color={palette.aqua400} />
             <Text variant="h1" color={color.onDark} tabular>
               {formatCredits(balance)}
             </Text>
@@ -398,7 +398,7 @@ export function PlanScreen() {
                     : t('account.plan.renewsOn', { date: formatDate(s.currentPeriodEnd) })}
                 </Text>
                 {s.pendingPlanCode ? (
-                  <Text variant="caption" color={palette.lime300}>
+                  <Text variant="caption" color={palette.aqua300}>
                     {t('account.plan.switchingTo', {
                       plan:
                         visiblePlans.find((p) => p.code === s.pendingPlanCode)?.name ??
@@ -725,7 +725,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: spacing[3],
     borderTopWidth: 1,
-    borderTopColor: palette.forest600,
+    borderTopColor: palette.teal600,
   },
   label: { paddingHorizontal: 4, marginTop: spacing[2] },
   plan: { gap: spacing[2] },

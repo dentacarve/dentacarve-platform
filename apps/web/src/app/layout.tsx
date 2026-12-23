@@ -1,6 +1,6 @@
 import { palette } from '@dd/design-tokens';
 import type { Metadata, Viewport } from 'next';
-import { IBM_Plex_Sans_Arabic, Inter, Sora } from 'next/font/google';
+import { Hind, IBM_Plex_Sans_Arabic, Inter } from 'next/font/google';
 import type { ReactNode } from 'react';
 import './globals.css';
 import { Providers } from './providers';
@@ -15,11 +15,11 @@ const inter = Inter({
   variable: '--font-inter',
   display: 'swap',
 });
-/** Sora has no Cyrillic or Arabic: globals.css swaps the stacks by <html lang>. */
-const heading = Sora({
+/** Hind has no Cyrillic or Arabic: globals.css swaps the stacks by <html lang>. */
+const hind = Hind({
   subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-sora',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-hind',
   display: 'swap',
 });
 /** Arabic UI and headings (only downloaded when Arabic glyphs render). */
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
     : {}),
 };
 
-export const viewport: Viewport = { themeColor: palette.forest950 };
+export const viewport: Viewport = { themeColor: palette.ground };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const { locale, dir, m } = await getI18n();
@@ -69,12 +69,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html
       lang={locale}
       dir={dir}
-      className={`${inter.variable} ${heading.variable} ${arabic.variable}`}
+      className={`${inter.variable} ${hind.variable} ${arabic.variable}`}
     >
       <body>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded-pill focus:bg-lime-400 focus:px-4 focus:py-2 focus:text-ink"
+          className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded-pill focus:bg-teal-600 focus:px-4 focus:py-2 focus:text-on-accent"
         >
           {m.common.skipToContent}
         </a>

@@ -6,12 +6,12 @@ export function IconButton({
   icon,
   onPress,
   label,
-  onDark = true,
+  onHeader = true,
 }: {
   icon: ReactNode;
   onPress: () => void;
   label: string;
-  onDark?: boolean;
+  onHeader?: boolean;
 }) {
   return (
     <Pressable
@@ -22,13 +22,13 @@ export function IconButton({
       style={({ pressed }) => [
         styles.btn,
         {
-          backgroundColor: onDark
-            ? alpha(color.onDark, pressed ? 0.18 : 0.1)
+          backgroundColor: onHeader
+            ? alpha(color.surfaceRaised, pressed ? 0.6 : 0.85)
             : pressed
               ? color.border
               : color.surfaceRaised,
         },
-        !onDark && { borderWidth: 1, borderColor: color.border },
+        !onHeader && { borderWidth: 1, borderColor: color.border },
       ]}
     >
       {icon}
