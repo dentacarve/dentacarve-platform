@@ -1,4 +1,4 @@
-import { Text as RNText, type TextProps, type TextStyle } from 'react-native';
+import { StyleSheet, Text as RNText, type TextProps, type TextStyle } from 'react-native';
 import { getLocale } from '../../i18n/core';
 import { color as c, font, text } from '../../theme';
 
@@ -47,6 +47,9 @@ const BASE_WEIGHT: Partial<Record<Variant, Weight>> = {
 };
 const NO_SPACING: TextStyle = { letterSpacing: 0 };
 
+/** Hind is tall: below about 1.4 lines the tops of capitals and digits are cut off. */
+const MIN_LEADING = 1.4;
+
 /** Typography from the token type scale. Dynamic Type is on (capped at 1.6×). */
 export function Text({
   variant = 'body',
@@ -62,6 +65,9 @@ export function Text({
   const w = weight ?? BASE_WEIGHT[variant] ?? '400';
   const fontFamily =
     getLocale() === 'ru' ? cyrillicFont[w] : (isHeading ? headingFont : bodyFont)[w];
+  const { fontSize, lineHeight } = StyleSheet.flatten<TextStyle>([base, style]);
+  const minLine = Math.ceil((fontSize ?? 16) * MIN_LEADING);
+  const leading = (lineHeight ?? minLine) < minLine ? { lineHeight: minLine } : null;
   return (
     <RNText
       maxFontSizeMultiplier={1.6}
@@ -74,6 +80,7 @@ export function Text({
         // Arabic letters join up: spacing (and caps) from the label style breaks them apart.
         getLocale() === 'ar' ? NO_SPACING : null,
         style,
+        leading,
       ]}
     />
   );

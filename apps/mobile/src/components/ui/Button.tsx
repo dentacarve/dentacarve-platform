@@ -36,7 +36,8 @@ export function Button({
   accessibilityHint,
   testID,
 }: ButtonProps) {
-  const height = size === 'lg' ? 52 : 44;
+  // The ghost outline adds 1.5 px on each side.
+  const height = (size === 'lg' ? 52 : 44) - (variant === 'ghost' ? 3 : 0);
   const fg =
     variant === 'primary'
       ? color.onAccent
