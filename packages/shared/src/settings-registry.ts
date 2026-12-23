@@ -43,6 +43,8 @@ export const SETTINGS = {
     description: 'OTP send/verify limits (C-39). Ported from the earlier app lib/otp.ts.',
     schema: z.object({
       sendsPerWindow: z.number().int().min(1),
+      /** Codes for everyone behind one internet connection (a clinic, or a whole expo hall). */
+      sendsPerNetwork: z.number().int().min(1).default(60),
       windowMinutes: z.number().int().min(1),
       maxFailedAttempts: z.number().int().min(1),
       lockMinutes: z.number().int().min(1),
@@ -52,6 +54,7 @@ export const SETTINGS = {
     }),
     default: {
       sendsPerWindow: 5,
+      sendsPerNetwork: 60,
       windowMinutes: 15,
       maxFailedAttempts: 5,
       lockMinutes: 30,
@@ -344,14 +347,14 @@ export const SETTINGS = {
       sac: z.string().optional(),
     }),
     default: {
-      entityCode: 'DF-IN',
+      entityCode: 'DC-IN',
       legalName: 'DentaCarve (working name) — SAMPLE',
       address: 'Sample address, Bengaluru, Karnataka, India',
       gstin: '29AAAAA0000A1Z5',
       stateCode: '29',
       lutText:
         'Supply meant for export under LUT without payment of integrated tax (sample LUT ARN — founder to replace).',
-      prefix: 'DF',
+      prefix: 'DC',
       gstRateBps: 1800,
       sac: '998391',
     },
@@ -624,7 +627,7 @@ export const SETTINGS = {
       maxMessagesPerHour: z.number().int().min(1).max(1000),
       /** At most one sign-up reply per unknown number per this many hours. */
       unknownReplyEveryHours: z.number().int().min(1).max(720),
-      /** Web base for deep links in replies, e.g. https://app.dentaforge.com (blank = PUBLIC_WEB_URL env). */
+      /** Web base for deep links in replies, e.g. https://app.dentacarve.com (blank = PUBLIC_WEB_URL env). */
       webBaseUrl: z.string().optional(),
       /** Sign-up link sent to unknown numbers (blank = <web>/login). */
       signupUrl: z.string().optional(),

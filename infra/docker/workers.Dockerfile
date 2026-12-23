@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # DentaCarve Python workers (mesh previews, DICOM de-identification). Build context = repo root:
-#   docker build -f infra/docker/workers.Dockerfile -t dentaforge-workers .
+#   docker build -f infra/docker/workers.Dockerfile -t dentacarve-workers .
 # Same handler as the Vercel functions (dd_workers.service.WorkerHandler) behind
 # the threaded HTTP server; the API calls it at WORKER_URL with x-worker-secret.
 FROM python:3.12-slim AS runtime

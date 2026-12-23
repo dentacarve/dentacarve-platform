@@ -1,9 +1,9 @@
 /**
  * Phone-app recorder: drives the iOS Simulator with idb and records the screen
  * with `simctl io recordVideo`. The app must be a development build running on
- * Metro, signed in as the demo dentist (dr.demo@dentaforge.local).
+ * Metro, signed in as the demo dentist (dr.demo@dentacarve.local).
  *
- * The language is switched with the dev-only link dentaforge://dev/howto?locale=xx
+ * The language is switched with the dev-only link dentacarve://dev/howto?locale=xx
  * (apps/mobile/src/lib/devHowto.ts), which also hides developer warnings.
  */
 import { spawn, execFile } from 'node:child_process';
@@ -123,7 +123,7 @@ async function openLink(url: string) {
 
 /** Put the app in recording mode in `locale` (reloads the JS; RTL may reload twice). */
 export async function useLanguage(locale: HelpLocale): Promise<void> {
-  await openLink(`dentaforge://dev/howto?locale=${locale}`);
+  await openLink(`dentacarve://dev/howto?locale=${locale}`);
   await sleep(locale === 'ar' ? 11_000 : 7_000);
 }
 
@@ -152,10 +152,10 @@ export async function recordApp(
   }
   const fill = (s: string) => s.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? '');
   // Start screen: the Cases tab (resets any stack), then the flow's own link.
-  await openLink('dentaforge://app/cases');
+  await openLink('dentacarve://app/cases');
   await sleep(1500);
   if (flow.start) {
-    await openLink(`dentaforge://${fill(flow.start)}`);
+    await openLink(`dentacarve://${fill(flow.start)}`);
     await sleep(2500);
   }
 
@@ -239,7 +239,7 @@ export function makeAppCtx(
     },
     waitFor: (t, ms) => find(t, ms ?? 10_000),
     async open(link) {
-      await openLink(`dentaforge://${fill(link)}`);
+      await openLink(`dentacarve://${fill(link)}`);
       await sleep(1800);
     },
   };

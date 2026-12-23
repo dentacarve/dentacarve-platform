@@ -41,21 +41,21 @@ export const OUTRO_MS = 3000;
 
 /** Seeded demo logins (dev database only). Never record a real person's account. */
 export const ACCOUNTS = {
-  dentist: 'dr.demo@dentaforge.local',
-  designer: 'designer@dentaforge.local',
-  qc: 'qc@dentaforge.local',
-  ops: 'ops@dentaforge.local',
-  finance: 'finance@dentaforge.local',
-  admin: 'admin.demo@dentaforge.local',
+  dentist: 'dr.demo@dentacarve.local',
+  designer: 'designer@dentacarve.local',
+  qc: 'qc@dentacarve.local',
+  ops: 'ops@dentacarve.local',
+  finance: 'finance@dentacarve.local',
+  admin: 'admin.demo@dentacarve.local',
 } as const;
 export type AccountKey = keyof typeof ACCOUNTS;
 
 export const BRAND = {
-  forest950: '#04221C',
-  forest900: '#062E26',
-  forest800: '#0A3D32',
-  forest700: '#0F5240',
-  emerald: '#1F8A5E',
-  lime: '#B8E655',
-  ink: '#0B1F1A',
+  teal900: '#0F3D3A',
+  teal800: '#134744',
+  tealBar: '#134744',
+  teal600: '#157F7B',
+  tealAlt: '#157F7B',
+  mustard: '#E8B04B',
+  ink: '#1E2A2C',
 };

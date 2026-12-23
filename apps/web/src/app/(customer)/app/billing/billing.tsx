@@ -164,7 +164,7 @@ export function Billing() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="text-small text-on-dark-muted-gradient">{t.currentPlan}</p>
-                <h2 className="font-heading text-h-1 font-bold text-lime-300">{live.plan.name}</h2>
+                <h2 className="font-heading text-h-1 font-bold text-aqua-300">{live.plan.name}</h2>
               </div>
               <p className="font-heading text-h-2 font-bold tabular-nums">
                 {formatPrice(live.priceMinor, live.currency)}
@@ -197,7 +197,7 @@ export function Billing() {
                 aria-valuenow={used}
               >
                 <div
-                  className="h-full rounded-pill bg-lime-400"
+                  className="h-full rounded-pill bg-aqua-400"
                   style={{
                     width: `${Math.min(100, (used / Math.max(1, live.plan.includedCreditsCenti)) * 100)}%`,
                   }}
@@ -208,7 +208,7 @@ export function Billing() {
               <ul className="grid gap-1.5 text-small sm:grid-cols-2">
                 {live.plan.perks.map((p) => (
                   <li key={p} className="flex items-start gap-2">
-                    <Check className="mt-0.5 size-4 flex-none text-lime-300" aria-hidden /> {p}
+                    <Check className="mt-0.5 size-4 flex-none text-aqua-300" aria-hidden /> {p}
                   </li>
                 ))}
               </ul>
@@ -240,7 +240,7 @@ export function Billing() {
               </p>
             ) : (
               <Button
-                variant="onDark"
+                variant="secondary"
                 size="sm"
                 className="self-start"
                 onClick={() => setCancelOpen(true)}
@@ -261,14 +261,14 @@ export function Billing() {
           <CardHeader title={t.paymentMethods} />
           <ul className="flex flex-col gap-3 text-small">
             <li className="flex items-center gap-3 rounded-card border border-border bg-surface-raised p-3.5">
-              <CreditCard className="size-5 text-forest-700" aria-hidden />
+              <CreditCard className="size-5 text-teal-700" aria-hidden />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold text-ink">{t.cardUpi}</span>
                 <span className="text-caption text-ink-muted">{t.cardUpiBody}</span>
               </span>
             </li>
             <li className="flex items-center gap-3 rounded-card border border-border bg-surface-raised p-3.5">
-              <Landmark className="size-5 text-forest-700" aria-hidden />
+              <Landmark className="size-5 text-teal-700" aria-hidden />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold text-ink">{t.bankTransfer}</span>
                 <span className="text-caption text-ink-muted">{t.bankTransferBody}</span>
@@ -299,15 +299,15 @@ export function Billing() {
                   className={cn(
                     'flex flex-col gap-2 rounded-card border p-5',
                     current
-                      ? 'border-2 border-lime-500 bg-lime-200'
+                      ? 'border-2 border-teal-600 bg-mint-200'
                       : 'border-border bg-surface-raised',
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-heading text-h-3 font-semibold text-ink">{p.name}</h3>
-                    {current ? <Badge tone="limeStrong">{t.current}</Badge> : null}
+                    <h3 className="font-heading text-h-3 font-semibold text-primary">{p.name}</h3>
+                    {current ? <Badge tone="dark">{t.current}</Badge> : null}
                   </div>
-                  <p className="font-heading text-h-2 font-bold text-ink tabular-nums">
+                  <p className="font-heading text-h-2 font-bold text-primary tabular-nums">
                     {price != null
                       ? formatPrice(price, currency)
                       : formatPrice(p.priceMinor, p.currency)}
@@ -585,8 +585,8 @@ function BuyCredits({ currency }: { currency: string }) {
               key={p.code}
               className="flex flex-col gap-2 rounded-card border border-border bg-surface-raised p-5"
             >
-              <h3 className="font-heading text-h-3 font-semibold text-ink">{p.name}</h3>
-              <p className="font-heading text-h-2 font-bold text-ink tabular-nums">
+              <h3 className="font-heading text-h-3 font-semibold text-primary">{p.name}</h3>
+              <p className="font-heading text-h-2 font-bold text-primary tabular-nums">
                 {formatPrice(p.priceMinor, p.currency)}
               </p>
               <p className="text-small text-ink-muted">

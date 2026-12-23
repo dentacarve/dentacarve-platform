@@ -10,7 +10,7 @@ import type { Me, TokenPair } from '@dd/shared';
  *    single access JWT; DentaCarve stores the access+refresh pair in
  *    expo-secure-store (Keychain on iOS, Keystore-backed on Android).
  */
-export const mmkv = new MMKV({ id: 'dentaforge-cache' });
+export const mmkv = new MMKV({ id: 'dentacarve-cache' });
 
 const SESSION_KEY = 'df.session';
 

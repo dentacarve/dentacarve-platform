@@ -60,9 +60,9 @@ function NavList({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () =
                 onClick={onNavigate}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'flex items-center gap-2.5 rounded-pill px-3.5 py-2.5 text-small no-underline transition-colors',
+                  'flex items-center gap-2.5 rounded-md px-3.5 py-2.5 text-small no-underline transition-colors',
                   isActive
-                    ? 'bg-pill font-semibold text-ink hover:text-ink'
+                    ? 'bg-mint-200 font-semibold text-primary hover:text-primary'
                     : 'font-medium text-on-dark-muted hover:bg-on-dark/10 hover:text-on-dark',
                 )}
               >
@@ -83,7 +83,7 @@ function NavList({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () =
               key={a.href}
               href={a.href}
               onClick={onNavigate}
-              className="rounded-pill px-3.5 py-2 text-small font-medium text-on-dark-muted no-underline hover:bg-on-dark/10 hover:text-on-dark"
+              className="rounded-md px-3.5 py-2 text-small font-medium text-on-dark-muted no-underline hover:bg-on-dark/10 hover:text-on-dark"
             >
               {a.label}
             </Link>
@@ -91,23 +91,6 @@ function NavList({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () =
         </div>
       ) : null}
     </nav>
-  );
-}
-
-function Blob() {
-  return (
-    <svg
-      width="260"
-      height="260"
-      viewBox="0 0 200 200"
-      aria-hidden
-      className="pointer-events-none absolute bottom-16 -start-24 opacity-20"
-    >
-      <path
-        d="M148 34c22 18 32 50 22 78s-38 52-70 56-62-12-74-40 0-60 22-80 78-32 100-14z"
-        className="fill-emerald-500"
-      />
-    </svg>
   );
 }
 
@@ -137,7 +120,7 @@ export function Sidebar({
             href={helpHref}
             target="_blank"
             rel="noopener"
-            className="flex items-center gap-2.5 rounded-pill px-3.5 py-2 text-small text-on-dark/80 no-underline hover:bg-on-dark/10 hover:text-on-dark"
+            className="flex items-center gap-2.5 rounded-md px-3.5 py-2 text-small text-on-dark/80 no-underline hover:bg-on-dark/10 hover:text-on-dark"
           >
             <LifeBuoy aria-hidden className="size-4" />
             {common.nav.help}
@@ -152,16 +135,15 @@ export function Sidebar({
     <>
       {/* Desktop */}
       {/* The column stretches with the page (so the dark rail never ends early); the aside inside stays sticky. */}
-      <div className="hidden w-60 flex-none bg-forest-950 lg:block">
+      <div className="hidden w-60 flex-none bg-primary lg:block">
         {/* Fixed-height rail: brand stays put, the nav scrolls inside it (laptop heights cut the
             last groups off before), the footer card sits at the bottom. */}
         <aside className="sticky top-0 flex h-dvh max-h-dvh flex-col overflow-hidden bg-sidebar text-on-dark">
-          <Blob />
           <div className="relative flex-none px-4 pt-6 pb-4">
             <Brand subtitle={subtitle} />
           </div>
           <div
-            className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-28px),transparent)] [scrollbar-color:var(--color-forest-600)_transparent] [scrollbar-width:thin]"
+            className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-28px),transparent)] [scrollbar-color:var(--color-teal-600)_transparent] [scrollbar-width:thin]"
             tabIndex={-1}
           >
             <NavList groups={groups} />
@@ -170,7 +152,7 @@ export function Sidebar({
         </aside>
       </div>
       {/* Tablet / mobile top bar + drawer */}
-      <div className="sticky top-0 z-30 flex items-center justify-between bg-forest-950 px-4 py-3 lg:hidden">
+      <div className="sticky top-0 z-30 flex items-center justify-between bg-primary px-4 py-3 lg:hidden">
         <Brand subtitle={subtitle} />
         <button
           type="button"
@@ -192,7 +174,7 @@ export function Sidebar({
           <button
             type="button"
             aria-label={t.closeNav}
-            className="absolute inset-0 bg-forest-950/60"
+            className="absolute inset-0 bg-teal-950/60"
             onClick={() => setOpen(false)}
           />
           <aside className="relative flex h-full w-72 max-w-[85vw] flex-col gap-6 overflow-y-auto bg-sidebar px-4 py-6">

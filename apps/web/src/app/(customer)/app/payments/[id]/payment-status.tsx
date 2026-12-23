@@ -246,7 +246,10 @@ export function PaymentStatus({
           <>
             <Card className="flex flex-col items-center gap-3 py-8 text-center" aria-live="polite">
               <view.Icon className={cn('size-16', view.tint)} strokeWidth={1.5} aria-hidden />
-              <h2 className="font-heading text-h-2 font-bold text-ink" data-testid="payment-title">
+              <h2
+                className="font-heading text-h-2 font-bold text-primary"
+                data-testid="payment-title"
+              >
                 {view.title}
               </h2>
               {view.body ? <p className="max-w-md text-small text-ink-muted">{view.body}</p> : null}
@@ -254,7 +257,7 @@ export function PaymentStatus({
               phase === 'verifying' ||
               (phase === 'paid' && caseId && !unlocked) ? (
                 <Loader2
-                  className="size-5 animate-spin text-forest-700"
+                  className="size-5 animate-spin text-teal-700"
                   aria-label={t.checkingAria}
                 />
               ) : null}

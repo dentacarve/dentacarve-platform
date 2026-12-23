@@ -2,15 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLElement>) {
-  return (
-    <section
-      className={cn(
-        'rounded-card-lg border border-border/70 bg-surface p-5 shadow-card-soft md:p-6',
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <section className={cn('rounded-card-lg bg-surface p-5 md:p-6', className)} {...props} />;
 }
 
 export function CardHeader({
@@ -29,7 +21,7 @@ export function CardHeader({
   return (
     <div className={cn('mb-4 flex flex-wrap items-start justify-between gap-3', className)}>
       <div className="min-w-0">
-        <As className="font-heading text-h-3 font-semibold text-ink">{title}</As>
+        <As className="font-heading text-h-3 font-semibold text-primary">{title}</As>
         {description ? <p className="mt-0.5 text-small text-ink-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
@@ -76,12 +68,12 @@ export function StatCard({
 export function Meter({
   value,
   max,
-  tone = 'forest',
+  tone = 'brand',
   label,
 }: {
   value: number;
   max: number;
-  tone?: 'forest' | 'warning' | 'danger';
+  tone?: 'brand' | 'warning' | 'danger';
   label?: string;
 }) {
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
@@ -97,11 +89,7 @@ export function Meter({
       <div
         className={cn(
           'h-full rounded-pill',
-          tone === 'danger'
-            ? 'bg-danger'
-            : tone === 'warning'
-              ? 'bg-warning-icon'
-              : 'bg-forest-700',
+          tone === 'danger' ? 'bg-danger' : tone === 'warning' ? 'bg-warning-icon' : 'bg-teal-700',
         )}
         style={{ width: `${pct}%` }}
       />

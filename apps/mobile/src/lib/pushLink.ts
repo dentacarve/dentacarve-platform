@@ -1,7 +1,7 @@
 /**
  * Where an admin broadcast tap goes (pure — unit-tested). The push dashboard
  * sends `data.url` as an app path ("/app/billing"), our scheme
- * ("dentaforge://app/cases/123") or an https page; paths map 1:1 onto the
+ * ("dentacarve://app/cases/123") or an https page; paths map 1:1 onto the
  * scheme (docs/DEEP-LINKS.md). Anything else is ignored (tap opens the app).
  */
 import { APP_SCHEME, parseDeepLink, type DeepLinkTarget } from './deepLinks';

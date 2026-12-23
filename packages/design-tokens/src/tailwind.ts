@@ -12,20 +12,17 @@ export const tailwindPreset = {
   theme: {
     extend: {
       colors: {
-        forest: {
-          950: palette.forest950,
-          900: palette.forest900,
-          800: palette.forest800,
-          700: palette.forest700,
-          600: palette.forest600,
+        teal: {
+          950: palette.teal950,
+          900: palette.teal900,
+          800: palette.teal800,
+          700: palette.teal700,
+          600: palette.teal600,
         },
-        emerald: { 500: palette.emerald500 },
-        lime: {
-          500: palette.lime500,
-          400: palette.lime400,
-          300: palette.lime300,
-          200: palette.lime200,
-        },
+        aqua: { 400: palette.aqua400, 300: palette.aqua300 },
+        mint: { 200: palette.mint200 },
+        mustard: { 500: palette.mustard500 },
+        cream: { 200: palette.cream200 },
         ...color,
       },
       borderRadius: Object.fromEntries(Object.entries(radius).map(([k, v]) => [k, px(v)])),

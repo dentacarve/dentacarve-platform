@@ -28,13 +28,13 @@
         <action android:name="android.intent.action.MAIN"/>
         <category android:name="android.intent.category.LAUNCHER"/>
       </intent-filter>
-      <!-- Deep links: dentaforge://… (src/lib/deepLinks.ts). Verified https App Links
+      <!-- Deep links: dentacarve://… (src/lib/deepLinks.ts). Verified https App Links
            are added once the real domain exists — see docs/DEEP-LINKS.md. -->
       <intent-filter>
         <action android:name="android.intent.action.VIEW"/>
         <category android:name="android.intent.category.DEFAULT"/>
         <category android:name="android.intent.category.BROWSABLE"/>
-        <data android:scheme="dentaforge"/>
+        <data android:scheme="dentacarve"/>
       </intent-filter>
     </activity>
   </application>

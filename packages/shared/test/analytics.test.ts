@@ -151,7 +151,7 @@ describe('path redaction', () => {
       '/app/cases/:id/files',
     );
     expect(redactPath('https://site.example/invite/AbC123xyz')).toBe('/invite/:token');
-    expect(redactPath('/orders/DF-2026-000123')).toBe('/orders/:id');
+    expect(redactPath('/orders/DC-2026-000123')).toBe('/orders/:id');
     expect(redactPath('/u/dr%40example.com')).toBe('/u/:redacted');
     expect(redactPath('/x/550e8400-e29b-41d4-a716-446655440000')).toBe('/x/:id');
     expect(redactPath('/t/eyJhbGciOiJIUzI1NiJ9abcdefghijk_123')).toMatch(/^\/t\/:(id|token)$/);
@@ -219,7 +219,7 @@ describe('bot filter', () => {
     ])
       expect(isBotUserAgent(ua)).toBe(true);
     expect(isBotUserAgent(CHROME)).toBe(false);
-    expect(isBotUserAgent('DentaForge/1.0 (iPhone; iOS 18.1) okhttp/4.12.0')).toBe(false);
+    expect(isBotUserAgent('DentaCarve/1.0 (iPhone; iOS 18.1) okhttp/4.12.0')).toBe(false);
   });
 });
 

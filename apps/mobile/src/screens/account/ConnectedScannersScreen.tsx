@@ -46,7 +46,7 @@ import { color, HIT, radius, spacing } from '../../theme';
 import { t as tr, useI18n } from '../../i18n';
 
 /** Deep link the OAuth providers send the user back to (handled by the API callback, then the app). */
-const OAUTH_REDIRECT = 'dentaforge://scanners';
+const OAUTH_REDIRECT = 'dentacarve://scanners';
 
 const failMsg = (e: unknown) => (isApiError(e) ? e.message : tr('account.common.checkConnection'));
 

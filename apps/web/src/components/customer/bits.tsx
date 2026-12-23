@@ -13,7 +13,7 @@ const TONE_TO_BADGE: Record<Tone, BadgeTone> = {
   success: 'success',
   warning: 'warning',
   danger: 'danger',
-  review: 'lime',
+  review: 'mint',
 };
 
 export function CaseStatusBadge({ status, label }: { status: string; label?: string }) {
@@ -26,7 +26,7 @@ export function IntakeBadge({ channel, compact }: { channel?: string | null; com
   const t = useT('caseKit').bits;
   if (channel !== 'WHATSAPP') return null;
   return (
-    <Badge tone="lime" title={t.cameViaWhatsapp} data-testid="intake-whatsapp">
+    <Badge tone="mint" title={t.cameViaWhatsapp} data-testid="intake-whatsapp">
       <MessageCircle className="me-1 inline size-3.5 align-[-2px]" aria-hidden />
       {compact ? t.whatsapp : t.cameViaWhatsapp}
     </Badge>
@@ -35,7 +35,7 @@ export function IntakeBadge({ channel, compact }: { channel?: string | null; com
 
 export function TierPill({ code, name }: { code: string; name?: string }) {
   const label = useCaseLabels().tier(code, name);
-  if (code === 'RUSH') return <Badge tone="limeStrong">{label}</Badge>;
+  if (code === 'RUSH') return <Badge tone="rush">{label}</Badge>;
   return <span className="text-small text-ink">{label}</span>;
 }
 
@@ -87,7 +87,7 @@ export function Timeline({ events }: { events: CaseStatusEvent[] }) {
             aria-hidden
             className={cn(
               'absolute top-1 -start-[27px] size-3 rounded-pill ring-4 ring-surface',
-              i === events.length - 1 ? 'bg-lime-500' : 'bg-forest-700',
+              i === events.length - 1 ? 'bg-teal-600' : 'bg-teal-700',
             )}
           />
           <p className="text-small font-semibold text-ink">{L.status(e.toStatus, e.label)}</p>
@@ -131,10 +131,10 @@ export function CopyButton({
       className={cn(
         'inline-flex h-8 items-center gap-1 rounded-pill px-3 text-caption font-bold',
         copied
-          ? 'bg-lime-400 text-ink'
+          ? 'bg-teal-600 text-on-accent'
           : onDark
-            ? 'border border-forest-600 bg-forest-800 text-on-dark'
-            : 'bg-accent-soft text-forest-700',
+            ? 'border border-teal-600 bg-teal-800 text-on-dark'
+            : 'bg-accent-soft text-teal-700',
       )}
     >
       {copied ? (

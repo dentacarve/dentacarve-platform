@@ -398,7 +398,7 @@ function Wizard({ initial }: { initial: Item | null }) {
           aria-live="polite"
         >
           <CircleCheck className="size-16 text-success-icon" strokeWidth={1.5} aria-hidden />
-          <h2 className="font-heading text-h-2 font-bold text-ink">
+          <h2 className="font-heading text-h-2 font-bold text-primary">
             {done.length === 1
               ? fmt(t.oneIsIn, { ref: done[0]!.reference })
               : plural(locale, done.length, t.manyAreIn)}
@@ -483,16 +483,16 @@ function Wizard({ initial }: { initial: Item | null }) {
                 className={cn(
                   'inline-flex h-9 items-center gap-2 rounded-pill px-4 text-small font-semibold',
                   state === 'current'
-                    ? 'bg-pill text-ink'
+                    ? 'bg-pill text-on-accent'
                     : state === 'done'
-                      ? 'bg-on-dark/15 text-on-dark hover:bg-on-dark/25'
-                      : 'bg-on-dark/5 text-on-dark-muted',
+                      ? 'bg-mint-200 text-on-hero hover:bg-aqua-300'
+                      : 'bg-surface text-ink-muted',
                 )}
               >
                 <span
                   className={cn(
                     'flex size-5 items-center justify-center rounded-pill text-caption',
-                    state === 'current' ? 'bg-ink text-on-dark' : 'bg-on-dark/20',
+                    state === 'current' ? 'bg-on-accent text-teal-700' : 'bg-on-hero/10',
                   )}
                 >
                   {state === 'done' ? <Check className="size-3" aria-hidden /> : i + 1}
@@ -507,7 +507,7 @@ function Wizard({ initial }: { initial: Item | null }) {
       <div className="relative grid gap-6 xl:grid-cols-[1fr_340px]">
         <div className="flex min-w-0 flex-col gap-6">
           {items.length > 1 && step !== 'review' ? (
-            <p className="text-small font-semibold text-on-dark">
+            <p className="text-small font-semibold text-ink">
               {fmt(t.caseNOfM, { n: current + 1, total: items.length })}
               {item.reference ? ` · ${item.reference}` : ''}
             </p>
@@ -599,7 +599,7 @@ function Wizard({ initial }: { initial: Item | null }) {
                             'flex flex-col items-start gap-1 rounded-card border p-4 text-start transition-colors',
                             on
                               ? 'border-2 border-focus-border bg-accent-soft'
-                              : 'border-border bg-surface-raised hover:bg-lime-200',
+                              : 'border-border bg-surface-raised hover:bg-mint-200',
                           )}
                         >
                           <span className="font-semibold text-ink">{shortName(ty.name)}</span>
@@ -826,7 +826,7 @@ function Wizard({ initial }: { initial: Item | null }) {
             </Button>
           </div>
           {step === 'upload' && !uploadReady ? (
-            <p className="-mt-3 text-end text-caption text-on-dark-muted-gradient">
+            <p className="-mt-3 text-end text-caption text-ink-muted">
               {uploads.busy || voiceBusy ? t.waitingUploads : t.addScan}
             </p>
           ) : null}
@@ -865,7 +865,7 @@ function Wizard({ initial }: { initial: Item | null }) {
             <div className="mt-4 flex items-baseline justify-between border-t border-border pt-4">
               <span className="text-small text-ink-muted">{t.estimatedTotal}</span>
               <span
-                className="font-heading text-h-2 font-bold text-ink tabular-nums"
+                className="font-heading text-h-2 font-bold text-primary tabular-nums"
                 data-testid="order-total"
               >
                 {total.pending || !total.currency
@@ -876,7 +876,7 @@ function Wizard({ initial }: { initial: Item | null }) {
               </span>
             </div>
             {total.credits > 0 ? (
-              <p className="mt-3 flex items-start gap-2 rounded-md bg-lime-200 px-3 py-2 text-caption text-forest-800">
+              <p className="mt-3 flex items-start gap-2 rounded-md bg-mint-200 px-3 py-2 text-caption text-teal-800">
                 <Sparkles className="mt-0.5 size-3.5 flex-none" aria-hidden />
                 {fmt(t.usesCredits, {
                   label: allCovered ? t.coveredByCredits : t.partlyCovered,
@@ -884,7 +884,7 @@ function Wizard({ initial }: { initial: Item | null }) {
                 })}
               </p>
             ) : (
-              <p className="mt-3 rounded-md bg-lime-200 px-3 py-2 text-caption text-forest-800">
+              <p className="mt-3 rounded-md bg-mint-200 px-3 py-2 text-caption text-teal-800">
                 {t.payAfterApproval}
               </p>
             )}
@@ -961,7 +961,7 @@ function TierChoice({
                   'flex flex-col items-start gap-1 rounded-card border p-4 text-start',
                   on
                     ? 'border-2 border-focus-border bg-accent-soft'
-                    : 'border-border bg-surface-raised hover:bg-lime-200',
+                    : 'border-border bg-surface-raised hover:bg-mint-200',
                   !available && 'cursor-not-allowed opacity-50',
                 )}
               >
@@ -969,9 +969,9 @@ function TierChoice({
                   <span className="font-semibold text-ink">
                     {(t.tier as Record<string, string>)[tier.code] ?? shortName(tier.name)}
                   </span>
-                  {tier.code === 'RUSH' ? <Badge tone="limeStrong">{t.fastest}</Badge> : null}
+                  {tier.code === 'RUSH' ? <Badge tone="rush">{t.fastest}</Badge> : null}
                 </span>
-                <span className="font-heading text-h-3 font-bold text-ink">
+                <span className="font-heading text-h-3 font-bold text-primary">
                   {formatTurnaround(r.max, r.min)}
                 </span>
                 <span

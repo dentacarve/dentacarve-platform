@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { Text } from './ui';
-import { color, HIT, palette, radius, spacing } from '../theme';
+import { color, HIT, radius, spacing } from '../theme';
 
 /** Square checkbox with a label (consent, "I understand"). The whole row is the hit target. */
 export function Checkbox({
@@ -32,7 +32,7 @@ export function Checkbox({
       testID={testID}
     >
       <View style={[styles.box, checked && styles.boxOn, error && !checked && styles.boxError]}>
-        {checked ? <Check size={16} color={palette.ink} strokeWidth={3} /> : null}
+        {checked ? <Check size={16} color={color.onAccent} strokeWidth={3} /> : null}
       </View>
       <View style={{ flex: 1 }}>
         {children ?? (
@@ -64,6 +64,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 1,
   },
-  boxOn: { backgroundColor: palette.lime400, borderColor: palette.lime500 },
+  boxOn: { backgroundColor: color.accent, borderColor: color.accent },
   boxError: { borderColor: color.danger },
 });

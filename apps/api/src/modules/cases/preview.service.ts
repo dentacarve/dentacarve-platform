@@ -134,7 +134,7 @@ export class PreviewService {
         options: {
           decimateTo: PREVIEW_DECIMATE_TO,
           stripFittingSurface: true,
-          watermarkText: `DENTAFORGE PREVIEW - ${c.reference} ${versionLabel}`,
+          watermarkText: `DENTACARVE PREVIEW - ${c.reference} ${versionLabel}`,
           format,
         },
       });

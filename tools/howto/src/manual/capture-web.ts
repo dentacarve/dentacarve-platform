@@ -22,17 +22,17 @@ const VIEW = { w: 1440, h: 900 };
 const MAX_H = 2400;
 
 const EMAIL = {
-  dentist: 'dr.demo@dentaforge.local',
-  paygo: 'dr.paygo@dentaforge.local',
-  designer: 'designer@dentaforge.local',
-  qc: 'qc@dentaforge.local',
-  admin: 'admin.demo@dentaforge.local',
+  dentist: 'dr.demo@dentacarve.local',
+  paygo: 'dr.paygo@dentacarve.local',
+  designer: 'designer@dentacarve.local',
+  qc: 'qc@dentacarve.local',
+  admin: 'admin.demo@dentacarve.local',
 } as const;
 type Who = keyof typeof EMAIL | 'guest';
 
 /** Case id by reference (demo data on the dev database). */
 function caseId(ref: string): string {
-  const id = execFileSync('psql', ['-d', 'dentaforge_dev', '-Atc', `select id from "Case" where reference='${ref}'`])
+  const id = execFileSync('psql', ['-d', 'dentacarve_dev', '-Atc', `select id from "Case" where reference='${ref}'`])
     .toString()
     .trim();
   if (!id) throw new Error(`No case ${ref}`);
@@ -42,7 +42,7 @@ function caseId(ref: string): string {
 function paymentId(where: string): string {
   return execFileSync('psql', [
     '-d',
-    'dentaforge_dev',
+    'dentacarve_dev',
     '-Atc',
     `select p.id from "Payment" p join "Membership" m on m."organizationId"=p."organizationId" join "UserIdentifier" u on u."userId"=m."userId" where u.value='${EMAIL.paygo}' and ${where} order by p."createdAt" desc limit 1`,
   ])
@@ -94,21 +94,21 @@ const DENTIST: Spec[] = [
   { id: 'home', section: 'Getting around', title: 'Home (dashboard)', who: 'dentist', path: '/app', withMenu: true },
   { id: 'new-order', section: 'Ordering a design', title: 'New order', who: 'dentist', path: '/app/new' },
   { id: 'cases', section: 'Your cases', title: 'Cases list', who: 'dentist', path: '/app/cases' },
-  { id: 'case-draft', section: 'Your cases', title: 'Case: draft (not sent yet)', who: 'dentist', path: () => `/app/cases/${caseId('DF-10169')}` },
-  { id: 'case-in-design', section: 'Your cases', title: 'Case: in design', who: 'dentist', path: () => `/app/cases/${caseId('DF-10174')}` },
-  { id: 'case-on-hold', section: 'Your cases', title: 'Case: designer needs information', who: 'dentist', path: () => `/app/cases/${caseId('DF-10128')}` },
-  { id: 'case-preview', section: 'Checking and approving', title: 'Case: design ready to check', who: 'dentist', path: () => `/app/cases/${caseId('DF-10173')}` },
-  { id: 'case-review', section: 'Checking and approving', title: '3D review page', who: 'dentist', path: () => `/app/cases/${caseId('DF-10173')}/review` },
+  { id: 'case-draft', section: 'Your cases', title: 'Case: draft (not sent yet)', who: 'dentist', path: () => `/app/cases/${caseId('DC-10169')}` },
+  { id: 'case-in-design', section: 'Your cases', title: 'Case: in design', who: 'dentist', path: () => `/app/cases/${caseId('DC-10174')}` },
+  { id: 'case-on-hold', section: 'Your cases', title: 'Case: designer needs information', who: 'dentist', path: () => `/app/cases/${caseId('DC-10128')}` },
+  { id: 'case-preview', section: 'Checking and approving', title: 'Case: design ready to check', who: 'dentist', path: () => `/app/cases/${caseId('DC-10173')}` },
+  { id: 'case-review', section: 'Checking and approving', title: '3D review page', who: 'dentist', path: () => `/app/cases/${caseId('DC-10173')}/review` },
   {
     id: 'case-review-changes',
     section: 'Checking and approving',
     title: '3D review: asking for changes',
     who: 'dentist',
-    path: () => `/app/cases/${caseId('DF-10173')}/review`,
+    path: () => `/app/cases/${caseId('DC-10173')}/review`,
     open: click(/Request changes/i),
     viewport: true,
   },
-  { id: 'case-revision', section: 'Your cases', title: 'Case: changes requested', who: 'dentist', path: () => `/app/cases/${caseId('DF-10139')}` },
+  { id: 'case-revision', section: 'Your cases', title: 'Case: changes requested', who: 'dentist', path: () => `/app/cases/${caseId('DC-10139')}` },
   { id: 'case-pay', section: 'Paying', title: 'Case: waiting for payment', who: 'paygo', path: () => `/app/cases/${caseId('PAYGO-AWAITING-PAYMENT')}` },
   { id: 'pay', section: 'Paying', title: 'Payment page', who: 'paygo', path: () => `/app/cases/${caseId('PAYGO-AWAITING-PAYMENT')}/pay` },
   {
@@ -125,9 +125,9 @@ const DENTIST: Spec[] = [
     who: 'paygo',
     path: () => `/app/payments/${paymentId(`p.method='bank_transfer'`)}/bank-transfer`,
   },
-  { id: 'case-files', section: 'Downloading files', title: 'Case: paid, files ready', who: 'dentist', path: () => `/app/cases/${caseId('DF-10161')}` },
+  { id: 'case-files', section: 'Downloading files', title: 'Case: paid, files ready', who: 'dentist', path: () => `/app/cases/${caseId('DC-10161')}` },
   { id: 'case-completed', section: 'Downloading files', title: 'Case: completed', who: 'dentist', path: () => `/app/cases/${caseId('DEMO-COMPLETED')}` },
-  { id: 'case-cancelled', section: 'Your cases', title: 'Case: cancelled', who: 'dentist', path: () => `/app/cases/${caseId('DF-10127')}` },
+  { id: 'case-cancelled', section: 'Your cases', title: 'Case: cancelled', who: 'dentist', path: () => `/app/cases/${caseId('DC-10127')}` },
   { id: 'scanners', section: 'Scanners', title: 'Connected scanners', who: 'dentist', path: '/app/scanners' },
   { id: 'billing', section: 'Plan, credits and bills', title: 'Plan and credits', who: 'dentist', path: '/app/billing' },
   { id: 'statements', section: 'Plan, credits and bills', title: 'Monthly statements', who: 'dentist', path: '/app/billing/statements' },
@@ -138,13 +138,13 @@ const DENTIST: Spec[] = [
 
 const DESIGNER: Spec[] = [
   { id: 'queue', section: 'Getting around', title: 'My queue (designer home)', who: 'designer', path: '/designer', withMenu: true, tabs: true },
-  { id: 'case-assigned', section: 'Working on a case', title: 'Case workbench: new case for you', who: 'designer', path: () => `/designer/cases/${caseId('DF-10122')}` },
-  { id: 'case-in-design', section: 'Working on a case', title: 'Case workbench: designing', who: 'designer', path: () => `/designer/cases/${caseId('DF-10174')}` },
-  { id: 'case-revision', section: 'Working on a case', title: 'Case workbench: dentist asked for changes', who: 'designer', path: () => `/designer/cases/${caseId('DF-10139')}` },
-  { id: 'case-on-hold', section: 'Working on a case', title: 'Case workbench: waiting for the dentist', who: 'designer', path: () => `/designer/cases/${caseId('DF-10128')}` },
-  { id: 'case-preview', section: 'Working on a case', title: 'Case workbench: sent to the dentist', who: 'designer', path: () => `/designer/cases/${caseId('DF-10173')}` },
+  { id: 'case-assigned', section: 'Working on a case', title: 'Case workbench: new case for you', who: 'designer', path: () => `/designer/cases/${caseId('DC-10122')}` },
+  { id: 'case-in-design', section: 'Working on a case', title: 'Case workbench: designing', who: 'designer', path: () => `/designer/cases/${caseId('DC-10174')}` },
+  { id: 'case-revision', section: 'Working on a case', title: 'Case workbench: dentist asked for changes', who: 'designer', path: () => `/designer/cases/${caseId('DC-10139')}` },
+  { id: 'case-on-hold', section: 'Working on a case', title: 'Case workbench: waiting for the dentist', who: 'designer', path: () => `/designer/cases/${caseId('DC-10128')}` },
+  { id: 'case-preview', section: 'Working on a case', title: 'Case workbench: sent to the dentist', who: 'designer', path: () => `/designer/cases/${caseId('DC-10173')}` },
   { id: 'qc', section: 'Quality check', title: 'Quality check list', who: 'qc', path: '/designer/qc', withMenu: true },
-  { id: 'qc-review', section: 'Quality check', title: 'Quality check of one design', who: 'qc', path: () => `/designer/qc/${caseId('DF-10158')}` },
+  { id: 'qc-review', section: 'Quality check', title: 'Quality check of one design', who: 'qc', path: () => `/designer/qc/${caseId('DC-10158')}` },
   { id: 'earnings', section: 'Earnings', title: 'Earnings', who: 'designer', path: '/designer/earnings', tabs: true },
 ];
 
@@ -162,10 +162,10 @@ const ADMIN: Spec[] = [
   adminPage('overview', 'Getting around', 'Overview (admin home)', '/admin', { withMenu: true }),
   adminPage('monitoring', 'Daily operations', 'Monitoring', '/admin/monitoring'),
   adminPage('cases', 'Daily operations', 'All cases', '/admin/cases'),
-  { id: 'case', section: 'Daily operations', title: 'One case (admin view)', who: 'admin', path: () => `/admin/cases/${caseId('DF-10174')}` },
+  { id: 'case', section: 'Daily operations', title: 'One case (admin view)', who: 'admin', path: () => `/admin/cases/${caseId('DC-10174')}` },
   adminPage('designers', 'Daily operations', 'Designers', '/admin/designers'),
   adminPage('chats', 'Daily operations', 'Chats', '/admin/chats'),
-  { id: 'chat', section: 'Daily operations', title: 'One chat', who: 'admin', path: () => `/admin/chats/${caseId('DF-10174')}` },
+  { id: 'chat', section: 'Daily operations', title: 'One chat', who: 'admin', path: () => `/admin/chats/${caseId('DC-10174')}` },
   adminPage('payments', 'Money', 'Payments', '/admin/payments'),
   adminPage('invoices', 'Money', 'Invoices', '/admin/invoices'),
   adminPage('payment-routing', 'Money', 'Payment routing', '/admin/payment-routing'),

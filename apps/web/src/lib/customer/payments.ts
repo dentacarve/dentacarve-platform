@@ -91,7 +91,7 @@ export async function openRazorpay(
       description,
       prefill: { name: me?.name ?? undefined, email, contact: phone },
       notes: { paymentId: p.id },
-      theme: { color: palette.forest700, backdrop_color: palette.forest950 },
+      theme: { color: palette.teal700, backdrop_color: palette.teal950 },
       retry: { enabled: true },
       handler: (r: Record<string, string>) => finish({ kind: 'success', payload: r }),
       modal: {

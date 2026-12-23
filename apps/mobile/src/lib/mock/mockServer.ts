@@ -671,7 +671,7 @@ async function route(method: string, path: string, query: Query, body: any): Pro
   if (path === '/v1/cases' && method === 'POST') {
     const b = body as CreateCaseRequest;
     d.seq += 1;
-    const ref = `DF-${d.seq}`;
+    const ref = `DC-${d.seq}`;
     const org = d.orgs.find((o) => o.id === b.organizationId) ?? d.orgs[0];
     const quote = quoteFor(d, {
       organizationId: b.organizationId,
@@ -717,7 +717,7 @@ async function route(method: string, path: string, query: Query, body: any): Pro
   if (path === '/v1/cases/intake' && method === 'POST') {
     const b = (body ?? {}) as { organizationId?: string; intakeNote?: string };
     d.seq += 1;
-    const ref = `DF-${d.seq}`;
+    const ref = `DC-${d.seq}`;
     const org = d.orgs.find((o) => o.id === b.organizationId) ?? d.orgs[0];
     const c: MockCase = {
       ...detailDefaults({
@@ -996,7 +996,7 @@ async function route(method: string, path: string, query: Query, body: any): Pro
         accountNumber: '000000000000',
         bankName: 'Sample Bank',
         ...(p.currency === 'INR'
-          ? { ifsc: 'SMPL0000001', upiId: 'dentaforge@sample' }
+          ? { ifsc: 'SMPL0000001', upiId: 'dentacarve@sample' }
           : { swift: 'SMPLINBB' }),
         notes: 'SAMPLE DETAILS — demo mode.',
         reference: p.id,

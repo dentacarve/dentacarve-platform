@@ -159,10 +159,10 @@ export const EnvSchema = z
     ),
     /** HMAC secret for MOCK / generic webhook + email-in signatures (>= 16 chars). Dev fallback derived. */
     SCANNER_WEBHOOK_SECRET: optionalString,
-    /** Domain of the inbound email address shown for email-in (e.g. in.dentaforge.com). */
+    /** Domain of the inbound email address shown for email-in (e.g. in.dentacarve.com). */
     SCANNER_EMAIL_IN_DOMAIN: z.preprocess(
       (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
-      z.string().default('in.dentaforge.local'),
+      z.string().default('in.dentacarve.local'),
     ),
     /** Partner OAuth clients (blank until the vendor partner agreement is signed). */
     THREESHAPE_CLIENT_ID: optionalString,

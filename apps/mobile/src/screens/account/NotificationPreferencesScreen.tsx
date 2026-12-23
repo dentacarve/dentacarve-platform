@@ -141,7 +141,7 @@ function PrefRow({
         value={value}
         onValueChange={onChange}
         disabled={disabled}
-        trackColor={{ true: palette.lime500, false: color.border }}
+        trackColor={{ true: palette.teal600, false: color.border }}
         thumbColor={color.surfaceRaised}
         accessibilityLabel={title}
       />

@@ -281,7 +281,7 @@ suite('admin (e2e)', () => {
         latestVersionName: '1.2.0',
         latestIsLive: true,
         minSupportedBuild: 15,
-        storeUrl: 'https://play.google.com/store/apps/details?id=dentaforge',
+        storeUrl: 'https://play.google.com/store/apps/details?id=dentacarve',
       })
       .expect(200);
     const vc = (build: number) =>

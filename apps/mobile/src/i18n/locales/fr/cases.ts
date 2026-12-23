@@ -137,9 +137,12 @@ export const cases: Messages['cases'] = {
     approveCredits: 'Approuver · crédits : {{credits}}',
     approveHint: 'Approuve cette conception et ouvre le paiement',
     confirmTitle: 'Approuver cette conception ?',
-    confirmCredits: 'Crédits utilisés sur votre forfait : {{credits}}. Vous pourrez ensuite télécharger les fichiers.',
-    confirmAmount: 'Vous payez ensuite {{amount}}. Les fichiers sont téléchargeables une fois le paiement effectué.',
-    confirmPlain: 'Vous payez ensuite ce cas. Les fichiers sont téléchargeables une fois le paiement effectué.',
+    confirmCredits:
+      'Crédits utilisés sur votre forfait : {{credits}}. Vous pourrez ensuite télécharger les fichiers.',
+    confirmAmount:
+      'Vous payez ensuite {{amount}}. Les fichiers sont téléchargeables une fois le paiement effectué.',
+    confirmPlain:
+      'Vous payez ensuite ce cas. Les fichiers sont téléchargeables une fois le paiement effectué.',
     confirmOk: 'Approuver',
   },
   request: {

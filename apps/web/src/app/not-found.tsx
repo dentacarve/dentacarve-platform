@@ -24,15 +24,15 @@ export default async function NotFound() {
   const t = m.site.notFound;
   return (
     <div className="flex min-h-dvh flex-col bg-ground text-ink">
-      <header className="bg-forest-950">
+      <header className="bg-ground">
         <div className="mx-auto max-w-6xl px-6 py-4">
           <Link href="/" className="no-underline" aria-label={t.home}>
-            <Brand />
+            <Brand tone="light" />
           </Link>
         </div>
       </header>
       <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-6 py-16">
-        <p className="text-label font-semibold tracking-[0.08em] text-forest-700 uppercase">
+        <p className="text-label font-semibold tracking-[0.08em] text-teal-700 uppercase">
           {t.eyebrow}
         </p>
         <h1 className="mt-2 font-heading text-h-1 font-bold">{t.title}</h1>
@@ -42,7 +42,7 @@ export default async function NotFound() {
             <li key={l.href}>
               <Link
                 href={l.href}
-                className="block rounded-card border border-border bg-surface-raised px-4 py-3 font-semibold text-ink no-underline shadow-card-soft hover:border-forest-700 hover:text-ink"
+                className="block rounded-card bg-surface px-4 py-3 font-semibold text-ink no-underline hover:bg-mint-200 hover:text-ink"
               >
                 {t.links[l.key]}
               </Link>

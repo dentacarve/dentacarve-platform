@@ -74,7 +74,7 @@ export function PushDashboard() {
         <StatCard
           label="Broadcasts · 30 days"
           value={s?.campaigns30d ?? '—'}
-          badge={s?.scheduled ? <Badge tone="lime">{s.scheduled} scheduled</Badge> : undefined}
+          badge={s?.scheduled ? <Badge tone="mint">{s.scheduled} scheduled</Badge> : undefined}
         />
         <StatCard
           label="Stale devices"

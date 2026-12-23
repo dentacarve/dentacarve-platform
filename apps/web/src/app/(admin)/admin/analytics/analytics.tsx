@@ -26,7 +26,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { AXIS, GRID, SERIES, TOOLTIP } from '@/components/charts/theme';
+import { AXIS, GRID, SERIES, TOOLTIP, LEGEND } from '@/components/charts/theme';
 import { PageHeader } from '@/components/shell/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -245,7 +245,7 @@ function FunnelCard({ data }: { data: AnalyticsOverview }) {
                   {i + 1}. {s.label}
                 </span>
                 <span className="flex items-baseline gap-2 text-small tabular-nums">
-                  <span className="font-heading font-semibold text-ink">{num(s.count)}</span>
+                  <span className="font-heading font-semibold text-primary">{num(s.count)}</span>
                   {i > 0 ? (
                     <>
                       <span className="text-ink-muted">{pctLabel(s.ratePct)} of visitors</span>
@@ -259,7 +259,7 @@ function FunnelCard({ data }: { data: AnalyticsOverview }) {
               <div className="h-7 w-full overflow-hidden rounded-pill bg-ground">
                 <div
                   className={
-                    i === 0 ? 'h-full rounded-pill bg-forest-700' : 'h-full rounded-pill bg-pill'
+                    i === 0 ? 'h-full rounded-pill bg-teal-700' : 'h-full rounded-pill bg-pill'
                   }
                   style={{ width: `${Math.max(s.count > 0 ? 2 : 0, (s.count / max) * 100)}%` }}
                   role="meter"
@@ -303,7 +303,7 @@ function TrendCard({ data }: { data: AnalyticsOverview }) {
             <YAxis yAxisId="left" {...AXIS} width={44} allowDecimals={false} />
             <YAxis yAxisId="right" orientation="right" {...AXIS} width={36} allowDecimals={false} />
             <Tooltip {...TOOLTIP} />
-            <Legend wrapperStyle={{ fontSize: 12 }} />
+            <Legend {...LEGEND} />
             {TREND.map((s, i) => (
               <Line
                 key={s.key}
@@ -370,7 +370,7 @@ function AcquisitionBody({ data }: { data: AnalyticsAcquisition }) {
                   <XAxis type="number" {...AXIS} allowDecimals={false} />
                   <YAxis type="category" dataKey="source" {...AXIS} width={96} />
                   <Tooltip {...TOOLTIP} />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Legend {...LEGEND} />
                   <Bar dataKey="first" name="First touch" fill={SERIES[0]} radius={[0, 6, 6, 0]} />
                   <Bar dataKey="last" name="Last touch" fill={SERIES[1]} radius={[0, 6, 6, 0]} />
                 </BarChart>

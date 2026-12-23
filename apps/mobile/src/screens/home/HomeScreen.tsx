@@ -17,7 +17,7 @@ import {
 import { Button, Card, Chip, GradientHeader, Logo, Text } from '../../components/ui';
 import { api } from '../../lib/api';
 import { useAuth } from '../../providers/AuthProvider';
-import { alpha, color, palette, radius, spacing } from '../../theme';
+import { alpha, color, radius, spacing } from '../../theme';
 import {
   caseTypeNames,
   faqs,
@@ -84,7 +84,7 @@ export function HomeScreen() {
       style={styles.root}
       contentContainerStyle={{ paddingBottom: insets.bottom + spacing[8] }}
     >
-      <GradientHeader bottomPad={64} secondBlob style={{ gap: spacing[5] }}>
+      <GradientHeader bottomPad={spacing[8]} style={{ gap: spacing[5] }}>
         <View style={styles.headRow}>
           <Logo />
           {!signedIn ? (
@@ -94,8 +94,8 @@ export function HomeScreen() {
               accessibilityRole="button"
               accessibilityLabel={t('home.signIn')}
             >
-              <LogIn size={16} color={color.onDark} />
-              <Text variant="small" weight="700" color={color.onDark}>
+              <LogIn size={16} color={color.onHero} />
+              <Text variant="small" weight="700" color={color.onHero}>
                 {t('home.signIn')}
               </Text>
             </Pressable>
@@ -103,20 +103,20 @@ export function HomeScreen() {
         </View>
         <View style={{ gap: spacing[3] }}>
           <View style={styles.kicker}>
-            <Text variant="caption" weight="700" color={palette.lime400}>
+            <Text variant="caption" weight="700" color={color.link}>
               {t('home.kicker')}
             </Text>
           </View>
           <Text
             variant="h1"
             weight="700"
-            color={color.onDark}
+            color={color.onHero}
             style={styles.heroTitle}
             accessibilityRole="header"
           >
             {t('home.heroTitle')}
           </Text>
-          <Text variant="body" color={color.onDark}>
+          <Text variant="body" color={color.onHero}>
             {t('home.heroBody')}
           </Text>
         </View>
@@ -124,7 +124,7 @@ export function HomeScreen() {
           <Button label={primaryCta.label} onPress={primaryCta.onPress} testID="home-cta" />
           <Button
             label={signedIn ? t('home.goToCases') : t('home.seeHow')}
-            variant="ghostOnDark"
+            variant="warm"
             onPress={() =>
               signedIn
                 ? nav.navigate('Main', { screen: 'Cases' })
@@ -318,15 +318,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[4],
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: alpha(color.onDark, 0.35),
-    backgroundColor: alpha(color.onDark, 0.08),
+    borderColor: alpha(color.onHero, 0.35),
+    backgroundColor: alpha(color.onHero, 0.08),
   },
   kicker: {
     alignSelf: 'flex-start',
     paddingHorizontal: spacing[3],
     paddingVertical: 4,
     borderRadius: radius.pill,
-    backgroundColor: alpha(palette.lime400, 0.14),
+    backgroundColor: color.surfaceRaised,
   },
   heroTitle: { fontSize: 34, lineHeight: 40 },
   body: { paddingHorizontal: spacing[4], gap: spacing[8], paddingTop: spacing[2] },
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: palette.lime400,
+    backgroundColor: color.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },

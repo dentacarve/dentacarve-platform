@@ -19,7 +19,7 @@ local.properties
 .kotlin/
 *.keystore
 !debug.keystore
-# Signing material never lives in the repo (upload key: ~/.dentaforge-signing or CI secrets)
+# Signing material never lives in the repo (upload key: ~/.dentacarve-signing or CI secrets)
 *.jks
 *.p8
 *.p12
@@ -30,7 +30,7 @@ android/keystore.properties
 
 # Firebase config — real files come from the Firebase console, never git
 android/app/google-services.json
-ios/DentaForge/GoogleService-Info.plist
+ios/DentaCarve/GoogleService-Info.plist
 
 # fastlane
 **/fastlane/report.xml

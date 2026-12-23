@@ -151,7 +151,7 @@ export function BundleUploader({
           void add([...e.dataTransfer.files]);
         }}
       >
-        <FileUp className="mx-auto mb-1 size-5 text-forest-700" aria-hidden />
+        <FileUp className="mx-auto mb-1 size-5 text-teal-700" aria-hidden />
         <p className="text-small font-semibold">{t.dropTitle}</p>
         <p className="text-caption text-ink-muted">{t.dropHint}</p>
         <input
@@ -193,7 +193,7 @@ export function BundleUploader({
           </span>
         </div>
       ) : check.found.length ? (
-        <p className="text-caption text-forest-700">
+        <p className="text-caption text-teal-700">
           <Check className="me-1 inline size-3.5" aria-hidden />
           {fmt(t.teethMatch, { teeth: check.found.join(', ') })}
         </p>
@@ -206,7 +206,7 @@ export function BundleUploader({
             return (
               <li key={r.key} className="py-2">
                 <div className="flex items-center gap-2">
-                  <Badge tone={r.kind ? 'lime' : 'outline'}>{dz.workbench.parts[r.part]}</Badge>
+                  <Badge tone={r.kind ? 'mint' : 'outline'}>{dz.workbench.parts[r.part]}</Badge>
                   {r.teeth.length ? (
                     <span className="text-caption font-semibold">{r.teeth.join(', ')}</span>
                   ) : null}
@@ -214,7 +214,7 @@ export function BundleUploader({
                     {r.name} · {bytes(r.file.size)}
                   </span>
                   {r.fileId ? (
-                    <Check className="size-4 text-forest-700" aria-label={t.uploaded} />
+                    <Check className="size-4 text-teal-700" aria-label={t.uploaded} />
                   ) : null}
                   <Button
                     variant="ghost"

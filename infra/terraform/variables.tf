@@ -13,7 +13,7 @@ variable "environment" {
 }
 
 variable "domain" {
-  description = "Apex domain, e.g. dentaforge.com. api.<domain> points at the ALB at cut-over."
+  description = "Apex domain, e.g. dentacarve.com. api.<domain> points at the ALB at cut-over."
   type        = string
 }
 
@@ -83,7 +83,7 @@ variable "cors_origins" {
 }
 
 variable "email_from" {
-  description = "From address on a domain verified in SES, e.g. DentaCarve <no-reply@dentaforge.com>."
+  description = "From address on a domain verified in SES, e.g. DentaCarve <no-reply@dentacarve.com>."
   type        = string
 }
 

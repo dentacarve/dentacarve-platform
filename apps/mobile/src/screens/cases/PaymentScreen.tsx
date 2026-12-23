@@ -1,20 +1,6 @@
-import { useCallback, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Platform,
-  Pressable,
-  StatusBar,
-  StyleSheet,
-  View,
-} from 'react-native';
-import {
-  type RouteProp,
-  StackActions,
-  useFocusEffect,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
+import { useState } from 'react';
+import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { type RouteProp, StackActions, useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { CircleCheck, CreditCard, Hourglass, Landmark, Sparkles, X } from 'lucide-react-native';
@@ -80,16 +66,6 @@ export function PaymentScreen() {
   const nav = useNavigation();
   const insets = useSafeAreaInsets();
   const { t } = useI18n();
-  // Android shows this modal full-screen on a light surface: dark status-bar
-  // icons while focused (same pattern as PaymentStatusScreen). iOS keeps the
-  // light icons over the dark screen behind the page sheet.
-  useFocusEffect(
-    useCallback(() => {
-      if (Platform.OS !== 'android') return undefined;
-      StatusBar.setBarStyle('dark-content', true);
-      return () => StatusBar.setBarStyle('light-content', true);
-    }, []),
-  );
   const { state } = useAuth();
   const { data: c, isLoading } = useCase(params.caseId);
   const invalidate = useInvalidateCase();
@@ -288,7 +264,7 @@ export function PaymentScreen() {
       ]}
     >
       <View style={styles.head}>
-        <Text variant="h2" accessibilityRole="header">
+        <Text variant="h2" accessibilityRole="header" style={styles.headTitle}>
           {opts && !opts.coveredByCredits && !opts.paid && !opts.verifying && !opts.methods.length
             ? t('payments.pay.notReadyTitle')
             : copy.title}
@@ -297,7 +273,7 @@ export function PaymentScreen() {
           icon={<X size={20} color={color.ink} />}
           label={t('common.actions.close')}
           onPress={() => nav.goBack()}
-          onDark={false}
+          onHeader={false}
         />
       </View>
 
@@ -355,17 +331,17 @@ export function PaymentScreen() {
         </View>
       ) : (
         <>
-          <Card dark style={{ gap: spacing[2] }}>
+          <Card tone="warm" style={{ gap: spacing[2] }}>
             <View style={styles.between}>
-              <Text variant="small" color={color.onDarkMutedGradient}>
+              <Text variant="small" color={color.onWarm}>
                 {c.reference}
               </Text>
               {copy.testMode ? <Chip label={t('payments.testModeChip')} tone="rush" /> : null}
             </View>
-            <Text variant="h1" color={color.onDark} tabular>
+            <Text variant="h1" color={color.onWarm} tabular>
               {amount}
             </Text>
-            <Text variant="small" color={color.onDarkMutedGradient}>
+            <Text variant="small" color={color.onWarm}>
               {copy.note}
             </Text>
           </Card>
@@ -387,7 +363,7 @@ export function PaymentScreen() {
                     style={[styles.method, on && styles.methodOn]}
                     testID={`method-${key}`}
                   >
-                    <Icon size={20} color={on ? palette.forest700 : color.inkMuted} />
+                    <Icon size={20} color={on ? palette.teal700 : color.inkMuted} />
                     <View style={{ flex: 1, gap: 2 }}>
                       <Text variant="body" weight="600">
                         {label}
@@ -421,7 +397,14 @@ export function PaymentScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: color.bg, padding: spacing[5], gap: spacing[4] },
-  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  head: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: spacing[3],
+  },
+  // Long titles wrap instead of pushing the close button off the screen.
+  headTitle: { flex: 1 },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   method: {
     minHeight: HIT + 24,

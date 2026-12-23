@@ -252,7 +252,7 @@ export async function demoPhoto(c: WebCtx, caption: string): Promise<Buffer> {
       g.closePath();
       g.fill();
     }
-    g.strokeStyle = '#B8E655';
+    g.strokeStyle = '#E8B04B';
     g.lineWidth = 5;
     g.beginPath();
     g.arc(320, 215, 78, 0, Math.PI * 2);

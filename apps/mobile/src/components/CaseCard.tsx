@@ -65,10 +65,10 @@ export function CaseCard({
         <Chip label={status} tone={statusTone(item.status)} />
         {review ? (
           <View style={styles.cta}>
-            <Text variant="small" weight="700" color={palette.lime300}>
+            <Text variant="small" weight="700" color={palette.aqua300}>
               {t('cases.card.reviewNow')}
             </Text>
-            <ArrowRight size={16} color={palette.lime300} strokeWidth={2.4} style={flipX()} />
+            <ArrowRight size={16} color={palette.aqua300} strokeWidth={2.4} style={flipX()} />
           </View>
         ) : sla.tone === 'warning' || sla.tone === 'danger' ? (
           <Chip label={sla.label} tone={sla.tone} />

@@ -542,7 +542,7 @@ model Order {
 
 model Case {
   id                   String             @id @default(cuid())
-  /// Human reference, e.g. DF-24812
+  /// Human reference, e.g. DC-24812
   reference            String             @unique
   orderId              String
   order                Order              @relation(fields: [orderId], references: [id])

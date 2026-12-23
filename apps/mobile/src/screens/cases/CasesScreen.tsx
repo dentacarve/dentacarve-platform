@@ -11,7 +11,7 @@ import { useCaseTypeNames } from '../../hooks/useCaseTypeNames';
 import { useNow } from '../../hooks/useNow';
 import { caseMatchesFilter, type CaseFilter } from '../../lib/format';
 import { useAuth } from '../../providers/AuthProvider';
-import { alpha, color, palette, radius, spacing } from '../../theme';
+import { color, radius, spacing } from '../../theme';
 import { usePullRefresh } from '../../hooks/usePullRefresh';
 import { flipX, useI18n } from '../../i18n';
 
@@ -45,7 +45,7 @@ export function CasesScreen() {
           <Text
             variant="h2"
             weight="700"
-            color={color.onDark}
+            color={color.onHero}
             style={{ fontSize: 30, lineHeight: 36 }}
             accessibilityRole="header"
           >
@@ -53,7 +53,7 @@ export function CasesScreen() {
           </Text>
           <Text
             variant="caption"
-            color={color.onDarkMuted}
+            color={color.onHeroMuted}
             numberOfLines={1}
             style={{ flexShrink: 1, marginStart: spacing[3] }}
           >
@@ -183,13 +183,13 @@ function Stat({ label, value, highlight }: { label: string; value: number; highl
       <Text
         variant="h3"
         weight="700"
-        color={highlight ? palette.lime400 : color.onDark}
+        color={color.onHero}
         tabular
         style={{ fontSize: 22, lineHeight: 26 }}
       >
         {value}
       </Text>
-      <Text variant="caption" color={color.onDarkMuted} numberOfLines={1} style={{ fontSize: 11 }}>
+      <Text variant="caption" color={color.onHeroMuted} numberOfLines={1} style={{ fontSize: 11 }}>
         {label}
       </Text>
     </View>
@@ -207,12 +207,12 @@ function Callout({ callout, onPress }: { callout: ActionCallout; onPress: () => 
       style={({ pressed }) => [styles.callout, { opacity: pressed ? 0.9 : 1 }]}
     >
       <View style={styles.calloutIcon}>
-        <Icon size={18} color={palette.forest800} />
+        <Icon size={18} color={color.primary} />
       </View>
       <Text variant="small" weight="700" style={{ flex: 1 }}>
         {callout.text}
       </Text>
-      <ChevronRight size={18} color={palette.forest800} style={flipX()} />
+      <ChevronRight size={18} color={color.primary} style={flipX()} />
     </Pressable>
   );
 }
@@ -224,11 +224,11 @@ const styles = StyleSheet.create({
     paddingVertical: spacing[2],
     paddingHorizontal: spacing[2],
     borderRadius: radius.card,
-    backgroundColor: alpha(color.onDark, 0.08),
+    backgroundColor: color.surfaceRaised,
     borderWidth: 1,
-    borderColor: alpha(color.onDark, 0.14),
+    borderColor: color.surfaceRaised,
   },
-  statHot: { borderColor: alpha(palette.lime400, 0.6) },
+  statHot: { backgroundColor: color.warmSoft, borderColor: color.warmSoft },
   dash: { gap: 10, marginBottom: spacing[1] },
   planCard: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingVertical: 12 },
   callout: {
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: alpha(palette.lime400, 0.5),
+    backgroundColor: color.surfaceRaised,
     alignItems: 'center',
     justifyContent: 'center',
   },

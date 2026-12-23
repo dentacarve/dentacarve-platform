@@ -155,7 +155,7 @@ export const articles: HelpArticle[] = [
       },
       {
         id: 'search',
-        say: 'Type the case ID in “Search”, for example DF-24790.',
+        say: 'Type the case ID in “Search”, for example DC-24790.',
       },
       {
         id: 'filters',

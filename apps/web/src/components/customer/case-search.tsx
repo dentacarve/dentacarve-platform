@@ -31,7 +31,7 @@ export function CaseSearch({ initial = '' }: { initial?: string }) {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder={label}
-        className="h-10 w-full rounded-pill border border-transparent bg-surface-raised ps-10 pe-4 text-small text-ink placeholder:text-ink-muted focus:border-focus-border focus:shadow-focus focus:outline-none"
+        className="h-10 w-full rounded-pill border border-border bg-surface-raised ps-10 pe-4 text-small text-ink placeholder:text-ink-muted focus:border-focus-border focus:shadow-focus focus:outline-none"
       />
     </form>
   );

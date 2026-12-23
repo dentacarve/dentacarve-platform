@@ -14,7 +14,7 @@ const flow: WebFlow = adminFlow({
   start: '/admin',
   async prepare() {
     // Reuse a demo case left in Intake review by an earlier (failed) take.
-    const left = sql(`select id||'|'||reference from "Case" where status='INTAKE_REVIEW' and reference like 'DF-%' order by "createdAt" desc limit 1`);
+    const left = sql(`select id||'|'||reference from "Case" where status='INTAKE_REVIEW' and reference like 'DC-%' order by "createdAt" desc limit 1`);
     if (left) {
       const [id, ref] = left.split('|');
       return { ref: ref!, id: id! };

@@ -61,11 +61,11 @@ export function CaseAdmin({ id }: { id: string }) {
           <>
             <StubBadge show={q.data.source === 'stub'} className="bg-warning-bg" />
             {canAssign ? (
-              <Button variant="onDark" onClick={() => setReassign(true)}>
+              <Button variant="secondary" onClick={() => setReassign(true)}>
                 <UserCog className="size-4" aria-hidden /> Reassign
               </Button>
             ) : null}
-            <Button variant="onDark" onClick={() => setForce(true)}>
+            <Button variant="secondary" onClick={() => setForce(true)}>
               <ArrowRightLeft className="size-4" aria-hidden /> Force transition
             </Button>
           </>

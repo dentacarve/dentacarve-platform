@@ -103,7 +103,7 @@ function Loaded({ c, now }: { c: CaseDetail; now: number }) {
           <span className="flex flex-wrap items-center gap-3">
             {c.reference} · {L.caseType(c.caseTypeCode, c.caseTypeName)}{' '}
             {c.teeth.length ? L.teethShort(c.teeth) : ''}
-            {c.tierCode === 'RUSH' ? <Badge tone="limeStrong">{L.tier('RUSH')}</Badge> : null}
+            {c.tierCode === 'RUSH' ? <Badge tone="rush">{L.tier('RUSH')}</Badge> : null}
             <CaseStatusBadge status={c.status} label={c.statusLabel} />
             <IntakeBadge channel={c.intakeChannel} />
           </span>
@@ -254,7 +254,7 @@ function NextStep({ c }: { c: CaseDetail }) {
   if (c.status === 'PREVIEW_READY' && latest)
     return (
       <section className="flex flex-wrap items-center gap-4 rounded-card-lg bg-dark-card p-6 text-on-dark shadow-card">
-        <span className="flex size-11 items-center justify-center rounded-pill bg-lime-400 text-ink">
+        <span className="flex size-11 items-center justify-center rounded-pill bg-teal-600 text-on-accent">
           <Eye className="size-5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
@@ -291,7 +291,7 @@ function NextStep({ c }: { c: CaseDetail }) {
       <Card className="flex flex-wrap items-center gap-4">
         <Hourglass className="size-6 text-warning-icon" aria-hidden />
         <div className="min-w-0 flex-1">
-          <h2 className="font-heading text-h-3 font-semibold text-ink">{d.verifyingTitle}</h2>
+          <h2 className="font-heading text-h-3 font-semibold text-primary">{d.verifyingTitle}</h2>
           <p className="text-small text-ink-muted">{d.verifyingBody}</p>
         </div>
         {c.openPayment ? (
@@ -315,7 +315,7 @@ function NextStep({ c }: { c: CaseDetail }) {
     return (
       <Card className="flex flex-wrap items-center gap-4">
         <div className="min-w-0 flex-1">
-          <h2 className="font-heading text-h-3 font-semibold text-ink">{d.draftTitle}</h2>
+          <h2 className="font-heading text-h-3 font-semibold text-primary">{d.draftTitle}</h2>
           <p className="text-small text-ink-muted">{d.draftBody}</p>
         </div>
         <Link
@@ -385,7 +385,7 @@ function FinalFiles({ c }: { c: CaseDetail }) {
                     toast.error(errorMessage(e));
                   }
                 }}
-                className="flex w-full items-center gap-3 rounded-card border border-border bg-surface-raised p-3.5 text-start hover:bg-lime-200"
+                className="flex w-full items-center gap-3 rounded-card border border-border bg-surface-raised p-3.5 text-start hover:bg-mint-200"
                 aria-label={fmt(d.downloadFile, {
                   name: f.displayName,
                   size: formatFileSize(f.sizeBytes),
@@ -398,7 +398,7 @@ function FinalFiles({ c }: { c: CaseDetail }) {
                   </span>
                   <span className="text-caption text-ink-muted">{formatFileSize(f.sizeBytes)}</span>
                 </span>
-                <Download className="size-4 text-forest-700" aria-hidden />
+                <Download className="size-4 text-teal-700" aria-hidden />
               </button>
             </li>
           ))}
@@ -598,7 +598,7 @@ function Note({
 }) {
   const f = useFormat();
   return (
-    <li className={cn('rounded-md p-3', mine ? 'bg-lime-200/60' : 'bg-card')}>
+    <li className={cn('rounded-md p-3', mine ? 'bg-mint-200/60' : 'bg-card')}>
       <p className="text-caption font-bold text-success">
         {author}
         {at ? <span className="font-normal text-ink-muted"> · {f.dateTime(at)}</span> : null}

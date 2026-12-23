@@ -1,8 +1,8 @@
 {
-  "name": "DentaForge",
+  "name": "DentaCarve",
   "expo": {
     "name": "DentaCarve",
-    "slug": "dentaforge",
+    "slug": "dentacarve",
     "runtimeVersion": "1",
     "ios": {
       "bundleIdentifier": "com.dentacarve.app"
@@ -18,6 +18,6 @@
         "expo-channel-name": "production"
       }
     },
-    "scheme": "dentaforge"
+    "scheme": "dentacarve"
   }
 }

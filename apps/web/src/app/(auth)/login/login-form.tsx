@@ -73,7 +73,7 @@ function OtpBoxes({
             if (v.length > 1) onChange(v.slice(0, 6));
             else set(i, v);
           }}
-          className="h-14 w-full min-w-0 rounded-md border border-border bg-surface-raised text-center font-heading text-h-3 font-semibold text-ink focus:border-focus-border focus:shadow-focus focus:outline-none"
+          className="h-14 w-full min-w-0 rounded-md border border-border bg-surface-raised text-center font-heading text-h-3 font-semibold text-primary focus:border-focus-border focus:shadow-focus focus:outline-none"
         />
       ))}
     </div>
@@ -218,7 +218,7 @@ export function LoginForm({
       {!challenge ? (
         <form onSubmit={send} className="flex flex-col gap-5" noValidate>
           <div>
-            <h2 className="font-heading text-h-2 font-bold text-ink">{heading ?? t.heading}</h2>
+            <h2 className="font-heading text-h-2 font-bold text-primary">{heading ?? t.heading}</h2>
             <p className="mt-1 text-small text-ink-muted">
               {intro ?? fmt(t.intro, { brand: SITE.name })}
             </p>
@@ -295,7 +295,7 @@ export function LoginForm({
           className="flex flex-col gap-5"
         >
           <div>
-            <h2 className="font-heading text-h-2 font-bold text-ink">{t.enterCode}</h2>
+            <h2 className="font-heading text-h-2 font-bold text-primary">{t.enterCode}</h2>
             <p className="mt-1 text-small text-ink-muted">
               <Rich
                 text={challenge.channel === 'SMS' ? t.sentBySms : t.sentByEmail}
@@ -313,7 +313,7 @@ export function LoginForm({
             <div
               data-dev-only
               data-dev-code={challenge.devCode}
-              className="flex items-center justify-between gap-3 rounded-md bg-lime-200 px-4 py-2.5 text-small text-ink"
+              className="flex items-center justify-between gap-3 rounded-md bg-mint-200 px-4 py-2.5 text-small text-ink"
             >
               <span className="flex items-center gap-2">
                 <KeyRound className="size-4" aria-hidden /> {t.devCode}{' '}

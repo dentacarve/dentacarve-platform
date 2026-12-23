@@ -4,6 +4,7 @@
  * @dd/api-client (BFF → bearer), with the same query keys and invalidation the
  * mobile app uses (apps/mobile/src/hooks/queries.ts).
  */
+import { fetchAllPages } from '@dd/api-client';
 import type { CaseListQuery } from '@dd/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
@@ -29,7 +30,7 @@ export const qk = {
 export function useCases(query: Partial<CaseListQuery> = {}) {
   return useQuery({
     queryKey: qk.cases(query),
-    queryFn: () => api.cases.list({ limit: 100, ...query }),
+    queryFn: () => fetchAllPages((cursor) => api.cases.list({ limit: 100, ...query, cursor })),
     refetchInterval: 60_000,
   });
 }
@@ -69,7 +70,10 @@ export function usePlans() {
   });
 }
 export function useInvoices() {
-  return useQuery({ queryKey: qk.invoices, queryFn: () => api.billing.invoices({ limit: 50 }) });
+  return useQuery({
+    queryKey: qk.invoices,
+    queryFn: () => fetchAllPages((cursor) => api.billing.invoices({ limit: 100, cursor })),
+  });
 }
 export function useOrgs() {
   return useQuery({ queryKey: qk.orgs, queryFn: () => api.orgs.list(), staleTime: 5 * 60_000 });

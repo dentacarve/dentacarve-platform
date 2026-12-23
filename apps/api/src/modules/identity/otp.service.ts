@@ -152,7 +152,7 @@ export class OtpService {
         const perIp = await this.limiter.hit(
           `ip:${ip}`,
           SEND_IP,
-          limits.sendsPerWindow * 6,
+          Math.max(limits.sendsPerNetwork, limits.sendsPerWindow),
           windowSec,
         );
         if (!perIp.allowed)

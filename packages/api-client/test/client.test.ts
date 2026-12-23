@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, createApiClient, NetworkError } from '../src';
+import { ApiError, createApiClient, isSessionEnded, NetworkError } from '../src';
 
 function json(status: number, body: unknown, headers: Record<string, string> = {}) {
   return new Response(body === undefined ? null : JSON.stringify(body), {
@@ -112,6 +112,25 @@ describe('api-client', () => {
     expect(a).toEqual({ ok: true });
     expect(b).toEqual({ ok: true });
     expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays signed in when the refresh could not reach the server', async () => {
+    const onUnauthorized = vi.fn();
+    const offline = new NetworkError('offline', 'r1');
+    const api = createApiClient({
+      baseUrl: 'https://api.test',
+      getAccessToken: () => 'x',
+      refresh: async () => {
+        throw offline;
+      },
+      onUnauthorized,
+      fetch: (async () => json(401, { error: { code: 'TOKEN_EXPIRED', message: 'no' } })) as never,
+    });
+    await expect(api.me.get()).rejects.toBe(offline);
+    expect(onUnauthorized).not.toHaveBeenCalled();
+    expect(isSessionEnded(offline)).toBe(false);
+    expect(isSessionEnded(new ApiError(503, { code: 'INTERNAL', message: '' }))).toBe(false);
+    expect(isSessionEnded(new ApiError(401, { code: 'UNAUTHENTICATED', message: '' }))).toBe(true);
   });
 
   it('calls onUnauthorized when refresh fails', async () => {

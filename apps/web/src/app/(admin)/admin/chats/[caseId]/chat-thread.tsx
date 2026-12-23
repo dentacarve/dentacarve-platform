@@ -137,7 +137,7 @@ export function ChatThreadView({ caseId }: { caseId: string }) {
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href={`/admin/cases/${caseId}`}
-                className={buttonVariants({ variant: 'onDark', size: 'sm' })}
+                className={buttonVariants({ variant: 'secondary', size: 'sm' })}
               >
                 Open case
               </Link>

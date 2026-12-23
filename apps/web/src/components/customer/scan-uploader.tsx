@@ -184,12 +184,12 @@ export function SlotDropzone({
           onDrop={onDrop}
           className={cn(
             'flex flex-col items-center gap-1.5 rounded-card border-2 border-dashed px-4 py-6 text-center transition-colors',
-            over ? 'border-forest-700 bg-lime-200' : 'border-border bg-card',
+            over ? 'border-teal-700 bg-mint-200' : 'border-border bg-card',
             disabled && 'opacity-60',
           )}
           data-testid={`drop-${slot.code}`}
         >
-          <Upload className="size-6 text-forest-700" aria-hidden />
+          <Upload className="size-6 text-teal-700" aria-hidden />
           <p className="text-small font-semibold text-ink">
             {t.dragOr}{' '}
             <button
@@ -227,7 +227,7 @@ export function SlotDropzone({
         <ul className="flex flex-col gap-2.5" aria-label={fmt(t.filesOf, { slot: slot.label })}>
           {items.map((u) => (
             <li key={u.key} className="flex items-center gap-3">
-              <span className="flex h-6 min-w-10 items-center justify-center rounded-sm bg-lime-200 px-1.5 text-[11px] font-bold text-forest-800 uppercase">
+              <span className="flex h-6 min-w-10 items-center justify-center rounded-sm bg-mint-200 px-1.5 text-[11px] font-bold text-teal-800 uppercase">
                 {u.ext || t.file}
               </span>
               <div className="min-w-0 flex-1">
@@ -269,7 +269,7 @@ export function SlotDropzone({
                   <div
                     className={cn(
                       'h-full rounded-pill transition-[width]',
-                      u.state === 'error' ? 'bg-danger' : 'bg-forest-700',
+                      u.state === 'error' ? 'bg-danger' : 'bg-teal-700',
                     )}
                     style={{ width: `${u.state === 'done' ? 100 : u.progress}%` }}
                   />

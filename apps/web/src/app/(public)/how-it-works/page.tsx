@@ -51,11 +51,8 @@ export default async function HowItWorksPage() {
       >
         <ul className="grid gap-5 sm:grid-cols-2">
           {t.previewFacts.map((f) => (
-            <li
-              key={f.h}
-              className="rounded-card-lg border border-border bg-surface-raised p-6 shadow-card-soft"
-            >
-              <h3 className="font-heading text-h-3 font-semibold">{f.h}</h3>
+            <li key={f.h} className="rounded-card-lg bg-surface p-6">
+              <h3 className="font-heading text-h-3 font-semibold text-primary">{f.h}</h3>
               <p className="mt-2 text-small text-ink-muted">{f.b}</p>
             </li>
           ))}

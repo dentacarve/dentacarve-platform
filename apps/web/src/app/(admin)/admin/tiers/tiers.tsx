@@ -41,7 +41,7 @@ export function Tiers() {
         title="Turnaround tiers"
         actions={
           <Button
-            variant="onDark"
+            variant="secondary"
             onClick={() =>
               setEdit({
                 code: null,

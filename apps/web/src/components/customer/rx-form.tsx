@@ -145,7 +145,7 @@ function renderControl(
                   'h-9 rounded-pill border px-3.5 text-small font-semibold',
                   on
                     ? 'border-primary bg-primary text-on-primary'
-                    : 'border-border bg-surface-raised text-ink hover:bg-lime-200',
+                    : 'border-border bg-surface-raised text-ink hover:bg-mint-200',
                 )}
               >
                 {o.label}

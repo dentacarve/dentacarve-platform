@@ -472,20 +472,20 @@ export function NewOrderScreen() {
     // iOS: the scroll view keeps the focused field above the keyboard itself
     // (padding here shrank the page and pushed the comment box out of view).
     <View style={styles.root}>
-      <GradientHeader bottomPad={48} style={{ gap: spacing[3] }}>
+      <GradientHeader bottomPad={spacing[5]} style={{ gap: spacing[3] }}>
         <View style={styles.headRow}>
-          <Text variant="label" color={color.onDarkMuted}>
+          <Text variant="label" color={color.onHeroMuted}>
             {step === 'done'
               ? t('order.header.newOrder')
               : `${t('order.header.stepOf', { step: index + 1, total: steps.length })}${reference ? ` · ${reference}` : ''}`}
           </Text>
           <IconButton
-            icon={<X size={20} color={color.onDark} />}
+            icon={<X size={20} color={color.onHero} />}
             onPress={close}
             label={t('order.header.closeA11y')}
           />
         </View>
-        <Text variant="h2" weight="700" color={color.onDark} accessibilityRole="header">
+        <Text variant="h2" weight="700" color={color.onHero} accessibilityRole="header">
           {titles[step]}
         </Text>
         {step !== 'done' ? (
@@ -652,8 +652,8 @@ export function NewOrderScreen() {
                         accessibilityLabel={ct.name}
                         style={[styles.typeCard, on && styles.typeOn, on && shadow.cardSoft]}
                       >
-                        <View style={[styles.typeIcon, on && { backgroundColor: palette.lime400 }]}>
-                          <Icon size={20} color={on ? palette.ink : color.primary} />
+                        <View style={[styles.typeIcon, on && { backgroundColor: palette.mint200 }]}>
+                          <Icon size={20} color={color.primary} />
                         </View>
                         <Text
                           variant="small"
@@ -786,7 +786,7 @@ export function NewOrderScreen() {
                       <View style={{ alignItems: 'flex-end', gap: 2 }}>
                         {q ? (
                           <>
-                            <Text variant="h3" color={on ? palette.lime300 : color.ink} tabular>
+                            <Text variant="h3" color={on ? palette.aqua300 : color.ink} tabular>
                               {formatPrice(q.totalMinor, quote.data?.currency ?? null)}
                             </Text>
                             {on && quote.data?.coverage?.coveredByCredits ? (
@@ -794,10 +794,10 @@ export function NewOrderScreen() {
                             ) : null}
                           </>
                         ) : quoteReady ? (
-                          <ActivityIndicator color={on ? palette.lime400 : color.primary} />
+                          <ActivityIndicator color={on ? palette.aqua400 : color.primary} />
                         ) : null}
                         {tier.code === 'RUSH' ? (
-                          <Zap size={16} color={on ? palette.lime400 : color.warningIcon} />
+                          <Zap size={16} color={on ? palette.aqua400 : color.warningIcon} />
                         ) : null}
                       </View>
                     </Pressable>
@@ -891,7 +891,7 @@ export function NewOrderScreen() {
                     </Text>
                     <Text
                       variant="h1"
-                      color={cov?.covered ? palette.lime300 : color.onDark}
+                      color={cov?.covered ? palette.aqua300 : color.onDark}
                       tabular
                       testID="order-total"
                     >
@@ -927,7 +927,7 @@ export function NewOrderScreen() {
           <>
             <Button
               label={t('order.done.backToCases')}
-              variant="ghostOnDark"
+              variant="ghost"
               style={{ flex: 1 }}
               onPress={() => nav.goBack()}
             />
@@ -945,7 +945,7 @@ export function NewOrderScreen() {
             {index > 0 ? (
               <Button
                 label={t('order.buttons.back')}
-                variant="ghostOnDark"
+                variant="ghost"
                 style={{ flex: 1 }}
                 onPress={back}
               />
@@ -992,8 +992,8 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: color.bg },
   headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   dots: { flexDirection: 'row', gap: 6 },
-  dot: { flex: 1, height: 4, borderRadius: 2, backgroundColor: alpha(color.onDark, 0.25) },
-  dotOn: { backgroundColor: palette.lime400 },
+  dot: { flex: 1, height: 4, borderRadius: 2, backgroundColor: alpha(color.onHero, 0.25) },
+  dotOn: { backgroundColor: color.accent },
   body: { paddingHorizontal: spacing[4], paddingBottom: spacing[8], gap: spacing[3] },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   typeCard: {
@@ -1070,8 +1070,8 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: spacing[4],
     paddingTop: 14,
-    backgroundColor: color.surfaceDarkDeep,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    backgroundColor: color.bg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.border,
   },
 });

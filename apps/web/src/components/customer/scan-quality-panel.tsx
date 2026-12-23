@@ -40,8 +40,8 @@ export function useScanQuality(
   });
 }
 
-function scoreTone(f: ScanAnalysisDto): 'forest' | 'warning' | 'danger' {
-  return f.verdict === 'BLOCK' ? 'danger' : f.verdict === 'WARN' ? 'warning' : 'forest';
+function scoreTone(f: ScanAnalysisDto): 'brand' | 'warning' | 'danger' {
+  return f.verdict === 'BLOCK' ? 'danger' : f.verdict === 'WARN' ? 'warning' : 'brand';
 }
 
 function FileRow({ f, staff }: { f: ScanAnalysisDto; staff: boolean }) {
@@ -80,8 +80,8 @@ function FileRow({ f, staff }: { f: ScanAnalysisDto; staff: boolean }) {
           />
         </div>
       ) : null}
-      {f.summary ? <p className="mt-2 text-small">{f.summary}</p> : null}
-      {f.issues.length ? (
+      {f.summary && !running ? <p className="mt-2 text-small">{f.summary}</p> : null}
+      {f.issues.length && !running ? (
         <ul className="mt-1 list-disc space-y-0.5 ps-5 text-small text-ink-muted">
           {f.issues
             .filter((i) => staff || i.severity !== 'info')

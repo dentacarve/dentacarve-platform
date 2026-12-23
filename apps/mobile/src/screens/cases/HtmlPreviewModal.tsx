@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Share2, X } from 'lucide-react-native';
 import type { File } from 'expo-file-system';
 import { IconButton, Text } from '../../components/ui';
-import { color, palette, spacing } from '../../theme';
+import { color, spacing } from '../../theme';
 import { shareDesignHtml } from './designHtml';
 import { useI18n } from '../../i18n';
 
@@ -41,7 +41,9 @@ export function HtmlPreviewModal({
               onPress={() => void shareDesignHtml(file, title)}
             />
           ) : null}
-          <IconButton icon={<X size={20} color={color.onDark} />} label={t('common.actions.close')}
+          <IconButton
+            icon={<X size={20} color={color.onDark} />}
+            label={t('common.actions.close')}
             onPress={onClose}
           />
         </View>
@@ -70,7 +72,7 @@ export function HtmlPreviewModal({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: palette.forest900 },
+  root: { flex: 1, backgroundColor: color.surfaceDark },
   head: {
     flexDirection: 'row',
     alignItems: 'center',

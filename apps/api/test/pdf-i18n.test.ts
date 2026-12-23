@@ -29,7 +29,7 @@ const sample = (locale: string): PdfDocInput => {
       [T.date, '2026-12-22'],
     ],
     lines: [
-      { description: 'Crown design — DF-1001', sac: '998391', quantity: 1, amount: '₹1,500.00' },
+      { description: 'Crown design — DC-1001', sac: '998391', quantity: 1, amount: '₹1,500.00' },
     ],
     totals: [[T.taxableValue, '₹1,271.19']],
     grandTotal: [T.total, '₹1,500.00'],

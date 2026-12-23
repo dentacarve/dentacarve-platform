@@ -344,7 +344,7 @@ export const AdminRoleDtoSchema = z.object({
   permissions: z.array(z.string()),
   isSystem: z.boolean(),
   active: z.boolean(),
-  /** Monetary limits in minor units, e.g. { refundMinor: 10000 }. */
+  /** Monetary limits: refundMinor in US cents (converted per payment), refundMinor_INR etc. to set one exactly. */
   limits: z.record(z.number()).nullable(),
   /** Active memberships holding this role. */
   memberCount: z.number().int(),

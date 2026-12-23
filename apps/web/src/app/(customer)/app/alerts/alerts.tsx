@@ -17,14 +17,14 @@ import { qk, useNotifications } from '@/lib/customer/api';
 import { fmt, useFormat, useT } from '@/lib/i18n/client';
 
 function iconFor(code: string) {
-  if (/PREVIEW|DESIGN/.test(code)) return { Icon: Eye, tone: 'bg-lime-200 text-forest-700' };
+  if (/PREVIEW|DESIGN/.test(code)) return { Icon: Eye, tone: 'bg-mint-200 text-teal-700' };
   if (/HOLD|INFO|REJECT|FAIL/.test(code))
     return { Icon: AlertCircle, tone: 'bg-danger-bg text-danger' };
   if (/PAY|INVOICE|CREDIT|PLAN|SUBSCRIPTION/.test(code))
     return { Icon: CreditCard, tone: 'bg-warning-bg text-warning' };
   if (/RELEASE|COMPLETE|FILES/.test(code))
     return { Icon: CircleCheck, tone: 'bg-success-bg text-success' };
-  if (/CASE|ORDER|SUBMIT/.test(code)) return { Icon: Package, tone: 'bg-card text-forest-700' };
+  if (/CASE|ORDER|SUBMIT/.test(code)) return { Icon: Package, tone: 'bg-card text-teal-700' };
   return { Icon: Bell, tone: 'bg-card text-ink-muted' };
 }
 
@@ -81,7 +81,7 @@ export function Alerts() {
         title={t.title}
         actions={
           <Button
-            variant="onDark"
+            variant="secondary"
             disabled={!unread}
             loading={marking}
             onClick={async () => {
@@ -114,8 +114,8 @@ export function Alerts() {
             className={cn(
               'h-9 rounded-pill px-4 text-small font-semibold',
               unreadOnly === f.v
-                ? 'bg-pill text-ink'
-                : 'border border-on-dark/25 bg-on-dark/10 text-on-dark hover:bg-on-dark/20',
+                ? 'bg-pill text-on-accent'
+                : 'border border-border bg-surface-raised text-ink hover:bg-mint-200',
             )}
           >
             {f.label}
@@ -165,7 +165,7 @@ export function Alerts() {
                         <span className="line-clamp-2 text-small text-ink-muted">{n.body}</span>
                       </span>
                       {!n.readAt ? (
-                        <span className="size-2.5 flex-none rounded-pill bg-lime-500">
+                        <span className="size-2.5 flex-none rounded-pill bg-teal-600">
                           <span className="sr-only">{t.unread}</span>
                         </span>
                       ) : (

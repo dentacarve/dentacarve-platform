@@ -85,7 +85,7 @@ describe('Stripe provider (HTTP mocked)', () => {
       paymentId: 'pay_1',
       amountMinor: 12_345,
       currency: 'USD',
-      description: 'Dental CAD design — DF-1',
+      description: 'Dental CAD design — DC-1',
     });
     expect(r.providerOrderId).toBe('cs_test_1');
     expect(r.clientPayload).toMatchObject({
@@ -294,7 +294,7 @@ describe('WhatsApp (HTTP mocked)', () => {
     const r = await c.sendTemplate('+919876543210', {
       name: 'payment_due',
       language: 'en',
-      bodyParams: ['DF-1', '₹1,000'],
+      bodyParams: ['DC-1', '₹1,000'],
     });
     expect(r.id).toBe('wamid.1');
     expect(calls[0]!.url).toBe('https://graph.facebook.com/v21.0/12345/messages');
@@ -310,7 +310,7 @@ describe('WhatsApp (HTTP mocked)', () => {
           {
             type: 'body',
             parameters: [
-              { type: 'text', text: 'DF-1' },
+              { type: 'text', text: 'DC-1' },
               { type: 'text', text: '₹1,000' },
             ],
           },

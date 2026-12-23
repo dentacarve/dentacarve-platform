@@ -67,7 +67,7 @@ import {
   subscribeAnalyticsConsent,
 } from '../../lib/analytics';
 import { isApiError } from '../../lib/api';
-import { color, HIT, palette, spacing } from '../../theme';
+import { color, HIT, spacing } from '../../theme';
 import { flipX, tDynamic, useI18n, type Locale } from '../../i18n';
 
 export function AccountScreen() {
@@ -222,15 +222,15 @@ export function AccountScreen() {
       <GradientHeader bottomPad={56}>
         <View style={styles.profile}>
           <View style={styles.avatar}>
-            <Text variant="h3" weight="700" color={palette.ink}>
+            <Text variant="h3" weight="700" color={color.onAccent}>
               {initials}
             </Text>
           </View>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text variant="h3" color={color.onDark} numberOfLines={1} accessibilityRole="header">
+            <Text variant="h3" color={color.onHero} numberOfLines={1} accessibilityRole="header">
               {me?.name ?? t('account.main.yourAccount')}
             </Text>
-            <Text variant="small" color={color.onDarkMuted} numberOfLines={1}>
+            <Text variant="small" color={color.onHeroMuted} numberOfLines={1}>
               {me?.memberships[0]?.organizationName ?? ''}
               {me?.memberships[0]?.roleCode
                 ? ` · ${roleName(me.memberships[0].roleCode, locale)}`
@@ -366,7 +366,7 @@ export function AccountScreen() {
                 value={marketing}
                 onValueChange={(v) => void toggleMarketing(v)}
                 disabled={!consents.data}
-                trackColor={{ true: palette.lime500, false: color.border }}
+                trackColor={{ true: color.accent, false: color.border }}
                 thumbColor={color.surfaceRaised}
                 accessibilityLabel={t('account.main.marketing')}
               />
@@ -382,7 +382,7 @@ export function AccountScreen() {
                 onValueChange={(v) => {
                   setAnalyticsConsent({ analytics: v });
                 }}
-                trackColor={{ true: palette.lime500, false: color.border }}
+                trackColor={{ true: color.accent, false: color.border }}
                 thumbColor={color.surfaceRaised}
                 accessibilityLabel={t('account.main.analytics')}
                 testID="analytics-toggle"
@@ -484,7 +484,7 @@ export function AccountScreen() {
                 <Switch
                   value={mock}
                   onValueChange={toggleMock}
-                  trackColor={{ true: palette.lime500, false: color.border }}
+                  trackColor={{ true: color.accent, false: color.border }}
                   thumbColor={color.surfaceRaised}
                   accessibilityLabel={t('account.main.demoMode')}
                 />
@@ -572,7 +572,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: palette.lime400,
+    backgroundColor: color.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },

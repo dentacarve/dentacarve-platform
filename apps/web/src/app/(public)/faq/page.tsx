@@ -32,7 +32,7 @@ export default async function FaqPage() {
               text={t.cantFind}
               slots={{
                 link: (
-                  <Link href="/contact" className="text-lime-300 hover:text-lime-200">
+                  <Link href="/contact" className="text-teal-700 hover:text-teal-950">
                     {t.contactUs}
                   </Link>
                 ),
@@ -44,7 +44,7 @@ export default async function FaqPage() {
       <div className="mx-auto flex max-w-3xl flex-col gap-10 px-6 py-12">
         {groups.map((g) => (
           <section key={g.id} id={g.id} aria-labelledby={`${g.id}-title`} className="scroll-mt-6">
-            <h2 id={`${g.id}-title`} className="font-heading text-[26px] font-bold">
+            <h2 id={`${g.id}-title`} className="font-heading text-[26px] font-bold text-primary">
               {g.title}
             </h2>
             <div className="mt-4">

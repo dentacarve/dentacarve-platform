@@ -91,7 +91,7 @@ export function AiPrecheckPanel({
             <p className="text-small text-ink-muted">{t.noScans}</p>
           )}
           {d.quality.suggestedCaseTypeCode && d.quality.suggestedCaseTypeCode !== caseTypeCode ? (
-            <p className="rounded-card bg-lime-200 p-2 text-small text-ink">
+            <p className="rounded-card bg-mint-200 p-2 text-small text-ink">
               {fmt(t.mismatch, {
                 suggested: d.quality.suggestedCaseTypeCode.toLowerCase().replace(/_/g, ' '),
                 ordered: caseTypeCode.toLowerCase().replace(/_/g, ' '),
@@ -152,7 +152,7 @@ export function AiPrecheckPanel({
               ) : null}
               {d.draft.notes.length ? (
                 <ul className="mt-2 list-disc space-y-0.5 ps-5 text-caption text-ink-muted">
-                  {d.draft.notes.map((n) => (
+                  {[...new Set(d.draft.notes)].map((n) => (
                     <li key={n}>{n}</li>
                   ))}
                 </ul>

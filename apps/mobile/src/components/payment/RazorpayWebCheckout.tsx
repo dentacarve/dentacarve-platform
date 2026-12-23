@@ -48,7 +48,7 @@ export function RazorpayWebCheckout({
     if (!options) return '';
     const opts = {
       ...options,
-      theme: { color: palette.forest700, backdrop_color: palette.forest950 },
+      theme: { color: palette.teal700, backdrop_color: palette.teal950 },
       modal: { escape: false, confirm_close: true },
       retry: { enabled: true },
     };
@@ -114,7 +114,7 @@ document.head.appendChild(s);
           <IconButton
             icon={<X size={20} color={color.ink} />}
             label={t('payments.checkout.close')}
-            onDark={false}
+            onHeader={false}
             onPress={() => finish({ kind: 'dismissed' })}
           />
         </View>

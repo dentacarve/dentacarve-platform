@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # DentaCarve API (NestJS) — ECS Fargate image. Build context = repo root:
-#   docker build -f infra/docker/api.Dockerfile -t dentaforge-api .
+#   docker build -f infra/docker/api.Dockerfile -t dentacarve-api .
 # One image, three ECS uses:
 #   API (default CMD)          node dist/main.js
 #   queue worker service       node dist/worker.js         (src/worker.ts; AWS only, never on Neon)

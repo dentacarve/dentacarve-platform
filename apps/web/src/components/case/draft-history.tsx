@@ -28,7 +28,7 @@ export const draftsQueryKey = (caseId: string) => ['drafts', caseId] as const;
 
 const TONE: Record<DraftStatus, BadgeTone> = {
   IN_QC: 'neutral',
-  SUBMITTED: 'lime',
+  SUBMITTED: 'mint',
   CHANGES_REQUESTED: 'warning',
   APPROVED: 'success',
   REPLACED: 'outline',
@@ -104,12 +104,12 @@ function DraftItem({
             : e.status === 'CHANGES_REQUESTED'
               ? 'bg-warning-icon'
               : e.isLatest
-                ? 'bg-lime-400'
+                ? 'bg-aqua-400'
                 : 'bg-border',
         )}
       />
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="font-heading text-body font-semibold text-ink">{label}</h3>
+        <h3 className="font-heading text-body font-semibold text-primary">{label}</h3>
         <Badge tone={TONE[e.status]}>{statusLabel}</Badge>
         {e.isLatest ? <Badge tone="outline">{t.latest}</Badge> : null}
         <span className="text-caption text-ink-muted">
@@ -251,7 +251,7 @@ function Attachment({ a }: { a: DraftAttachment }) {
         type="button"
         disabled={busy}
         onClick={() => void load(kind === 'file')}
-        className="inline-flex items-center gap-2 rounded-pill border border-border bg-surface-raised px-3 py-1.5 text-small font-semibold text-ink hover:bg-lime-200 disabled:opacity-60"
+        className="inline-flex items-center gap-2 rounded-pill border border-border bg-surface-raised px-3 py-1.5 text-small font-semibold text-ink hover:bg-mint-200 disabled:opacity-60"
       >
         <Icon className="size-4" aria-hidden />
         {kind === 'voice'

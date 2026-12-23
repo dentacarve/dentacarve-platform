@@ -201,7 +201,7 @@ export function issueInvoice(
   const total = p.amountMinor;
   b.invoices.unshift({
     id: `inv_${p.id}`,
-    number: `DF-INV-2026-${String(b.invoiceSeq).padStart(4, '0')}`,
+    number: `DC-INV-2026-${String(b.invoiceSeq).padStart(4, '0')}`,
     kind: 'INVOICE',
     status: 'PAID',
     organizationId: 'org_demo',

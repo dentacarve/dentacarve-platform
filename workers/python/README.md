@@ -65,7 +65,7 @@ All POSTs need `x-worker-secret`. The worker GETs `input.url`, processes, PUTs t
 ```json
 {
   "jobId": "job_1",
-  "caseRef": "DF-2026-0042",
+  "caseRef": "DC-2026-0042",
   "versionLabel": "v1",
   "input": { "url": "<presigned GET>", "filename": "crown.stl" },
   "output": { "uploadUrl": "<presigned PUT>", "key": "cases/42/preview.glb" },
@@ -96,7 +96,7 @@ ZIP (`application/zip`) and `stats` is the de-identification report
 ```json
 {
   "jobId": "…",
-  "caseRef": "DF-…",
+  "caseRef": "DC-…",
   "input": { "url": "<presigned GET>", "filename": "LowerJaw.stl" },
   "output": { "uploadUrl": "<presigned PUT>", "key": "…" }
 }

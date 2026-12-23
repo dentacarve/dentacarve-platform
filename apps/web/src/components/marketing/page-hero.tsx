@@ -17,15 +17,11 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden bg-band text-on-dark">
-      <div
-        aria-hidden
-        className="absolute -top-24 -end-20 size-[320px] rounded-full bg-emerald-500/25"
-      />
+    <section className="relative overflow-hidden bg-hero text-on-hero">
       <div className="relative mx-auto max-w-6xl px-6 pt-8 pb-14 md:pt-10 md:pb-20">
         <Breadcrumbs trail={trail} />
         {eyebrow ? (
-          <p className="mt-6 text-label font-semibold tracking-[0.08em] text-lime-300 uppercase">
+          <p className="mt-6 text-label font-semibold tracking-[0.08em] text-teal-700 uppercase">
             {eyebrow}
           </p>
         ) : null}
@@ -33,7 +29,7 @@ export function PageHero({
           {title}
         </h1>
         {lead ? (
-          <div className="mt-4 max-w-2xl text-body text-on-dark md:text-[18px]">{lead}</div>
+          <div className="mt-4 max-w-2xl text-body text-on-hero md:text-[18px]">{lead}</div>
         ) : null}
         {children ? <div className="mt-7 flex flex-wrap gap-3">{children}</div> : null}
       </div>

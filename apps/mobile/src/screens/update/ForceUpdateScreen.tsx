@@ -22,18 +22,18 @@ export function ForceUpdateScreen({
   const { t } = useI18n();
   return (
     <View style={styles.root}>
-      <GradientHeader bottomPad={64} style={{ gap: spacing[3] }}>
+      <GradientHeader bottomPad={spacing[8]} style={{ gap: spacing[3] }}>
         <LogoMark size={40} />
-        <Text variant="h2" weight="700" color={color.onDark} accessibilityRole="header">
+        <Text variant="h2" weight="700" color={color.onHero} accessibilityRole="header">
           {t('app.update.requiredTitle')}
         </Text>
-        <Text variant="body" color={color.onDarkMuted}>
+        <Text variant="body" color={color.onHeroMuted}>
           {message?.trim() || t('app.update.requiredBody', { brand: env.brandName })}
         </Text>
       </GradientHeader>
       <View style={styles.body}>
         <View style={styles.note}>
-          <ShieldAlert size={20} color={palette.forest700} />
+          <ShieldAlert size={20} color={palette.teal700} />
           <Text variant="small" style={{ flex: 1 }}>
             {version ? t('app.update.safeVersion', { version }) : t('app.update.safe')}
           </Text>

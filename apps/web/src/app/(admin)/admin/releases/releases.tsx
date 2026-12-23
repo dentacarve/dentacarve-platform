@@ -234,7 +234,7 @@ function SlotCard({
                       value={r.rolloutPercent}
                       max={100}
                       label={`Rollout of #${r.sequence}`}
-                      tone={r.rolloutPercent === 0 ? 'warning' : 'forest'}
+                      tone={r.rolloutPercent === 0 ? 'warning' : 'brand'}
                     />
                     <span className="text-caption tabular-nums">{r.rolloutPercent}%</span>
                   </span>

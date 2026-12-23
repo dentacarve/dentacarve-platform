@@ -140,7 +140,7 @@ function SettingsPanel({ settings }: { settings: SettingDto[] }) {
                       {s.overrides
                         .filter((o) => o.scopeType !== 'GLOBAL')
                         .map((o) => (
-                          <Badge key={`${o.scopeType}:${o.scopeId}`} tone="lime">
+                          <Badge key={`${o.scopeType}:${o.scopeId}`} tone="mint">
                             {o.scopeType.toLowerCase()}: {o.scopeId}
                           </Badge>
                         ))}

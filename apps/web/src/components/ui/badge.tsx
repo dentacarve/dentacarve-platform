@@ -6,8 +6,8 @@ const tones = {
   success: 'bg-success-bg text-success',
   warning: 'bg-warning-bg text-warning',
   danger: 'bg-danger-bg text-danger',
-  lime: 'bg-lime-200 text-ink',
-  limeStrong: 'bg-lime-400 text-ink',
+  mint: 'bg-mint-200 text-primary',
+  rush: 'bg-rush-bg text-rush',
   dark: 'bg-primary text-on-primary',
   outline: 'border border-border bg-surface-raised text-ink',
 } as const;
@@ -31,7 +31,7 @@ export function Badge({
 }
 
 export function TierBadge({ code, name }: { code: string; name?: string }) {
-  const tone: BadgeTone = code === 'RUSH' ? 'limeStrong' : code === 'EXPRESS' ? 'lime' : 'neutral';
+  const tone: BadgeTone = code === 'RUSH' ? 'rush' : code === 'EXPRESS' ? 'mint' : 'neutral';
   const label = name
     ? name.replace(/\s*\(.*\)$/, '')
     : code.charAt(0) + code.slice(1).toLowerCase();
@@ -40,7 +40,7 @@ export function TierBadge({ code, name }: { code: string; name?: string }) {
 
 const STATUS_TONE: Record<string, BadgeTone> = {
   intake: 'neutral',
-  production: 'lime',
+  production: 'mint',
   review: 'success',
   payment: 'warning',
   done: 'success',

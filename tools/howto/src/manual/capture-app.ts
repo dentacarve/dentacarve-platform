@@ -24,7 +24,7 @@ const FLOWS = path.join(path.dirname(new URL(import.meta.url).pathname), '../flo
 const SCALE = 1.5;
 
 const caseId = (ref: string) =>
-  execFileSync('psql', ['-d', 'dentaforge_dev', '-Atc', `select id from "Case" where reference='${ref}'`])
+  execFileSync('psql', ['-d', 'dentacarve_dev', '-Atc', `select id from "Case" where reference='${ref}'`])
     .toString()
     .trim();
 
@@ -76,13 +76,13 @@ const RUNS: Run[] = [
   },
   ...(
     [
-      ['DF-10169', 'case-draft', 'Your cases', 'Case: draft (not sent yet)', 1],
-      ['DF-10174', 'case-in-design', 'Your cases', 'Case: in design', 2],
-      ['DF-10128', 'case-on-hold', 'Your cases', 'Case: designer needs information', 2],
-      ['DF-10173', 'case-preview', 'Checking and approving', 'Case: design ready to check', 1],
-      ['DF-10139', 'case-revision', 'Your cases', 'Case: changes requested', 1],
-      ['DF-10161', 'case-files', 'Downloading files', 'Case: paid, files ready', 2],
-      ['DF-10127', 'case-cancelled', 'Your cases', 'Case: cancelled', 0],
+      ['DC-10169', 'case-draft', 'Your cases', 'Case: draft (not sent yet)', 1],
+      ['DC-10174', 'case-in-design', 'Your cases', 'Case: in design', 2],
+      ['DC-10128', 'case-on-hold', 'Your cases', 'Case: designer needs information', 2],
+      ['DC-10173', 'case-preview', 'Checking and approving', 'Case: design ready to check', 1],
+      ['DC-10139', 'case-revision', 'Your cases', 'Case: changes requested', 1],
+      ['DC-10161', 'case-files', 'Downloading files', 'Case: paid, files ready', 2],
+      ['DC-10127', 'case-cancelled', 'Your cases', 'Case: cancelled', 0],
     ] as const
   ).map(([ref, shot, section, title, pages]) => ({
     name: shot,
@@ -91,7 +91,7 @@ const RUNS: Run[] = [
   })),
   {
     name: 'chat',
-    link: `app/cases/${caseId('DF-10174')}`,
+    link: `app/cases/${caseId('DC-10174')}`,
     steps: [tapText(/^Chat with (your )?designer/i), { shot: 'chat', section: 'Your cases', title: 'Chat with your designer' }],
   },
   {

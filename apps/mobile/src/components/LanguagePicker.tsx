@@ -36,7 +36,7 @@ function LanguageOptions({ onPicked }: { onPicked?: (l: Locale) => void }) {
                 </Text>
               ) : null}
             </View>
-            {selected ? <Check size={18} color={palette.forest700} /> : null}
+            {selected ? <Check size={18} color={palette.teal700} /> : null}
           </Pressable>
         );
       })}
@@ -61,13 +61,13 @@ export function LanguageSetting() {
 
 /**
  * Compact globe pill for first-run screens (login, sign-in prompt). Opens a
- * bottom sheet with the options. `onDark` for the gradient headers.
+ * bottom sheet with the options. `onHeader` for the mint headers.
  */
-export function LanguageChip({ onDark = false }: { onDark?: boolean }) {
+export function LanguageChip({ onHeader = false }: { onHeader?: boolean }) {
   const { locale, t } = useI18n();
   const [open, setOpen] = useState(false);
   const insets = useSafeAreaInsets();
-  const fg = onDark ? color.onDark : color.ink;
+  const fg = onHeader ? color.onHero : color.ink;
   return (
     <>
       <Pressable
@@ -75,7 +75,7 @@ export function LanguageChip({ onDark = false }: { onDark?: boolean }) {
         accessibilityRole="button"
         accessibilityLabel={`${t('common.language.title')}: ${LOCALE_META[locale].nativeName}`}
         hitSlop={8}
-        style={[styles.chip, { borderColor: onDark ? alpha('#FFFFFF', 0.3) : color.border }]}
+        style={[styles.chip, { borderColor: onHeader ? alpha(color.onHero, 0.3) : color.border }]}
       >
         <Globe size={14} color={fg} />
         <Text variant="caption" weight="600" color={fg}>

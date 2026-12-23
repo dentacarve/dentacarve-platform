@@ -2,10 +2,10 @@ import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import { Gradient } from './Gradient';
 import * as Haptics from 'expo-haptics';
-import { alpha, color, gradient, radius, shadow, spacing } from '../../theme';
+import { CENTER_NUDGE, color, gradient, radius, spacing } from '../../theme';
 import { Text } from './Text';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'ghostOnDark' | 'subtleOnDark';
+type Variant = 'primary' | 'secondary' | 'warm' | 'ghost';
 
 export interface ButtonProps {
   label: string;
@@ -21,8 +21,8 @@ export interface ButtonProps {
 }
 
 /**
- * Pill buttons from the style board. Primary = lime gradient, ink text, one
- * per view. Secondary = forest 800. Ghost = 1.5 px outline.
+ * Rounded buttons. Primary = teal, one per view. Warm = mustard second
+ * action. Secondary = deep teal. Ghost = 1.5 px teal outline.
  */
 export function Button({
   label,
@@ -36,13 +36,16 @@ export function Button({
   accessibilityHint,
   testID,
 }: ButtonProps) {
-  const height = size === 'lg' ? 52 : 44;
+  // The ghost outline adds 1.5 px on each side.
+  const height = (size === 'lg' ? 52 : 44) - (variant === 'ghost' ? 3 : 0);
   const fg =
     variant === 'primary'
       ? color.onAccent
-      : variant === 'secondary' || variant === 'ghostOnDark' || variant === 'subtleOnDark'
-        ? color.onDark
-        : color.ink;
+      : variant === 'secondary'
+        ? color.onPrimary
+        : variant === 'warm'
+          ? color.onWarm
+          : color.link;
   const inactive = disabled || loading;
   const content = (
     <View style={[styles.inner, { minHeight: height }]}>
@@ -54,7 +57,7 @@ export function Button({
         weight="700"
         color={fg}
         numberOfLines={2}
-        style={[styles.label, size === 'md' ? styles.mdText : undefined]}
+        style={[styles.label, CENTER_NUDGE, size === 'md' ? styles.mdText : undefined]}
       >
         {label}
       </Text>
@@ -74,11 +77,9 @@ export function Button({
       }}
       style={({ pressed }) => [
         styles.base,
-        variant === 'primary' && shadow.raised,
         variant === 'secondary' && { backgroundColor: color.primary },
-        variant === 'ghost' && { borderWidth: 1.5, borderColor: color.primary },
-        variant === 'ghostOnDark' && { borderWidth: 1.5, borderColor: alpha(color.onDark, 0.5) },
-        variant === 'subtleOnDark' && { backgroundColor: alpha(color.onDark, 0.1) },
+        variant === 'ghost' && { borderWidth: 1.5, borderColor: color.accent },
+        variant === 'warm' && { backgroundColor: color.warm },
         {
           opacity: inactive ? 0.5 : pressed ? 0.88 : 1,
           transform: [{ scale: pressed ? 0.985 : 1 }],
@@ -98,8 +99,8 @@ export function Button({
 }
 
 const styles = StyleSheet.create({
-  base: { borderRadius: radius.pill, overflow: 'visible', minHeight: 44 },
-  fill: { borderRadius: radius.pill },
+  base: { borderRadius: radius.button, overflow: 'visible', minHeight: 44 },
+  fill: { borderRadius: radius.button },
   inner: {
     flexDirection: 'row',
     alignItems: 'center',

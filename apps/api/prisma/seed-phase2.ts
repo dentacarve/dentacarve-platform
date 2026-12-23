@@ -16,7 +16,7 @@ const json = (v: unknown) => v as Prisma.InputJsonValue;
 export const DEMO_STAFF = {
   designers: [
     {
-      email: 'designer@dentaforge.local',
+      email: 'designer@dentacarve.local',
       name: 'Demo Designer',
       role: 'DESIGNER',
       freelancer: false,
@@ -25,7 +25,7 @@ export const DEMO_STAFF = {
       shift: [9 * 60, 18 * 60] as const,
     },
     {
-      email: 'designer2@dentaforge.local',
+      email: 'designer2@dentacarve.local',
       name: 'Priya Designer',
       role: 'DESIGNER',
       freelancer: false,
@@ -34,7 +34,7 @@ export const DEMO_STAFF = {
       shift: [13 * 60, 22 * 60] as const,
     },
     {
-      email: 'freelancer@dentaforge.local',
+      email: 'freelancer@dentacarve.local',
       name: 'Arjun Freelancer',
       role: 'FREELANCER',
       freelancer: true,
@@ -43,11 +43,11 @@ export const DEMO_STAFF = {
       shift: [22 * 60, 6 * 60] as const,
     },
   ],
-  qc: { email: 'qc@dentaforge.local', name: 'Demo QC Reviewer' },
-  finance: { email: 'finance@dentaforge.local', name: 'Demo Finance' },
-  ops: { email: 'ops@dentaforge.local', name: 'Demo Operations' },
+  qc: { email: 'qc@dentacarve.local', name: 'Demo QC Reviewer' },
+  finance: { email: 'finance@dentacarve.local', name: 'Demo Finance' },
+  ops: { email: 'ops@dentacarve.local', name: 'Demo Operations' },
   /** Dev/demo only: a super admin for screenshots and how-to videos (the real one is SEED_ADMIN_EMAIL). */
-  admin: { email: 'admin.demo@dentaforge.local', name: 'Demo Admin' },
+  admin: { email: 'admin.demo@dentacarve.local', name: 'Demo Admin' },
 };
 
 export async function staffUser(

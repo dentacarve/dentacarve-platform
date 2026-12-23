@@ -465,7 +465,7 @@ export const articles: HelpArticle[] = [
     ],
     tips: [
       'Types acceptés : ZIP, STL, PLY, OBJ, 3MF, HTML, constructionInfo et XML.',
-      'Les fichiers sont renommés au dépôt avec le numéro de cas, les dents et la pièce, par exemple DF-10020_21_crown.stl. Une version suivante ajoute _2, _3.',
+      'Les fichiers sont renommés au dépôt avec le numéro de cas, les dents et la pièce, par exemple DC-10020_21_crown.stl. Une version suivante ajoute _2, _3.',
       'Les dents des noms de couronne et du constructionInfo sont comparées au cas. Si elles ne correspondent pas, un avertissement s’affiche.',
       'Chaque version doit contenir au moins un fichier de couronne ou de restauration.',
       'Limites : 1 Go par fichier et 3 Go par cas.',

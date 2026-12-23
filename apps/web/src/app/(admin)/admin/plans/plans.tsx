@@ -72,11 +72,11 @@ export function Plans() {
         title="Plans & credits"
         actions={
           <>
-            <Button variant="onDark" onClick={() => setAdjust(true)}>
+            <Button variant="secondary" onClick={() => setAdjust(true)}>
               <Coins className="size-4" aria-hidden /> Adjust credits
             </Button>
             <Button
-              variant="onDark"
+              variant="secondary"
               onClick={() =>
                 setEdit({
                   code: null,

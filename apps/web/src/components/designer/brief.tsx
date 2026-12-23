@@ -71,7 +71,7 @@ export function FileRows({ files, empty }: { files: BriefFile[]; empty?: string 
     <ul className="flex flex-col divide-y divide-border">
       {files.map((f) => (
         <li key={f.id} className="flex items-center gap-3 py-2">
-          <span className="flex size-8 flex-none items-center justify-center rounded-md bg-lime-200">
+          <span className="flex size-8 flex-none items-center justify-center rounded-md bg-mint-200">
             <FileText className="size-4" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
@@ -183,7 +183,7 @@ export function AssignmentCard({ brief }: { brief: DesignerCaseBrief }) {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           {a.assignedToMe ? (
-            <Badge tone="limeStrong">
+            <Badge tone="rush">
               <UserCheck className="me-1 inline size-3.5" aria-hidden />
               {t.assignedToYou}
             </Badge>
@@ -223,7 +223,7 @@ export function DoctorInputCard({ brief }: { brief: DesignerCaseBrief }) {
             {t.doctorComment}
           </h3>
           {brief.intakeNote ? (
-            <p className="rounded-md bg-lime-200 px-3 py-2 text-small whitespace-pre-wrap">
+            <p className="rounded-md bg-mint-200 px-3 py-2 text-small whitespace-pre-wrap">
               {brief.intakeNote}
             </p>
           ) : (
@@ -354,7 +354,7 @@ export function ChangeRequestsCard({ brief }: { brief: DesignerCaseBrief }) {
                   key={c.id}
                   className={cn(
                     'mt-2 rounded-md px-3 py-1.5 text-small',
-                    c.fromDoctor ? 'bg-lime-200' : 'bg-surface-raised',
+                    c.fromDoctor ? 'bg-mint-200' : 'bg-surface-raised',
                   )}
                 >
                   {c.body}
@@ -400,7 +400,7 @@ export function DraftsCard({ brief }: { brief: DesignerCaseBrief }) {
                 <Badge tone={d.status === 'APPROVED' ? 'success' : 'outline'}>
                   {(t.draftStatus as Record<string, string>)[d.status] ?? d.status}
                 </Badge>
-                {d.aiUsed ? <Badge tone="lime">{t.aiDraftUsed}</Badge> : null}
+                {d.aiUsed ? <Badge tone="mint">{t.aiDraftUsed}</Badge> : null}
                 <span className="text-caption text-ink-muted">{f.dateTime(d.submittedAt)}</span>
               </div>
               {d.notes ? <p className="mb-1 text-small text-ink-muted">{d.notes}</p> : null}

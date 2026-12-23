@@ -35,7 +35,7 @@ export function AnalyticsConsentPrompt({ enabled }: { enabled: boolean }) {
       <View style={styles.scrim}>
         <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing[5] }]}>
           <View style={styles.icon}>
-            <ChartNoAxesColumn size={22} color={palette.forest800} />
+            <ChartNoAxesColumn size={22} color={palette.teal800} />
           </View>
           <Text variant="h3">{t('app.consent.title')}</Text>
           <Text variant="body" color={color.inkMuted}>
@@ -61,7 +61,7 @@ export function AnalyticsConsentPrompt({ enabled }: { enabled: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  scrim: { flex: 1, justifyContent: 'flex-end', backgroundColor: alpha(palette.forest950, 0.45) },
+  scrim: { flex: 1, justifyContent: 'flex-end', backgroundColor: alpha(palette.teal950, 0.45) },
   sheet: {
     backgroundColor: color.bg,
     borderTopLeftRadius: radius.sheet,

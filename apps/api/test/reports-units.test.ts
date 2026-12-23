@@ -190,7 +190,7 @@ describe('SLA', () => {
   const cases = [
     {
       ...base,
-      reference: 'DF-1',
+      reference: 'DC-1',
       tier: 'Standard',
       startedAt: d('2026-12-01T00:00:00Z'),
       dueAt: d('2026-12-02T00:00:00Z'),
@@ -199,7 +199,7 @@ describe('SLA', () => {
     },
     {
       ...base,
-      reference: 'DF-2',
+      reference: 'DC-2',
       tier: 'Standard',
       startedAt: d('2026-12-01T00:00:00Z'),
       dueAt: d('2026-12-02T00:00:00Z'),
@@ -208,7 +208,7 @@ describe('SLA', () => {
     },
     {
       ...base,
-      reference: 'DF-3',
+      reference: 'DC-3',
       tier: 'Standard',
       startedAt: d('2026-12-01T00:00:00Z'),
       dueAt: d('2026-12-02T00:00:00Z'),
@@ -218,7 +218,7 @@ describe('SLA', () => {
     },
     {
       ...base,
-      reference: 'DF-4',
+      reference: 'DC-4',
       tier: 'Rush',
       tierTargetMinutes: 180,
       startedAt: d('2026-12-05T00:00:00Z'),
@@ -246,7 +246,7 @@ describe('SLA', () => {
     const breaches = r.sections.find((s) => s.key === 'breaches')!;
     expect(breaches.rows).toHaveLength(1); // capped
     expect(breaches.truncated).toBe(true);
-    expect(breaches.rows[0]).toMatchObject({ reference: 'DF-2', minutesLate: 180 });
+    expect(breaches.rows[0]).toMatchObject({ reference: 'DC-2', minutesLate: 180 });
     expect(r.kpis[0]!.value).toBe(66.7);
   });
   it('percentile is nearest-rank', () => {

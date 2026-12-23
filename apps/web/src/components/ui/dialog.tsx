@@ -28,7 +28,7 @@ export function Dialog({
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-40 bg-forest-950/55 backdrop-blur-[2px]" />
+        <D.Overlay className="fixed inset-0 z-40 bg-teal-950/55 backdrop-blur-[2px]" />
         <D.Content
           className={cn(
             'fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-sheet border border-border bg-surface p-6 shadow-card focus:outline-none',
@@ -37,7 +37,9 @@ export function Dialog({
         >
           <div className="mb-4 flex items-start justify-between gap-4">
             <div>
-              <D.Title className="font-heading text-h-3 font-semibold text-ink">{title}</D.Title>
+              <D.Title className="font-heading text-h-3 font-semibold text-primary">
+                {title}
+              </D.Title>
               {description ? (
                 <D.Description className="mt-1 text-small text-ink-muted">
                   {description}

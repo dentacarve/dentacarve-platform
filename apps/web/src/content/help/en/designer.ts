@@ -464,7 +464,7 @@ export const articles: HelpArticle[] = [
     ],
     tips: [
       'Accepted types: ZIP, STL, PLY, OBJ, 3MF, HTML, constructionInfo and XML.',
-      'Files are renamed for you on upload to case ID, teeth and part, for example DF-10020_21_crown.stl. A later draft adds _2, _3.',
+      'Files are renamed for you on upload to case ID, teeth and part, for example DC-10020_21_crown.stl. A later draft adds _2, _3.',
       'The teeth in the crown file names and constructionInfo are compared with the case. If they don’t match, you see a warning.',
       'Every draft needs at least one crown or restoration file.',
       'Limits: 1 GB per file and 3 GB per case.',

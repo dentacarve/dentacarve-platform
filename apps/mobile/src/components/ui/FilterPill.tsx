@@ -1,26 +1,25 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Gradient } from './Gradient';
-import { alpha, color, gradient, HIT, radius, spacing } from '../../theme';
+import { CENTER_NUDGE, color, gradient, HIT, radius, spacing } from '../../theme';
 import { Text } from './Text';
 
-/** Segmented pills that sit on the dark header (Cases filter, wizard choices). */
+/** Segmented pills that sit on the mint header (Cases filter, wizard choices). */
 export function FilterPill({
   label,
   selected,
   onPress,
-  onDark = true,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
-  onDark?: boolean;
 }) {
   const inner = (
     <View style={styles.inner}>
       <Text
+        style={CENTER_NUDGE}
         variant="small"
         weight={selected ? '700' : '600'}
-        color={selected ? color.onAccent : onDark ? color.onDark : color.ink}
+        color={selected ? color.onAccent : color.primary}
       >
         {label}
       </Text>
@@ -35,8 +34,8 @@ export function FilterPill({
         styles.pill,
         !selected && {
           borderWidth: 1,
-          borderColor: onDark ? alpha(color.onDark, 0.3) : color.border,
-          backgroundColor: onDark ? alpha(color.onDark, 0.08) : color.surfaceRaised,
+          borderColor: color.border,
+          backgroundColor: color.surfaceRaised,
         },
       ]}
     >

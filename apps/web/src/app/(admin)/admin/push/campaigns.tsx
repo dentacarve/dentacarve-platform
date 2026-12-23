@@ -15,7 +15,7 @@ import { dateTime } from '@/lib/format';
 import { pushAdmin } from './push-api';
 
 const STATUS: Record<PushCampaignDto['status'], { label: string; tone: BadgeTone }> = {
-  SCHEDULED: { label: 'Scheduled', tone: 'lime' },
+  SCHEDULED: { label: 'Scheduled', tone: 'mint' },
   SENDING: { label: 'Sending', tone: 'warning' },
   SENT: { label: 'Sent', tone: 'success' },
   FAILED: { label: 'Failed', tone: 'danger' },

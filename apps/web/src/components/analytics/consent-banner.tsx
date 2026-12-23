@@ -46,7 +46,7 @@ function Row({
 }) {
   const t = useT('common').consent;
   return (
-    <div className="flex items-start justify-between gap-4 rounded-card border border-on-dark/15 bg-forest-900/60 p-3">
+    <div className="flex items-start justify-between gap-4 rounded-card border border-on-dark/15 bg-teal-900/60 p-3">
       <div className="min-w-0">
         <p id={`${id}-t`} className="text-small font-semibold text-on-dark">
           {title}
@@ -64,7 +64,7 @@ function Row({
         checked={checked}
         disabled={locked}
         onCheckedChange={onChange}
-        className={checked ? '!bg-lime-400' : '!bg-on-dark/25'}
+        className={checked ? '!bg-aqua-400' : '!bg-on-dark/25'}
       />
     </div>
   );
@@ -127,7 +127,7 @@ function ConsentPanel({ consent, reopened }: { consent: StoredConsent | null; re
           restoreFocus();
         }
       }}
-      className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-3xl rounded-card-lg border border-forest-700 bg-dark-card p-5 text-on-dark shadow-card focus:outline-none md:inset-x-6 md:bottom-6 md:p-6"
+      className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-3xl rounded-card-lg border border-teal-700 bg-dark-card p-5 text-on-dark shadow-card focus:outline-none md:inset-x-6 md:bottom-6 md:p-6"
     >
       <h2 id={titleId} className="font-heading text-h-3 font-semibold text-on-dark">
         {t.title}
@@ -138,7 +138,7 @@ function ConsentPanel({ consent, reopened }: { consent: StoredConsent | null; re
         {after}{' '}
         <Link
           href="/privacy"
-          className="font-semibold !text-lime-300 underline underline-offset-2 hover:!text-lime-200"
+          className="font-semibold !text-aqua-300 underline underline-offset-2 hover:!text-mint-200"
         >
           {t.privacyPolicy}
         </Link>
@@ -166,15 +166,15 @@ function ConsentPanel({ consent, reopened }: { consent: StoredConsent | null; re
 
       <div className={cn('mt-4 flex flex-wrap items-center gap-2', customise && 'justify-end')}>
         {customise ? (
-          <Button variant="onDark" onClick={() => decide({ analytics, marketing })}>
+          <Button variant="secondary" onClick={() => decide({ analytics, marketing })}>
             {t.save}
           </Button>
         ) : (
-          <Button variant="onDark" onClick={() => setCustomise(true)}>
+          <Button variant="secondary" onClick={() => setCustomise(true)}>
             {t.customise}
           </Button>
         )}
-        <Button variant="onDark" onClick={() => decide({ analytics: false, marketing: false })}>
+        <Button variant="secondary" onClick={() => decide({ analytics: false, marketing: false })}>
           {t.reject}
         </Button>
         <Button onClick={() => decide({ analytics: true, marketing: true })}>{t.accept}</Button>

@@ -47,7 +47,7 @@ export default async function HelpAudience({ params }: Params) {
       >
         <Link
           href={pdf ?? `/help-print/${audience}?lang=${locale}`}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-lime-400 px-5 text-small font-semibold text-ink hover:bg-lime-300"
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-teal-600 px-5 text-small font-semibold text-on-accent hover:bg-teal-600"
         >
           <FileDown aria-hidden className="size-4" />
           {v.ui.printable}
@@ -55,7 +55,7 @@ export default async function HelpAudience({ params }: Params) {
       </PageHero>
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 lg:grid-cols-[220px_1fr]">
         <nav aria-label={c.contents} className="text-small lg:sticky lg:top-6 lg:self-start">
-          <h2 className="text-label font-semibold tracking-[0.08em] text-forest-700 uppercase">
+          <h2 className="text-label font-semibold tracking-[0.08em] text-teal-700 uppercase">
             {c.contents}
           </h2>
           <ul className="mt-3 flex flex-col gap-2">
@@ -68,25 +68,22 @@ export default async function HelpAudience({ params }: Params) {
         </nav>
         <div className="flex min-w-0 flex-col gap-12">
           {v.english.has(audience) ? (
-            <p
-              role="note"
-              className="rounded-card border border-border bg-surface-raised px-4 py-3 text-small text-ink-muted"
-            >
+            <p role="note" className="rounded-card bg-surface px-4 py-3 text-small text-ink-muted">
               {c.englishGuide}
             </p>
           ) : null}
           {sectionsOf(v, audience).map((s) => (
             <section key={s.id} id={s.id} className="scroll-mt-6">
-              <h2 className="font-heading text-[26px] font-bold text-ink">{s.title}</h2>
+              <h2 className="font-heading text-[26px] font-bold text-primary">{s.title}</h2>
               <ul className="mt-5 grid gap-4 sm:grid-cols-2">
                 {articlesIn(v, audience, s.id).map((a) => (
                   <li key={a.id}>
                     <Link
                       href={`/help/${audience}/${a.id}`}
-                      className="flex h-full flex-col gap-2 rounded-card border border-border bg-surface-raised p-5 transition hover:border-emerald-500 hover:shadow-md"
+                      className="flex h-full flex-col gap-2 rounded-card bg-surface p-5 transition hover:bg-mint-200 hover:shadow-md"
                     >
-                      <span className="flex flex-wrap items-center gap-2 text-caption font-semibold text-forest-700">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-lime-200/70 px-2.5 py-0.5">
+                      <span className="flex flex-wrap items-center gap-2 text-caption font-semibold text-teal-700">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-mint-200/70 px-2.5 py-0.5">
                           {a.platform === 'app' ? (
                             <Smartphone aria-hidden className="size-3.5" />
                           ) : (

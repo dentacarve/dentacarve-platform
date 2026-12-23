@@ -53,7 +53,7 @@ export default function GlobalRouteError({
   const t = COPY[useLocale()];
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-ground p-8 text-center">
-      <p className="font-heading text-h-2 font-bold text-ink">{t.title}</p>
+      <p className="font-heading text-h-2 font-bold text-primary">{t.title}</p>
       <p className="max-w-md text-small text-ink-muted">
         {error.message.includes('fetch') || error.message.includes('reach')
           ? t.apiDown
@@ -67,7 +67,7 @@ export default function GlobalRouteError({
       <button
         type="button"
         onClick={reset}
-        className="rounded-pill bg-pill px-5 py-2.5 text-small font-semibold text-ink"
+        className="rounded-pill bg-pill px-5 py-2.5 text-small font-semibold text-on-accent"
       >
         {t.retry}
       </button>

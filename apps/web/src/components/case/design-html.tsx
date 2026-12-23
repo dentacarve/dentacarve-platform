@@ -97,12 +97,12 @@ function HtmlFrame({ html, title, onClose }: { html: string; title: string; onCl
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-50 flex flex-col bg-forest-950/90 p-4"
+      className="fixed inset-0 z-50 flex flex-col bg-teal-950/90 p-4"
       onKeyDown={(e) => e.key === 'Escape' && onClose()}
     >
       <div className="mb-3 flex items-center gap-3 text-on-dark">
         <h2 className="min-w-0 flex-1 truncate font-heading text-h-3 font-semibold">{title}</h2>
-        <Button variant="onDark" size="sm" onClick={onClose} autoFocus>
+        <Button variant="secondary" size="sm" onClick={onClose} autoFocus>
           {t.close}
         </Button>
       </div>
@@ -111,7 +111,7 @@ function HtmlFrame({ html, title, onClose }: { html: string; title: string; onCl
         srcDoc={html}
         sandbox="allow-scripts"
         referrerPolicy="no-referrer"
-        className="min-h-0 w-full flex-1 rounded-card-lg border-0 bg-forest-900"
+        className="min-h-0 w-full flex-1 rounded-card-lg border-0 bg-teal-900"
       />
     </div>
   );

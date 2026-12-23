@@ -120,6 +120,8 @@ export function RootNavigator() {
     );
     return () => registerNavStateGetter(null);
   }, []);
+  // The analytics question waits until the terms question (if any) is answered: one pop-up at a time.
+  const [termsSettled, setTermsSettled] = useState(false);
   const promptSignIn = useCallback(() => {
     // Guests browse Home; a case link needs a session, so ask them to sign in.
     if (mode === 'guest' && navigationRef.isReady()) navigationRef.navigate('Login');
@@ -135,14 +137,19 @@ export function RootNavigator() {
 
   useEffect(() => {
     // Consent captured at sign-up but not yet stored (offline / endpoint not live): retry once signed in.
+    setTermsSettled(false);
     if (state.status !== 'signedIn') return;
+    let live = true;
+    const settled = () => {
+      if (live) setTermsSettled(true);
+    };
     void (async () => {
       await flushPendingConsent();
       // Existing users (invited, or signed up before consent capture) and
       // policy-version bumps: ask once to accept the current Terms + Privacy.
       try {
         const c = await api().me.getConsents();
-        if (!c.needsAcceptance) return;
+        if (!c.needsAcceptance) return settled();
         const marketing = !!c.current.find((x) => x.kind === 'MARKETING')?.granted;
         Alert.alert(
           t('common.consent.title'),
@@ -159,15 +166,22 @@ export function RootNavigator() {
             {
               text: t('common.consent.accept'),
               style: 'default',
-              onPress: () => void recordSignupConsent(marketing),
+              onPress: () => {
+                void recordSignupConsent(marketing);
+                settled();
+              },
             },
           ],
           { cancelable: false },
         );
       } catch {
         /* offline / older API: ask next launch */
+        settled();
       }
     })();
+    return () => {
+      live = false;
+    };
   }, [state.status]);
 
   useEffect(() => {
@@ -259,7 +273,7 @@ export function RootNavigator() {
         )}
       </Stack.Navigator>
       <OfflineBanner />
-      <AnalyticsConsentPrompt enabled={state.status === 'signedIn'} />
+      <AnalyticsConsentPrompt enabled={state.status === 'signedIn' && termsSettled} />
       {banner ? (
         <InAppBanner
           title={banner.title}

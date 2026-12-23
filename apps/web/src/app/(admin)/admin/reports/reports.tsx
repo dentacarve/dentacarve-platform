@@ -30,7 +30,7 @@ import { track } from '@/lib/analytics';
 
 const RUN_TONE = {
   QUEUED: 'neutral',
-  RUNNING: 'lime',
+  RUNNING: 'mint',
   READY: 'success',
   FAILED: 'danger',
   EXPIRED: 'outline',

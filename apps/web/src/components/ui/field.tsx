@@ -8,7 +8,7 @@ import {
 import { cn } from '@/lib/cn';
 
 const control =
-  'w-full rounded-pill border border-border bg-surface-raised px-4 text-small text-ink placeholder:text-ink-muted/80 focus:border-focus-border focus:outline-none focus:shadow-focus disabled:opacity-60';
+  'w-full rounded-md border border-border bg-surface-raised px-4 text-small text-ink placeholder:text-ink-muted/80 focus:border-focus-border focus:outline-none focus:shadow-focus disabled:opacity-60';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   function Input({ className, ...props }, ref) {
@@ -78,7 +78,7 @@ export function Checkbox({
 }: InputHTMLAttributes<HTMLInputElement> & { label: ReactNode }) {
   return (
     <label className={cn('flex cursor-pointer items-start gap-2.5 text-small text-ink', className)}>
-      <input type="checkbox" className="mt-0.5 size-[18px] shrink-0 accent-forest-700" {...props} />
+      <input type="checkbox" className="mt-0.5 size-[18px] shrink-0 accent-teal-700" {...props} />
       <span className="min-w-0">{label}</span>
     </label>
   );

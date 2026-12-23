@@ -19,7 +19,7 @@ import { VoiceNotePlayer } from '../../components/VoiceNote';
 import { api, isApiError, reachableUrl } from '../../lib/api';
 import { downloadAndShare } from '../../lib/download';
 import { formatDateTime, formatFileSize } from '../../lib/format';
-import { color, palette, radius, spacing } from '../../theme';
+import { color, radius, spacing } from '../../theme';
 import {
   attachmentKind,
   attachmentSummary,
@@ -119,13 +119,13 @@ export function DraftHistoryCard({
           {e.canDownloadHtml ? (
             <View style={styles.actions}>
               <Action
-                icon={<Eye size={16} color={palette.ink} />}
+                icon={<Eye size={16} color={color.onAccent} />}
                 label={t('cases.drafts.view3d')}
                 busy={busy === `${e.versionId}:open`}
                 onPress={() => void html(e, 'open')}
               />
               <Action
-                icon={<Download size={16} color={palette.ink} />}
+                icon={<Download size={16} color={color.onAccent} />}
                 label={t('cases.drafts.saveHtml')}
                 busy={busy === `${e.versionId}:share`}
                 onPress={() => void html(e, 'share')}
@@ -239,8 +239,8 @@ function Action({
       accessibilityLabel={label}
       style={({ pressed }) => [styles.action, pressed && { opacity: 0.8 }]}
     >
-      {busy ? <ActivityIndicator size="small" color={palette.ink} /> : icon}
-      <Text variant="small" weight="600" color={palette.ink}>
+      {busy ? <ActivityIndicator size="small" color={color.onAccent} /> : icon}
+      <Text variant="small" weight="600" color={color.onAccent}>
         {label}
       </Text>
     </Pressable>
@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
     paddingHorizontal: spacing[4],
     borderRadius: radius.pill,
-    backgroundColor: palette.lime400,
+    backgroundColor: color.accent,
   },
   fileRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[2], minHeight: 32 },
   lock: { flexDirection: 'row', alignItems: 'center', gap: 4 },

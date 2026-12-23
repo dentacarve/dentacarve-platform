@@ -248,7 +248,9 @@ export function CaseChatScreen({ route }: NativeStackScreenProps<RootStackParamL
     <Screen>
       <DetailHeader
         title={tx('chat.title')}
-        subtitle={tx('chat.subtitle', { ref: t?.reference ?? reference ?? tx('chat.caseFallback') })}
+        subtitle={tx('chat.subtitle', {
+          ref: t?.reference ?? reference ?? tx('chat.caseFallback'),
+        })}
         bottomPad={spacing[8]}
       />
       <KeyboardAvoidingView
@@ -281,9 +283,7 @@ export function CaseChatScreen({ route }: NativeStackScreenProps<RootStackParamL
                 align="center"
                 style={{ marginTop: spacing[10] }}
               >
-                {t!.counterpartPresent
-                  ? tx('chat.emptyPresent')
-                  : tx('chat.emptyWaiting')}
+                {t!.counterpartPresent ? tx('chat.emptyPresent') : tx('chat.emptyWaiting')}
               </Text>
             }
           />

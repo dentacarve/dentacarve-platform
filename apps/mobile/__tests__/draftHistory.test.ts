@@ -34,7 +34,7 @@ describe('draft history (mobile)', () => {
   it('puts the newest draft first and words the headline for the doctor', () => {
     const h = mockDraftHistory({
       id: 'c1',
-      reference: 'DF-1',
+      reference: 'DC-1',
       status: 'PREVIEW_READY',
       designVersions: [
         { id: 'v1', number: 1, status: 'SUPERSEDED', submittedAt: '2026-12-20T10:00:00.000Z' },
@@ -51,8 +51,8 @@ describe('draft history (mobile)', () => {
   });
 
   it('builds a safe HTML file name', () => {
-    expect(htmlFileName('DF-1', 2)).toBe('DF-1_draft2.html');
-    expect(htmlFileName('DF-1', 2, '19b M.html')).toBe('19b_M.html');
-    expect(htmlFileName('DF-1', 3, 'weird.exe')).toBe('DF-1_draft3.html');
+    expect(htmlFileName('DC-1', 2)).toBe('DC-1_draft2.html');
+    expect(htmlFileName('DC-1', 2, '19b M.html')).toBe('19b_M.html');
+    expect(htmlFileName('DC-1', 3, 'weird.exe')).toBe('DC-1_draft3.html');
   });
 });

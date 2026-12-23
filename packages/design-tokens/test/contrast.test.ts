@@ -16,23 +16,22 @@ describe('contrast', () => {
 });
 
 describe('brand rules', () => {
-  it('never uses pure white or pure black', () => {
-    const all = Object.values(palette).map((v) => v.toUpperCase());
-    expect(all).not.toContain('#FFFFFF');
-    expect(all).not.toContain('#000000');
+  it('uses dark text, never white, on mustard', () => {
+    expect(contrastRatio('#FFFFFF', palette.mustard500)).toBeLessThan(4.5);
+    expect(contrastRatio(palette.creamInk, palette.mustard500)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
 describe('generated outputs', () => {
   it('emits CSS variables', () => {
     const css = tokensCss();
-    expect(css).toContain('--df-color-primary: #0A3D32;');
+    expect(css).toContain('--df-color-primary: #134744;');
     expect(css).toContain('--df-gradient-hero: linear-gradient(135deg');
   });
   it('emits a native theme with unitless numbers', () => {
     expect(nativeTheme.radius.pill).toBe(999);
     expect(nativeTheme.text.label.textTransform).toBe('uppercase');
-    expect(nativeTheme.gradient.button.colors).toEqual(['#B8E655', '#8FD14F']);
-    expect(nativeTheme.shadow.card.shadowColor).toBe('#04221C');
+    expect(nativeTheme.gradient.button.colors).toEqual(['#157F7B', '#157F7B']);
+    expect(nativeTheme.shadow.card.shadowColor).toBe('#134744');
   });
 });

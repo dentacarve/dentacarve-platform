@@ -31,7 +31,8 @@ export function attachmentKind(a: Pick<DraftAttachment, 'kind' | 'contentType' |
 export function attachmentSummary(list: DraftAttachment[]): string {
   const n = { image: 0, voice: 0, file: 0 };
   for (const a of list) n[attachmentKind(a)]++;
-  const part = (k: number, one: TKey, many: TKey) => (k ? t(k === 1 ? one : many, { count: k }) : '');
+  const part = (k: number, one: TKey, many: TKey) =>
+    k ? t(k === 1 ? one : many, { count: k }) : '';
   return [
     part(n.image, 'cases.drafts.photoOne', 'cases.drafts.photoMany'),
     part(n.voice, 'cases.drafts.voiceOne', 'cases.drafts.voiceMany'),

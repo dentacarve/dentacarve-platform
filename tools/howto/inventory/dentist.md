@@ -37,5 +37,5 @@ Customer status words: Draft, Submitted, Checking files, Info needed, In queue, 
 
 Web-only: multi-case orders, pins on the model, Info needed re-upload, cancel a case, notes, team, change sign-in methods, sign out everywhere, case search. App-only: guest mode, voice notes in chat.
 
-Deep links (app): dentaforge://app/cases, /app/cases/{id}, /app/cases/{id}/review, /app/cases/{id}/pay, /app/payments/{id}, /app/new, /app/alerts, /app/account, /app/account/notifications, /app/billing, /app/billing/invoices, /app/billing/statements, /app/scanners. No link for login, chat, request changes, bank transfer, delete account.
+Deep links (app): dentacarve://app/cases, /app/cases/{id}, /app/cases/{id}/review, /app/cases/{id}/pay, /app/payments/{id}, /app/new, /app/alerts, /app/account, /app/account/notifications, /app/billing, /app/billing/invoices, /app/billing/statements, /app/scanners. No link for login, chat, request changes, bank transfer, delete account.
 Web routes: /login, /onboarding, /app, /app/new, /app/cases, /app/cases/{id} (#chat, #files), /app/cases/{id}/review, /app/cases/{id}/pay, /app/payments/{id}, /app/payments/{id}/bank-transfer, /app/billing, /app/billing/statements, /app/scanners, /app/alerts, /app/account. Any page: ?lang=en|ar|fr|ru.

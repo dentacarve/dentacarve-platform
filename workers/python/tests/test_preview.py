@@ -16,7 +16,7 @@ def stl_bytes(dense_crown):
 
 
 def _opts(**kw):
-    base = dict(case_ref="DF-2026-0001", version_label="v2", decimate_to=20000)
+    base = dict(case_ref="DC-2026-0001", version_label="v2", decimate_to=20000)
     base.update(kw)
     return PreviewOptions(**base)
 
@@ -27,7 +27,7 @@ def test_glb_roundtrip(stl_bytes):
     assert r.sha256 == hashlib.sha256(r.data).hexdigest()
     assert r.triangles <= 20000
     meta = read_glb_metadata(r.data)
-    assert meta["caseRef"] == "DF-2026-0001" and meta["version"] == "v2" and meta["notForManufacture"] is True
+    assert meta["caseRef"] == "DC-2026-0001" and meta["version"] == "v2" and meta["notForManufacture"] is True
     scene = trimesh.load(io.BytesIO(r.data), file_type="glb")
     m = scene.to_geometry() if isinstance(scene, trimesh.Scene) else scene
     assert len(m.faces) == r.triangles
@@ -39,7 +39,7 @@ def test_glb_roundtrip(stl_bytes):
 def test_stl_output_header(stl_bytes):
     r = make_preview(stl_bytes, "crown.stl", _opts(format="stl"))
     assert r.content_type == "model/stl"
-    assert b"case=DF-2026-0001" in r.data[:80] and b"v=v2" in r.data[:80]
+    assert b"case=DC-2026-0001" in r.data[:80] and b"v=v2" in r.data[:80]
     (n,) = struct.unpack("<I", r.data[80:84])
     assert n == r.triangles and len(r.data) == 84 + 50 * n
 
@@ -47,7 +47,7 @@ def test_stl_output_header(stl_bytes):
 def test_deterministic_and_case_specific(stl_bytes):
     a = make_preview(stl_bytes, "crown.stl", _opts(format="stl"))
     b = make_preview(stl_bytes, "crown.stl", _opts(format="stl"))
-    c = make_preview(stl_bytes, "crown.stl", _opts(format="stl", case_ref="DF-2026-0002"))
+    c = make_preview(stl_bytes, "crown.stl", _opts(format="stl", case_ref="DC-2026-0002"))
     assert a.sha256 == b.sha256
     assert a.sha256 != c.sha256
 

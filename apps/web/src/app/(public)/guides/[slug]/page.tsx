@@ -52,12 +52,12 @@ function Block({ b }: { b: GuideBlock }) {
   switch (b.type) {
     case 'h2':
       return (
-        <h2 id={b.id} className="mt-6 scroll-mt-6 font-heading text-[26px] font-bold">
+        <h2 id={b.id} className="mt-6 scroll-mt-6 font-heading text-[26px] font-bold text-primary">
           {b.text}
         </h2>
       );
     case 'h3':
-      return <h3 className="mt-2 font-heading text-h-3 font-semibold">{b.text}</h3>;
+      return <h3 className="mt-2 font-heading text-h-3 font-semibold text-primary">{b.text}</h3>;
     case 'p':
       return (
         <p>
@@ -83,7 +83,7 @@ function Block({ b }: { b: GuideBlock }) {
       return (
         <p
           role="note"
-          className="rounded-card border-s-4 border-lime-400 bg-lime-200/60 px-4 py-3 text-small"
+          className="rounded-card border-s-4 border-aqua-400 bg-mint-200/60 px-4 py-3 text-small"
         >
           <RichText text={b.text} />
         </p>
@@ -159,7 +159,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               role="note"
               lang={locale}
               dir={locale === 'ar' ? 'rtl' : 'ltr'}
-              className="rounded-card border border-border bg-surface-raised px-4 py-3 text-small text-ink-muted"
+              className="rounded-card bg-surface px-4 py-3 text-small text-ink-muted"
             >
               {t.englishOnly}
             </p>
@@ -180,7 +180,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         </article>
         <aside className="flex flex-col gap-8 text-small lg:sticky lg:top-6 lg:self-start">
           <nav aria-label={t.onThisPage}>
-            <h2 className="text-label font-semibold tracking-[0.08em] text-forest-700 uppercase">
+            <h2 className="text-label font-semibold tracking-[0.08em] text-teal-700 uppercase">
               {t.onThisPage}
             </h2>
             <ul className="mt-3 flex flex-col gap-2">
@@ -193,7 +193,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           </nav>
           {services.length ? (
             <nav aria-label={t.relatedServices}>
-              <h2 className="text-label font-semibold tracking-[0.08em] text-forest-700 uppercase">
+              <h2 className="text-label font-semibold tracking-[0.08em] text-teal-700 uppercase">
                 {t.relatedServices}
               </h2>
               <ul className="mt-3 flex flex-col gap-2">
@@ -209,7 +209,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             </nav>
           ) : null}
           <nav aria-label={t.moreGuides}>
-            <h2 className="text-label font-semibold tracking-[0.08em] text-forest-700 uppercase">
+            <h2 className="text-label font-semibold tracking-[0.08em] text-teal-700 uppercase">
               {t.moreGuides}
             </h2>
             <ul className="mt-3 flex flex-col gap-2">

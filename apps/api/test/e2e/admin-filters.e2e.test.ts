@@ -47,6 +47,50 @@ suite('admin filters (e2e)', () => {
     for (const i of plain.body.items as { status: string }[]) expect(i.status).not.toBe(status);
   });
 
+  it('finds one case by number, finished ones included', async () => {
+    const base = await h.prisma.case.findFirstOrThrow({ orderBy: { createdAt: 'desc' } });
+    await h.prisma.case.update({ where: { id: base.id }, data: { status: 'FILES_RELEASED' } });
+    const r = await h.http
+      .get('/v1/designer/queue')
+      .query({ scope: 'all', q: base.reference.toLowerCase(), limit: 100 })
+      .set(admin.auth)
+      .expect(200);
+    const found = r.body.items as { caseId: string; reference: string }[];
+    expect(found.some((i) => i.caseId === base.id)).toBe(true);
+    for (const i of found) expect(i.reference).toContain(base.reference);
+  });
+
+  it('opens photos sent with a change request from the chat', async () => {
+    const base = await h.prisma.case.findFirstOrThrow({ orderBy: { createdAt: 'desc' } });
+    const file = await h.prisma.caseFile.create({
+      data: {
+        caseId: base.id,
+        kind: 'ATTACHMENT',
+        slot: 'change-request',
+        storageKey: `e2e/${base.id}/bite-${Date.now()}.png`,
+        displayName: `${base.reference}_bite.png`,
+        contentType: 'image/png',
+        sizeBytes: 10n,
+        uploadStatus: 'UPLOADED',
+        uploadedById: base.createdById,
+      },
+    });
+    const link = () => h.http.get(`/v1/chat/attachments/${file.id}/link`).set(admin.auth);
+    // Not part of any message yet: stays hidden.
+    await link().expect(404);
+    await h.prisma.comment.create({
+      data: {
+        caseId: base.id,
+        authorId: base.createdById,
+        body: 'Please check the bite',
+        visibility: 'CUSTOMER',
+        attachments: [{ fileId: file.id, kind: 'IMAGE' }],
+      },
+    });
+    const r = await link().expect(200);
+    expect(r.body.url).toContain('token=');
+  });
+
   it('monitoring source filter matches whatever case the client sends', async () => {
     const fp = `e2e-src-${Date.now()}`;
     await h.prisma.errorEvent.create({

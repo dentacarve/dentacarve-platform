@@ -107,7 +107,7 @@ export function Payments() {
                   {rows.map((r) => (
                     <Tr
                       key={r.id}
-                      className={cn(p?.id === r.id && view === 'queue' && 'bg-lime-200/50')}
+                      className={cn(p?.id === r.id && view === 'queue' && 'bg-mint-200/50')}
                     >
                       <Td className="font-semibold">{r.organizationName}</Td>
                       <Td className="font-mono text-[12.5px]">{r.providerRef ?? '—'}</Td>

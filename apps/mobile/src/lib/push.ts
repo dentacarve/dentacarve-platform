@@ -32,7 +32,7 @@ import { pushLinkAction } from './pushLink';
  *                              analytics) and follow data.url, if any
  *
  * DentaCarve change: every entry point is a NO-OP until Firebase is configured
- * (no android/app/google-services.json / ios/DentaForge/GoogleService-Info.plist
+ * (no android/app/google-services.json / ios/DentaCarve/GoogleService-Info.plist
  * yet — see docs/PUSH.md). The native side skips FirebaseApp.configure() and
  * the google-services Gradle plugin when the files are absent, so the app
  * builds and runs; here `getApps().length === 0` short-circuits.
@@ -43,7 +43,7 @@ export interface PushTapPayload {
   caseId?: string;
   /** Admin broadcast id (POST /v1/me/push-opens on tap). */
   campaignId?: string;
-  /** Broadcast destination: app path, dentaforge:// link or https page. */
+  /** Broadcast destination: app path, dentacarve:// link or https page. */
   link?: string;
   raw: Record<string, string>;
 }

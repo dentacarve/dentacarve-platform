@@ -299,7 +299,7 @@ describe('email: SES adapter', () => {
     const s = new SesEmailSender(
       {
         region: 'ap-south-1',
-        from: 'DentaCarve <no-reply@dentaforge.test>',
+        from: 'DentaCarve <no-reply@dentacarve.test>',
         configurationSet: 'df-default',
       },
       { send } as never,
@@ -315,7 +315,7 @@ describe('email: SES adapter', () => {
     const cmd = send.mock.calls[0]![0] as SendEmailCommand;
     expect(cmd).toBeInstanceOf(SendEmailCommand);
     expect(cmd.input).toMatchObject({
-      FromEmailAddress: 'DentaCarve <no-reply@dentaforge.test>',
+      FromEmailAddress: 'DentaCarve <no-reply@dentacarve.test>',
       Destination: { ToAddresses: ['a@b.test'] },
       ConfigurationSetName: 'df-default',
       Content: {

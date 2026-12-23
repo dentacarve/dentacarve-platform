@@ -27,7 +27,7 @@ export function Switch({
       aria-label={label}
       className={cn(
         'relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-pill border border-transparent transition-colors focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50',
-        checked ? 'bg-forest-700' : 'bg-ink-muted/45',
+        checked ? 'bg-teal-700' : 'bg-ink-muted/45',
         className,
       )}
     >

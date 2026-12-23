@@ -73,7 +73,7 @@ export function AlertsScreen() {
           <Text
             variant="h2"
             weight="700"
-            color={color.onDark}
+            color={color.onHero}
             style={{ fontSize: 30, lineHeight: 36 }}
             accessibilityRole="header"
           >
@@ -82,7 +82,7 @@ export function AlertsScreen() {
           {unread ? (
             <Button
               label={t('alerts.markAllRead')}
-              variant="subtleOnDark"
+              variant="ghost"
               size="md"
               onPress={() => markRead.mutate({ all: true })}
             />
@@ -116,7 +116,7 @@ export function AlertsScreen() {
               accessibilityLabel={`${item.readAt ? '' : t('alerts.unreadPrefix')}${item.title}. ${item.body}. ${formatAlertTime(item.createdAt)}`}
             >
               <View style={[styles.icon, { backgroundColor: tn.bg }]}>
-                <Icon size={20} color={tone === 'review' ? palette.forest700 : tn.fg} />
+                <Icon size={20} color={tone === 'review' ? palette.teal700 : tn.fg} />
               </View>
               <View style={{ flex: 1, gap: 3 }}>
                 <View style={styles.titleRow}>

@@ -57,14 +57,19 @@ export function actionCallouts(s: CasesSummary): ActionCallout[] {
   if (s.awaitingApproval > 0)
     out.push({
       key: 'approve',
-      text: t(s.awaitingApproval === 1 ? 'cases.callouts.approveOne' : 'cases.callouts.approveMany', {
-        count: s.awaitingApproval,
-      }),
+      text: t(
+        s.awaitingApproval === 1 ? 'cases.callouts.approveOne' : 'cases.callouts.approveMany',
+        {
+          count: s.awaitingApproval,
+        },
+      ),
     });
   if (s.toPay > 0)
     out.push({
       key: 'pay',
-      text: t(s.toPay === 1 ? 'cases.callouts.payOne' : 'cases.callouts.payMany', { count: s.toPay }),
+      text: t(s.toPay === 1 ? 'cases.callouts.payOne' : 'cases.callouts.payMany', {
+        count: s.toPay,
+      }),
     });
   if (s.needsInfo > 0)
     out.push({

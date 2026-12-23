@@ -91,25 +91,25 @@ function q(
 }
 
 export const stubQueue = (): QueueItem[] => [
-  q('DF-24790', 'BRIDGE_UNIT', 3, 'EXPRESS', 38, 'IN_DESIGN', true),
-  q('DF-24817', 'CROWN', 1, 'RUSH', 72, 'REVISION_REQUESTED', true, 1, 1),
-  q('DF-24779', 'IMPLANT_CROWN', 1, 'EXPRESS', 190, 'IN_DESIGN', true, 0, 1),
-  q('DF-24822', 'IMPLANT_CROWN', 1, 'RUSH', 125, 'READY_FOR_ASSIGNMENT', false),
-  q('DF-24831', 'VENEER', 2, 'EXPRESS', 280, 'READY_FOR_ASSIGNMENT', false),
-  q('DF-24805', 'NIGHT_GUARD', 1, 'STANDARD', 555, 'READY_FOR_ASSIGNMENT', false),
-  q('DF-24799', 'CROWN', 1, 'STANDARD', 870, 'READY_FOR_ASSIGNMENT', false),
-  q('DF-24808', 'INLAY_ONLAY', 1, 'STANDARD', 1085, 'READY_FOR_ASSIGNMENT', false),
+  q('DC-24790', 'BRIDGE_UNIT', 3, 'EXPRESS', 38, 'IN_DESIGN', true),
+  q('DC-24817', 'CROWN', 1, 'RUSH', 72, 'REVISION_REQUESTED', true, 1, 1),
+  q('DC-24779', 'IMPLANT_CROWN', 1, 'EXPRESS', 190, 'IN_DESIGN', true, 0, 1),
+  q('DC-24822', 'IMPLANT_CROWN', 1, 'RUSH', 125, 'READY_FOR_ASSIGNMENT', false),
+  q('DC-24831', 'VENEER', 2, 'EXPRESS', 280, 'READY_FOR_ASSIGNMENT', false),
+  q('DC-24805', 'NIGHT_GUARD', 1, 'STANDARD', 555, 'READY_FOR_ASSIGNMENT', false),
+  q('DC-24799', 'CROWN', 1, 'STANDARD', 870, 'READY_FOR_ASSIGNMENT', false),
+  q('DC-24808', 'INLAY_ONLAY', 1, 'STANDARD', 1085, 'READY_FOR_ASSIGNMENT', false),
 ];
 
 export const stubQcQueue = (): QueueItem[] => [
   {
-    ...q('DF-24786', 'CROWN', 1, 'EXPRESS', 180, 'IN_QC', false, 0, 1),
+    ...q('DC-24786', 'CROWN', 1, 'EXPRESS', 180, 'IN_QC', false, 0, 1),
     assignedDesignerId: 'stub-sana',
     assignedDesignerName: 'Sana Q.',
     canClaim: false,
   },
   {
-    ...q('DF-24781', 'SURGICAL_GUIDE', 1, 'STANDARD', 540, 'IN_QC', false, 0, 2),
+    ...q('DC-24781', 'SURGICAL_GUIDE', 1, 'STANDARD', 540, 'IN_QC', false, 0, 2),
     assignedDesignerId: 'stub-rahul',
     assignedDesignerName: 'Rahul M.',
     canClaim: false,
@@ -177,11 +177,11 @@ export const stubChecklist = (): QcChecklistItem[] => [
 
 export const stubEarnings = (): EarningsSummary => {
   const rows: [string, number, number, 'PENDING' | 'APPROVED' | 'PAID'][] = [
-    ['DF-24702', 100, 350, 'PAID'],
-    ['DF-24711', 300, 1050, 'PAID'],
-    ['DF-24733', 200, 700, 'APPROVED'],
-    ['DF-24741', 200, 700, 'APPROVED'],
-    ['DF-24750', 200, 700, 'PENDING'],
+    ['DC-24702', 100, 350, 'PAID'],
+    ['DC-24711', 300, 1050, 'PAID'],
+    ['DC-24733', 200, 700, 'APPROVED'],
+    ['DC-24741', 200, 700, 'APPROVED'],
+    ['DC-24750', 200, 700, 'PENDING'],
   ];
   const items = rows.map(([ref, credits, amt, status], i) => ({
     id: `stub-earn-${i}`,
@@ -445,8 +445,8 @@ export const stubOrgs = (): AdminOrgDto[] =>
 
 export const stubUsers = (): AdminUserDto[] =>
   [
-    ['Platform Admin', 'a••••@dentaforge.local', 'DentaCarve Platform', true, 'SUPER_ADMIN'],
-    ['Demo Designer', 'd•••••••@dentaforge.local', 'DentaCarve Platform', true, 'DESIGNER'],
+    ['Platform Admin', 'a••••@dentacarve.local', 'DentaCarve Platform', true, 'SUPER_ADMIN'],
+    ['Demo Designer', 'd•••••••@dentacarve.local', 'DentaCarve Platform', true, 'DESIGNER'],
     ['Dr Demo', '+91•••••43210', 'Demo Dental Clinic', false, 'ORG_OWNER'],
   ].map(([name, ident, org, internal, role], i) => ({
     id: `stub-user-${i}`,
@@ -555,7 +555,7 @@ export const stubPayments = (): AdminPaymentDto[] => [
     1800000,
     'INR',
     'Shree Dental Clinic',
-    ['DF-24702', 'DF-24711'],
+    ['DC-24702', 'DC-24711'],
     'UTR402177881290',
     4,
   ),
@@ -566,20 +566,20 @@ export const stubPayments = (): AdminPaymentDto[] => [
     9600,
     'USD',
     'Brightline Dental Lab',
-    ['DF-24750'],
+    ['DC-24750'],
     'MT103-BRL-88231',
     26,
   ),
-  pay(3, 'RAZORPAY', 'CAPTURED', 4800, 'USD', 'Northgate Smiles', ['DF-24733'], 'pay_Q8x2Lk', 48),
+  pay(3, 'RAZORPAY', 'CAPTURED', 4800, 'USD', 'Northgate Smiles', ['DC-24733'], 'pay_Q8x2Lk', 48),
 ];
 
 export const stubInvoices = (): InvoiceDto[] =>
   (
     [
-      ['DF/2026-27/0042', 'INVOICE', 'ISSUED', 'INR', 1525424, 274576, false],
-      ['DF/2026-27/0041', 'INVOICE', 'PAID', 'USD', 4800, 0, true],
-      ['DF/2026-27/0040', 'INVOICE', 'PAID', 'USD', 195000, 0, true],
-      ['DF/CN/2026-27/0003', 'CREDIT_NOTE', 'ISSUED', 'USD', 1100, 0, true],
+      ['DC/2026-27/0042', 'INVOICE', 'ISSUED', 'INR', 1525424, 274576, false],
+      ['DC/2026-27/0041', 'INVOICE', 'PAID', 'USD', 4800, 0, true],
+      ['DC/2026-27/0040', 'INVOICE', 'PAID', 'USD', 195000, 0, true],
+      ['DC/CN/2026-27/0003', 'CREDIT_NOTE', 'ISSUED', 'USD', 1100, 0, true],
     ] as const
   ).map(([number, kind, status, currency, sub, tax, exp], i) => ({
     id: `stub-inv-${i}`,
@@ -605,7 +605,7 @@ export const stubInvoices = (): InvoiceDto[] =>
 export const stubErrors = (): ErrorGroupDto[] =>
   (
     [
-      ['worker', 'PreviewBuildError: restoration mesh not manifold (DF-24811)', 3, 'req_7f3a91c2'],
+      ['worker', 'PreviewBuildError: restoration mesh not manifold (DC-24811)', 3, 'req_7f3a91c2'],
       ['api', '409 Conflict on POST /cases/:id/approve (double submit)', 12, 'req_51be0d44'],
       [
         'web',

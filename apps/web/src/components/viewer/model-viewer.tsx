@@ -208,7 +208,7 @@ function Controls({
 }
 
 function Pins({ pins, scale }: { pins: ViewerPin[]; scale: number }) {
-  const lime = palette.lime400;
+  const pin = palette.mustard500;
   const ink = palette.ink;
   return (
     <>
@@ -216,7 +216,7 @@ function Pins({ pins, scale }: { pins: ViewerPin[]; scale: number }) {
         <group key={p.id} position={p.position}>
           <mesh>
             <sphereGeometry args={[scale, 20, 20]} />
-            <meshStandardMaterial color={lime} emissive={lime} emissiveIntensity={0.25} />
+            <meshStandardMaterial color={pin} emissive={pin} emissiveIntensity={0.25} />
           </mesh>
           <mesh>
             <ringGeometry args={[scale * 1.3, scale * 1.6, 32]} />
@@ -247,7 +247,7 @@ function SchematicArch({ teeth }: { teeth: number[] }) {
     <group position={[0, 0, -4]}>
       <mesh>
         <tubeGeometry args={[curve, 64, 5.5, 12, false]} />
-        <meshStandardMaterial color={palette.forest800} />
+        <meshStandardMaterial color={palette.teal800} />
       </mesh>
       {nums.map((n, i) => {
         const [x, z] = pts[i]!;
@@ -256,8 +256,8 @@ function SchematicArch({ teeth }: { teeth: number[] }) {
           <mesh key={n} position={[x, 1.5, z]}>
             <cylinderGeometry args={[molar ? 2.6 : 1.9, molar ? 2.3 : 1.6, 5, 24]} />
             <meshStandardMaterial
-              color={teeth.includes(n) ? palette.emerald500 : palette.card}
-              emissive={teeth.includes(n) ? palette.emerald500 : palette.ink}
+              color={teeth.includes(n) ? palette.teal600 : palette.card}
+              emissive={teeth.includes(n) ? palette.teal600 : palette.ink}
               emissiveIntensity={teeth.includes(n) ? 0.25 : 0}
             />
           </mesh>
@@ -303,13 +303,13 @@ export default function ModelViewer({
     return vis.reduce((a, b) => a.clone().union(b));
   }, [layers, boxes]);
   const pinScale = fit ? Math.max(0.4, fit.getSize(new THREE.Vector3()).length() / 120) : 1.2;
-  const bg = palette.forest950;
+  const bg = palette.mint200;
   const loading = layers.some((l) => l.visible && !boxes[l.id] && !errors[l.id]);
 
   return (
     <div
       className={
-        className ?? 'relative aspect-[4/3] w-full overflow-hidden rounded-card bg-forest-950'
+        className ?? 'relative aspect-[4/3] w-full overflow-hidden rounded-card bg-mint-200'
       }
       data-testid="model-viewer"
     >
@@ -321,7 +321,7 @@ export default function ModelViewer({
         style={onPick ? { cursor: 'crosshair' } : undefined}
       >
         <color attach="background" args={[bg]} />
-        <hemisphereLight args={[palette.textOnDark, palette.forest950, 0.9]} />
+        <hemisphereLight args={[palette.textOnDark, palette.aqua300, 0.9]} />
         <directionalLight position={[40, 80, 60]} intensity={1.6} />
         <directionalLight position={[-50, -20, -40]} intensity={0.5} />
         <Suspense fallback={null}>
@@ -351,7 +351,7 @@ export default function ModelViewer({
       </Canvas>
       {loading ? (
         <div
-          className="absolute inset-x-0 top-3 mx-auto w-max rounded-pill bg-forest-900/90 px-3 py-1 text-caption text-on-dark"
+          className="absolute inset-x-0 top-3 mx-auto w-max rounded-pill bg-primary/90 px-3 py-1 text-caption text-on-dark"
           role="status"
         >
           {t.loading}
@@ -378,7 +378,7 @@ export default function ModelViewer({
           {Array.from({ length: 5 }, (_, i) => (
             <span
               key={i}
-              className="font-heading text-[15px] font-bold tracking-[0.2em] whitespace-nowrap text-on-dark/10 uppercase"
+              className="font-heading text-[15px] font-bold tracking-[0.2em] whitespace-nowrap text-primary/15 uppercase"
             >
               {watermark} · {watermark}
             </span>
@@ -386,7 +386,7 @@ export default function ModelViewer({
         </div>
       ) : null}
       {caption ? (
-        <div className="pointer-events-none absolute start-4 bottom-3 text-caption text-on-dark-muted">
+        <div className="pointer-events-none absolute start-4 bottom-3 text-caption text-on-hero-muted">
           {caption}
         </div>
       ) : null}

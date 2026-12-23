@@ -1,5 +1,5 @@
 /**
- * Prepares dentaforge_test once per run: real migrations (never db push) +
+ * Prepares dentacarve_test once per run: real migrations (never db push) +
  * the idempotent seed (no demo data), then test-friendly OTP limits.
  * Skipped when TEST_DATABASE_URL is not set.
  */
@@ -16,6 +16,7 @@ export default async function setup(): Promise<void> {
   try {
     const value = {
       sendsPerWindow: 50,
+      sendsPerNetwork: 1000, // every test signs in from the same address
       windowMinutes: 15,
       maxFailedAttempts: 5,
       lockMinutes: 30,

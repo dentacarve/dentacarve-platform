@@ -21,7 +21,7 @@ import { api, isApiError } from '../../lib/api';
 import { devSettings } from '../../lib/devSettings';
 import { downloadUrlToCache } from '../../lib/download';
 import { formatDurationShort, formatPrice, formatPriceShort, teethLabel } from '../../lib/format';
-import { alpha, color, palette, radius, spacing } from '../../theme';
+import { alpha, color, radius, spacing } from '../../theme';
 import type { RootStackParamList } from '../../navigation/types';
 import { track } from '../../lib/analytics';
 import { flipX, t as tr, useI18n, type TKey } from '../../i18n';
@@ -212,7 +212,7 @@ export function PreviewScreen() {
                 key={i}
                 variant="caption"
                 weight="700"
-                color={alpha(color.onDark, 0.09)}
+                color={alpha(color.primary, 0.12)}
                 style={styles.wmText}
               >
                 DENTACARVE · {c.reference} · {t('cases.preview.watermark')}
@@ -226,13 +226,13 @@ export function PreviewScreen() {
             </Text>
           </View>
           <View style={styles.hint} pointerEvents="none">
-            <RotateCw size={14} color={color.border} />
-            <Text variant="caption" color={color.border} style={{ fontSize: 12 }}>
+            <RotateCw size={14} color={color.primary} />
+            <Text variant="caption" color={color.primary} style={{ fontSize: 12 }}>
               {t('cases.preview.gestureHint')}
             </Text>
           </View>
           {loading ? (
-            <ActivityIndicator style={StyleSheet.absoluteFill} color={palette.lime400} />
+            <ActivityIndicator style={StyleSheet.absoluteFill} color={color.accent} />
           ) : null}
         </View>
         {viewerError ? (
@@ -265,7 +265,7 @@ export function PreviewScreen() {
             <View key={m.key} style={{ flex: 1 }}>
               <FilterPill
                 label={t(m.label)}
-                onDark={false}
+
                 selected={mode === m.key}
                 onPress={() => {
                   setMode(m.key);
@@ -278,7 +278,7 @@ export function PreviewScreen() {
             <View style={{ flex: 1 }}>
               <FilterPill
                 label={c.designVersions.map((v) => `v${v.number}`).join(' / ')}
-                onDark={false}
+
                 selected={false}
                 onPress={() => {
                   const idx = c.designVersions.findIndex((v) => v.id === version?.id);
@@ -356,7 +356,7 @@ export function PreviewScreen() {
         <View style={[styles.bar, { paddingBottom: insets.bottom + spacing[3] }]}>
           <Button
             label={t('cases.preview.requestChanges')}
-            variant="ghostOnDark"
+            variant="ghost"
             style={{ flex: 1 }}
             onPress={() =>
               nav.navigate('RequestChanges', { caseId: c.id, designVersionId: version!.id })
@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
     height: 320,
     borderRadius: radius.cardLg,
     overflow: 'hidden',
-    backgroundColor: color.surfaceDarkDeep,
+    backgroundColor: color.hero,
   },
   watermark: {
     ...StyleSheet.absoluteFill,
@@ -437,7 +437,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: radius.pill,
-    backgroundColor: color.surfaceDark,
+    backgroundColor: color.surfaceRaised,
   },
   modes: { flexDirection: 'row', gap: spacing[2] },
   comments: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingVertical: 14 },
@@ -447,8 +447,8 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: spacing[4],
     paddingTop: 14,
-    backgroundColor: color.surfaceDarkDeep,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    backgroundColor: color.bg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.border,
   },
 });

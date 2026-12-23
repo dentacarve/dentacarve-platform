@@ -333,7 +333,7 @@ export class StatementsService {
     const body = await renderReportPdf(this.customerAsReport(st), {
       kind: 'Monthly statement',
       subtitle: [st.organizationName],
-      footer: 'DentaForge · Statement (not a tax invoice)',
+      footer: 'DentaCarve · Statement (not a tax invoice)',
     });
     return { body, fileName: `dentacarve-statement-${st.month}` };
   }
@@ -472,7 +472,7 @@ export class StatementsService {
       subtitle: [
         `${st.designerName} · ${st.isFreelancer ? 'Freelance designer' : 'In-house designer'}`,
       ],
-      footer: 'DentaForge · Designer earnings statement',
+      footer: 'DentaCarve · Designer earnings statement',
     });
     return { body, fileName: `dentacarve-earnings-${st.month}` };
   }

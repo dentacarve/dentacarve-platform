@@ -73,7 +73,7 @@ export function LanguageSwitcher({
         'relative inline-flex h-10 items-center gap-1.5 rounded-pill border ps-3 pe-2 text-small font-semibold',
         tone === 'dark'
           ? 'border-on-dark/40 text-on-dark hover:bg-on-dark/10'
-          : 'border-border bg-surface-raised text-ink hover:bg-lime-200/50',
+          : 'border-border bg-surface-raised text-ink hover:bg-mint-200/50',
         pending && 'opacity-60',
         className,
       )}

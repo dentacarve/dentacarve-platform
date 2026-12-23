@@ -103,6 +103,8 @@ export const QueueQuerySchema = PaginationQuerySchema.extend({
   skill: z.string().optional(),
   risk: csv,
   designerId: z.string().optional(),
+  /** Case number, or part of it. For staff who see every case it also finds finished ones. */
+  q: z.string().trim().max(100).optional(),
 });
 export type QueueQuery = z.input<typeof QueueQuerySchema>;
 export type QueueQueryParsed = z.output<typeof QueueQuerySchema>;

@@ -214,7 +214,7 @@ export function EventsExplorer({ range }: { range: { from: string; to: string } 
                         <span className="text-caption text-ink-muted">{titleCase(r.category)}</span>
                       </Td>
                       <Td>
-                        <Badge tone={r.source === 'server' ? 'lime' : 'outline'}>{r.source}</Badge>
+                        <Badge tone={r.source === 'server' ? 'mint' : 'outline'}>{r.source}</Badge>
                       </Td>
                       <Td className="max-w-48">
                         {r.path ? (

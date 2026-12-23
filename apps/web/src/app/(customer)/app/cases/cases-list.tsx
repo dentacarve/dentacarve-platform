@@ -108,8 +108,8 @@ export function CasesList({
             className={cn(
               'h-9 rounded-pill px-4 text-small font-semibold',
               filter === f.key
-                ? 'bg-pill text-ink'
-                : 'border border-on-dark/25 bg-on-dark/10 text-on-dark hover:bg-on-dark/20',
+                ? 'bg-pill text-on-accent'
+                : 'border border-border bg-surface-raised text-ink hover:bg-mint-200',
             )}
           >
             {tc.filters[f.key]}{' '}

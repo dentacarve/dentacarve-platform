@@ -31,7 +31,7 @@ const LOG_TONE: Record<string, BadgeTone> = {
   SUCCEEDED: 'success',
   FAILED: 'danger',
   SKIPPED: 'neutral',
-  RUNNING: 'lime',
+  RUNNING: 'mint',
   PARTIAL: 'warning',
 };
 

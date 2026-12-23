@@ -16,9 +16,9 @@ describe('WhatsApp intake replies i18n', () => {
   });
 
   it('renders a French draft reply', () => {
-    const msg = t('fr', 'addedNote', { ref: 'DF-1001', where: '', link: 'https://x/app/cases/1' });
+    const msg = t('fr', 'addedNote', { ref: 'DC-1001', where: '', link: 'https://x/app/cases/1' });
     expect(msg).toBe(
-      'Note ajoutée au brouillon DF-1001. Finalisez votre commande : https://x/app/cases/1',
+      'Note ajoutée au brouillon DC-1001. Finalisez votre commande : https://x/app/cases/1',
     );
   });
 

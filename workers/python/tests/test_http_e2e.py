@@ -79,7 +79,7 @@ def call(base, path, body=None, secret=SECRET, method=None):
 def preview_body(storage, **opts):
     return {
         "jobId": "job_1",
-        "caseRef": "DF-2026-0042",
+        "caseRef": "DC-2026-0042",
         "versionLabel": "v1",
         "input": {"url": storage.base + "/in/crown.stl", "filename": "crown.stl"},
         "output": {"uploadUrl": storage.base + "/out/preview.glb?sig=abc", "key": "cases/42/preview.glb"},
@@ -104,7 +104,7 @@ def test_preview_e2e(worker, storage, dense_crown):
     assert out["bytes"] == len(uploaded) and out["sha256"] == hashlib.sha256(uploaded).hexdigest()
     assert out["triangles"] <= 150000
     assert body["stats"]["removedRatio"] > 0.3
-    assert read_glb_metadata(uploaded)["caseRef"] == "DF-2026-0042"
+    assert read_glb_metadata(uploaded)["caseRef"] == "DC-2026-0042"
 
 
 def test_preview_stl_e2e(worker, storage, crown):
@@ -150,7 +150,7 @@ def test_dicom_e2e(worker, storage):
     storage.objects["/in/scan.dcm"] = make_dcm(1)
     body = {
         "jobId": "job_2",
-        "caseRef": "DF-2026-0042",
+        "caseRef": "DC-2026-0042",
         "input": {"url": storage.base + "/in/scan.dcm", "filename": "scan.dcm"},
         "output": {"uploadUrl": storage.base + "/out/deid.zip", "key": "cases/42/deid.zip"},
         "options": {"removeTags": "default"},
@@ -166,7 +166,7 @@ def test_dicom_rejects_non_dicom(worker, storage):
     storage.objects["/in/x.dcm"] = b"hello world" * 50
     body = {
         "jobId": "job_3",
-        "caseRef": "DF-1",
+        "caseRef": "DC-1",
         "input": {"url": storage.base + "/in/x.dcm", "filename": "x.dcm"},
         "output": {"uploadUrl": storage.base + "/out/x.zip", "key": "k"},
     }
@@ -198,7 +198,7 @@ def test_analyze_e2e_with_prep_output(worker, storage):
     storage.objects["/in/arch.stl"] = export_stl(synthetic.dental_arch("lower"))
     body = {
         "jobId": "job_a",
-        "caseRef": "DF-1",
+        "caseRef": "DC-1",
         "input": {"url": storage.base + "/in/arch.stl", "filename": "LowerJaw.stl"},
         "output": {"uploadUrl": storage.base + "/out/prep.stl?sig=1", "key": "cases/1/prep.stl"},
     }

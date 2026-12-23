@@ -52,3 +52,13 @@ export class NetworkError extends Error {
 export function isApiError(e: unknown, code?: string): e is ApiError {
   return e instanceof ApiError && (code === undefined || e.code === code);
 }
+
+/**
+ * True when the server itself said the session is over. False for no connection, a server
+ * error or a rate limit: those say nothing about the session, so nobody may be signed out.
+ */
+export function isSessionEnded(e: unknown): boolean {
+  return (
+    e instanceof ApiError && e.status >= 400 && e.status < 500 && ![408, 429].includes(e.status)
+  );
+}

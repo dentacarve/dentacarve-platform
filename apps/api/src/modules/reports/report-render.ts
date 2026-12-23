@@ -1,7 +1,6 @@
 /**
  * Report output: CSV (spreadsheet-safe) and a branded PDF (pdfkit, same look
- * as the invoice PDFs: forest header band, lime accent, mint cards, Space
- * Grotesk + Inter). One renderer for every ReportResult — admin reports and
+ * as the invoice PDFs: mint header band, teal accents, mint cards, Hind). One renderer for every ReportResult — admin reports and
  * the customer / designer statements alike.
  */
 import { existsSync } from 'node:fs';
@@ -20,6 +19,7 @@ import {
   type ReportSection,
 } from '@dd/shared';
 import PDFDocument from 'pdfkit';
+import { registerBrandFonts } from '../../common/pdf-fonts';
 import { money } from '../billing/invoice-pdf';
 
 // ── Cell formatting ──────────────────────────────────────────────────
@@ -107,8 +107,8 @@ const FONT_DIR_CANDIDATES = [
   join(process.cwd(), 'apps/api/assets/fonts'),
 ];
 
-/** Chart series colours from the brand ramp (forest -> emerald -> lime). */
-export const CHART_SERIES = [palette.forest700, palette.lime500, palette.emerald500, palette.forest950];
+/** Chart series colours from the brand ramp (teal, mustard, aqua). */
+export const CHART_SERIES = [palette.teal600, palette.mustard500, palette.teal800, palette.aqua400];
 
 export interface PdfOptions {
   /** Eyebrow in the header band, e.g. "ADMIN REPORT" / "MONTHLY STATEMENT". */
@@ -129,7 +129,7 @@ export function renderReportPdf(r: ReportResult, opts: PdfOptions): Promise<Buff
       layout: landscape ? 'landscape' : 'portrait',
       margin: 40,
       bufferPages: true,
-      info: { Title: `${r.title} ${r.from} – ${r.to}`, Author: 'DentaForge' },
+      info: { Title: `${r.title} ${r.from} – ${r.to}`, Author: 'DentaCarve' },
     });
     const chunks: Buffer[] = [];
     doc.on('data', (c: Buffer) => chunks.push(c));
@@ -137,35 +137,22 @@ export function renderReportPdf(r: ReportResult, opts: PdfOptions): Promise<Buff
     doc.on('error', reject);
 
     const dir = FONT_DIR_CANDIDATES.find((d) => existsSync(join(d, 'Inter-Regular.ttf')));
-    const F = { body: 'Helvetica', semi: 'Helvetica-Bold', head: 'Helvetica-Bold' };
-    if (dir) {
-      doc.registerFont('Inter', join(dir, 'Inter-Regular.ttf'));
-      doc.registerFont('Inter-SemiBold', join(dir, 'Inter-SemiBold.ttf'));
-      doc.registerFont('Sora', join(dir, 'Sora-Bold.ttf'));
-      F.body = 'Inter';
-      F.semi = 'Inter-SemiBold';
-      F.head = 'Sora';
-    }
+    const F = registerBrandFonts(doc, dir ?? null);
     const W = doc.page.width;
     const H = doc.page.height;
     const L = 40;
     const R = W - 40;
     const BOTTOM = H - 50;
-    // Brand rule: never pure white paper — every page gets the raised-card ground.
-    const paint = () => doc.rect(0, 0, W, H).fill(palette.raisedCard);
-    paint();
-    doc.on('pageAdded', paint);
 
     // Header band
-    doc.rect(0, 0, W, 92).fill(palette.forest900);
-    doc.rect(0, 92, W, 4).fill(palette.lime400);
-    doc.font(F.head).fontSize(20).fillColor(palette.textOnDark).text('DentaCarve', L, 24);
-    doc.font(F.semi).fontSize(9).fillColor(palette.lime300).text(opts.kind.toUpperCase(), L, 28, { width: R - L, align: 'right' });
-    doc.font(F.head).fontSize(14).fillColor(palette.textOnDark).text(r.title, L, 50, { width: R - L, align: 'right' });
+    doc.rect(0, 0, W, 92).fill(palette.mint200);
+    doc.font(F.head).fontSize(20).fillColor(palette.teal800).text('DentaCarve', L, 24);
+    doc.font(F.semi).fontSize(9).fillColor(palette.teal700).text(opts.kind.toUpperCase(), L, 28, { width: R - L, align: 'right' });
+    doc.font(F.head).fontSize(14).fillColor(palette.teal800).text(r.title, L, 50, { width: R - L, align: 'right' });
     doc
       .font(F.body)
       .fontSize(9)
-      .fillColor(palette.mutedOnDark)
+      .fillColor(palette.mutedOnLight)
       .text(`${r.from} – ${r.to} (UTC)`, L, 70, { width: R - L, align: 'right' });
 
     let y = 112;
@@ -194,7 +181,7 @@ export function renderReportPdf(r: ReportResult, opts: PdfOptions): Promise<Buff
         }
         const x = L + (i % perRow) * (cw + gap);
         doc.roundedRect(x, y, cw, 54, 8).fill(palette.card);
-        doc.rect(x, y + 10, 3, 34).fill(palette.lime500);
+        doc.rect(x, y + 10, 3, 34).fill(palette.teal600);
         doc.font(F.semi).fontSize(7.5).fillColor(palette.mutedOnLight).text(k.label.toUpperCase(), x + 12, y + 9, { width: cw - 20 });
         doc.font(F.head).fontSize(14).fillColor(palette.ink).text(displayKpi(k), x + 12, y + 22, { width: cw - 20 });
         if (k.hint)
@@ -206,7 +193,7 @@ export function renderReportPdf(r: ReportResult, opts: PdfOptions): Promise<Buff
     const maxRows = opts.maxRowsPerSection ?? 300;
     for (const s of r.sections) {
       ensure(70);
-      doc.font(F.head).fontSize(12).fillColor(palette.forest800).text(s.title, L, y);
+      doc.font(F.head).fontSize(12).fillColor(palette.teal800).text(s.title, L, y);
       y = doc.y + 2;
       if (s.description) {
         doc.font(F.body).fontSize(8).fillColor(palette.mutedOnLight).text(s.description, L, y, { width: R - L });
@@ -234,7 +221,7 @@ export function renderReportPdf(r: ReportResult, opts: PdfOptions): Promise<Buff
         .fontSize(7)
         .fillColor(palette.mutedOnLight)
         .text(
-          `${opts.footer ?? 'Generated by DentaForge'} · ${r.generatedAt.slice(0, 16).replace('T', ' ')} UTC · Page ${i + 1} of ${range.count}`,
+          `${opts.footer ?? 'Generated by DentaCarve'} · ${r.generatedAt.slice(0, 16).replace('T', ' ')} UTC · Page ${i + 1} of ${range.count}`,
           L,
           H - 32,
           { width: R - L, align: 'center', lineBreak: false },
@@ -268,7 +255,7 @@ function drawTable(
   const header = () => {
     o.ensure(40);
     const y = o.getY();
-    doc.rect(L, y, width, 20).fill(palette.forest800);
+    doc.rect(L, y, width, 20).fill(palette.teal800);
     let x = L;
     doc.font(F.semi).fontSize(7.5).fillColor(palette.textOnDark);
     cols.forEach((c, i) => {

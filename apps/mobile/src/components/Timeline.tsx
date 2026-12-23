@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { caseReasonLabel } from '@dd/shared';
 import { Text } from './ui';
-import { color, palette, spacing } from '../theme';
+import { color, spacing } from '../theme';
 import { customerStatusLabel, formatDateTime } from '../lib/format';
 import { useI18n } from '../i18n';
 
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     width: 14,
     height: 14,
     borderRadius: 7,
-    backgroundColor: palette.lime400,
+    backgroundColor: color.warm,
     borderWidth: 3,
     borderColor: color.primary,
     marginTop: 3,

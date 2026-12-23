@@ -30,7 +30,7 @@ MARKETING_VERSION = (ENV["MARKETING_VERSION"] && !ENV["MARKETING_VERSION"].empty
 IOS_APP_ID = IDENTITY["iosBundleId"]
 ANDROID_APP_ID = IDENTITY["androidApplicationId"]
 TEAM_ID = ENV["FASTLANE_TEAM_ID"]
-IOS_PROFILE_NAME = "DentaForgeAppStoreCI"
+IOS_PROFILE_NAME = "DentaCarveAppStoreCI"
 IOS_METADATA = File.join(ROOT, "fastlane/metadata/ios")
 IOS_SCREENSHOTS = File.join(ROOT, "fastlane/screenshots/ios")
 ANDROID_METADATA = File.join(ROOT, "fastlane/metadata/android")
@@ -74,8 +74,8 @@ def build_ios
   profile_name = ios_profile_name
   UI.message("Signing #{IOS_APP_ID} #{MARKETING_VERSION} (#{BUILD_NUMBER}) with profile: #{profile_name}")
   build_app(
-    workspace: File.join(ROOT, "ios/DentaForge.xcworkspace"),
-    scheme: "DentaForge",
+    workspace: File.join(ROOT, "ios/DentaCarve.xcworkspace"),
+    scheme: "DentaCarve",
     configuration: "Release",
     export_method: "app-store",
     skip_package_dependencies_resolution: true,
