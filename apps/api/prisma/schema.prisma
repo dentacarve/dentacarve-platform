@@ -1914,6 +1914,8 @@ model SocialAccount {
   platform       String    @id
   clientId       String
   clientSecret   String
+  /// Login configuration at Meta (Instagram only)
+  configId       String?
   tokens         String?
   tokenExpiresAt DateTime?
   externalId     String?

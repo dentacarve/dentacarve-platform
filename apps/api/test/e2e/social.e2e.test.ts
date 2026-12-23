@@ -63,17 +63,34 @@ suite('social accounts (e2e)', () => {
   it('keys are kept encrypted and never sent back', async () => {
     expect((await account('FACEBOOK')).status).toBe('NOT_SET_UP');
     await post('accounts/FACEBOOK/connect').expect(412);
-    for (const p of ['FACEBOOK', 'INSTAGRAM', 'X']) {
-      const r = await h.http
-        .put(`/v1/admin/social/accounts/${p}/keys`)
-        .set(admin.auth)
-        .send({ clientId: 'app-1', clientSecret: 'very-secret-value' })
-        .expect(200);
+    const save = (p: string, body: object) =>
+      h.http.put(`/v1/admin/social/accounts/${p}/keys`).set(admin.auth).send(body);
+    const secret = { clientId: 'app-1', clientSecret: 'very-secret-value' };
+    // Instagram needs its login configuration; the secret has to be known from somewhere.
+    await save('INSTAGRAM', secret).expect(400);
+    await save('INSTAGRAM', { clientId: 'app-1', configId: '22222' }).expect(400);
+    await save('X', { clientId: 'app-1' }).expect(400);
+    for (const [p, body] of [
+      ['FACEBOOK', secret],
+      // Same Meta app: the secret saved for Facebook is reused.
+      ['INSTAGRAM', { clientId: 'app-1', configId: '22222' }],
+      ['X', secret],
+    ] as const) {
+      const r = await save(p, body).expect(200);
       expect(r.body.status).toBe('READY');
       expect(JSON.stringify(r.body)).not.toContain('very-secret');
     }
     const row = await h.prisma.socialAccount.findUniqueOrThrow({ where: { platform: 'FACEBOOK' } });
     expect(row.clientSecret).toMatch(/^enc:v1:/);
+    // Another app's secret is never reused.
+    await save('INSTAGRAM', { clientId: 'app-2', configId: '22222' }).expect(400);
+    // Keys saved before configurations existed ask for the missing ID.
+    const config = (configId: string | null) =>
+      h.prisma.socialAccount.update({ where: { platform: 'INSTAGRAM' }, data: { configId } });
+    await config(null);
+    expect((await account('INSTAGRAM')).status).toBe('NOT_SET_UP');
+    await post('accounts/INSTAGRAM/connect').expect(412);
+    await config('22222');
     await h.http
       .put('/v1/admin/social/accounts/MYSPACE/keys')
       .set(admin.auth)
@@ -85,6 +102,7 @@ suite('social accounts (e2e)', () => {
     const { url, state } = await connect('FACEBOOK');
     expect(url.host).toBe('www.facebook.com');
     expect(url.href).not.toContain('very-secret');
+    expect(url.searchParams.get('scope')).toContain('pages_manage_posts');
     answers = [
       ['/oauth/access_token', { access_token: 'user-token', expires_in: 5000 }],
       [
@@ -111,6 +129,64 @@ suite('social accounts (e2e)', () => {
     });
     const row = await h.prisma.socialAccount.findUniqueOrThrow({ where: { platform: 'FACEBOOK' } });
     expect(row.tokens).toMatch(/^enc:v1:/);
+  });
+
+  it('connects Instagram through the Meta app, posts a picture and replies', async () => {
+    const token = ['/oauth/access_token', { access_token: 'ig-system' }] as [string, unknown];
+    const granted = (...ids: string[]) =>
+      ['/me/assigned_instagram_accounts', { data: ids.map((id) => ({ id })) }] as [string, unknown];
+    const back = async () => {
+      const { url, state } = await connect('INSTAGRAM');
+      expect(url.host).toBe('www.facebook.com');
+      expect(url.searchParams.get('config_id')).toBe('22222');
+      const r = await h.http.get('/v1/social/callback').query({ state, code: 'abc' }).expect(302);
+      return decodeURIComponent(r.headers.location!.replaceAll('+', ' '));
+    };
+    answers = [token, granted()];
+    expect(await back()).toContain('no account was ticked');
+    answers = [token, granted('55', '56')];
+    expect(await back()).toContain('more than one account');
+    answers = [
+      token,
+      granted('55'),
+      ['/v27.0/55?', { id: '55', username: 'dentacarve', name: 'DentaCarve', followers_count: 3 }],
+    ];
+    expect(await back()).toMatch(/connected=INSTAGRAM$/);
+    expect(await account('INSTAGRAM')).toMatchObject({
+      status: 'CONNECTED',
+      handle: 'dentacarve',
+      followers: 3,
+      expiresAt: null,
+    });
+
+    answers = [
+      ['/55/media_publish', { id: '700' }],
+      ['/55/media', { id: '600' }],
+      ['/600', { status_code: 'FINISHED' }],
+      ['/700', { permalink: 'https://www.instagram.com/p/abc/' }],
+    ];
+    calls = [];
+    const p = await h.prisma.socialPost.create({
+      data: {
+        text: 'Crown',
+        mediaKey: 'social/test.jpg',
+        mediaType: 'IMAGE',
+        mediaContentType: 'image/jpeg',
+        targets: { create: { platform: 'INSTAGRAM' } },
+      },
+      include: { targets: true },
+    });
+    await h.app.get(SocialService).publish(p.id);
+    const t = await h.prisma.socialPostTarget.findUniqueOrThrow({
+      where: { id: p.targets[0]!.id },
+    });
+    expect(t).toMatchObject({ status: 'PUBLISHED', url: 'https://www.instagram.com/p/abc/' });
+    expect(calls.every((c) => c.url.host === 'graph.facebook.com')).toBe(true);
+    expect(calls.filter((c) => c.url.pathname.endsWith('/media_publish'))).toHaveLength(1);
+
+    answers = [['/c9/replies', { id: 'c10' }]];
+    await post('comments/reply', { platform: 'INSTAGRAM', replyTo: 'c9', text: 'Hi' }).expect(204);
+    await h.http.delete('/v1/admin/social/accounts/INSTAGRAM').set(admin.auth).expect(200);
   });
 
   it('refuses a made-up or cancelled sign-in; the app gets a plain page', async () => {

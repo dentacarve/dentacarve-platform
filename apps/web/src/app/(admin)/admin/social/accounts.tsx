@@ -1,5 +1,11 @@
 'use client';
-import { SOCIAL_INFO, type SocialAccountDto, type SocialPlatform } from '@dd/shared';
+import {
+  SOCIAL_INFO,
+  type SocialAccountDto,
+  type SocialPlatform,
+  usesLoginConfig,
+  usesMetaApp,
+} from '@dd/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { Copy, ExternalLink } from 'lucide-react';
 import { useState } from 'react';
@@ -162,6 +168,10 @@ function KeysDialog({
   const info = SOCIAL_INFO[account.platform];
   const [clientId, setClientId] = useState(account.clientId ?? '');
   const [clientSecret, setSecret] = useState('');
+  const [configId, setConfigId] = useState(account.configId ?? '');
+  const meta = usesMetaApp(account.platform);
+  const config = usesLoginConfig(account.platform);
+  const saved = !!account.clientId && clientId.trim() === account.clientId;
   return (
     <ConfirmDialog
       open
@@ -171,9 +181,16 @@ function KeysDialog({
       description="The secret is stored encrypted and is never shown again."
       confirmLabel="Save keys"
       onConfirm={async () => {
-        if (clientId.trim().length < 3 || clientSecret.trim().length < 3)
-          throw new Error('Fill in both boxes.');
-        await social.saveKeys(account.platform, { clientId, clientSecret });
+        const secret = clientSecret.trim();
+        if (clientId.trim().length < 3 || (!secret && !saved && !meta))
+          throw new Error('Fill in the client ID and secret.');
+        if (config && !/^\d{5,30}$/.test(configId.trim()))
+          throw new Error('Fill in the configuration ID. It is a number.');
+        await social.saveKeys(account.platform, {
+          clientId,
+          ...(secret ? { clientSecret: secret } : {}),
+          ...(config ? { configId } : {}),
+        });
         await onSaved();
       }}
     >
@@ -209,9 +226,21 @@ function KeysDialog({
             </Button>
           </span>
         </li>
-        <li>Copy the client ID and secret here.</li>
+        {config ? (
+          <li>
+            Under Facebook Login for Business, create a configuration for your Instagram account and
+            copy its ID.
+          </li>
+        ) : null}
+        <li>
+          {config
+            ? 'Copy the app ID, app secret and configuration ID here.'
+            : meta
+              ? 'Copy the app ID and app secret here.'
+              : 'Copy the client ID and secret here.'}
+        </li>
       </ol>
-      <Field label="Client ID" htmlFor="sk-id">
+      <Field label={meta ? 'App ID' : 'Client ID'} htmlFor="sk-id">
         <Input
           id="sk-id"
           value={clientId}
@@ -219,15 +248,33 @@ function KeysDialog({
           onChange={(e) => setClientId(e.target.value)}
         />
       </Field>
-      <Field label="Client secret" htmlFor="sk-secret" className="mt-3">
+      <Field label={meta ? 'App secret' : 'Client secret'} htmlFor="sk-secret" className="mt-3">
         <Input
           id="sk-secret"
           type="password"
           value={clientSecret}
           autoComplete="new-password"
+          placeholder={saved ? 'Saved. Leave empty to keep it.' : undefined}
           onChange={(e) => setSecret(e.target.value)}
         />
       </Field>
+      {meta && !saved ? (
+        <p className="mt-1 text-caption text-ink-muted">
+          Facebook and Instagram use the same app. Leave the secret empty if you already saved it
+          for the other one.
+        </p>
+      ) : null}
+      {config ? (
+        <Field label="Configuration ID" htmlFor="sk-config" className="mt-3">
+          <Input
+            id="sk-config"
+            value={configId}
+            inputMode="numeric"
+            autoComplete="off"
+            onChange={(e) => setConfigId(e.target.value)}
+          />
+        </Field>
+      ) : null}
       {account.status === 'CONNECTED' ? (
         <p className="mt-3 text-caption text-ink-muted">
           Saving new keys signs this account out. You connect again afterwards.

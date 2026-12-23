@@ -54,6 +54,9 @@ bash scripts/ota.sh publish production 20 "What changed"
 
 It stops by itself when the app code is not the same as `main` on GitHub or when a new store build is
 needed. After every store build, run `bash scripts/ota.sh baseline production` and commit the result.
+GitHub's own records are `apps/mobile/fingerprints/production.<ios|android>.fingerprint`. Its values differ
+from this computer's: when a store build is made here, copy the `current=` value from the log of GitHub's
+"App update (OTA)" run for the same code. Staging has no record, so GitHub skips its app updates.
 
 ## Undo
 

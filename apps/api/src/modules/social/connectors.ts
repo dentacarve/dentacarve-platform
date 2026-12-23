@@ -10,6 +10,8 @@ import { call, SocialError } from './http';
 export interface AppKeys {
   clientId: string;
   clientSecret: string;
+  /** Instagram only: the Meta login configuration that lists the permissions. */
+  configId: string | null;
 }
 export interface Tokens {
   accessToken: string;
@@ -77,7 +79,6 @@ export interface Connector {
 }
 
 const FB = 'https://graph.facebook.com/v27.0';
-const IG = 'https://graph.instagram.com/v27.0';
 const LI = 'https://api.linkedin.com';
 const YT = 'https://www.googleapis.com/youtube/v3';
 const XA = 'https://api.x.com/2';
@@ -270,82 +271,73 @@ const facebook: Connector = {
   },
 };
 
-const IG_FIELDS = 'user_id,username,name,followers_count';
-interface IgMe {
-  user_id: string;
+interface IgUser {
+  id: string;
   username: string;
   name?: string;
   followers_count?: number;
 }
-const igProfile = (p: IgMe): Profile => ({
-  externalId: String(p.user_id),
-  name: p.name || p.username,
-  handle: p.username,
-  profileUrl: `https://www.instagram.com/${p.username}/`,
-  followers: num(p.followers_count),
-});
+async function igProfile(token: string, id: string): Promise<Profile> {
+  const { data: p } = await call<IgUser>('Instagram', `${FB}/${enc(id)}`, {
+    token,
+    query: { fields: 'id,username,name,followers_count' },
+  });
+  return {
+    externalId: p.id,
+    name: p.name || p.username,
+    handle: p.username,
+    profileUrl: `https://www.instagram.com/${p.username}/`,
+    followers: num(p.followers_count),
+  };
+}
 
+/**
+ * "Instagram API with Unified Login", the only sign-in Meta gives to new apps:
+ * same host as Facebook, no linked Page needed. Configuration: "System-user
+ * access token", never expires, Instagram accounts, and instagram_basic,
+ * instagram_content_publish, instagram_manage_comments.
+ */
 const instagram: Connector = {
   authorizeUrl: (k, redirect, state) =>
-    authUrl('https://www.instagram.com/oauth/authorize', {
+    authUrl('https://www.facebook.com/v27.0/dialog/oauth', {
       client_id: k.clientId,
+      config_id: k.configId ?? '',
       redirect_uri: redirect,
       state,
       response_type: 'code',
-      scope:
-        'instagram_business_basic,instagram_business_content_publish,instagram_business_manage_comments',
+      override_default_response_type: 'true',
     }),
   async exchange(k, redirect, code) {
-    const short = await call<{ access_token?: string; data?: { access_token: string }[] }>(
-      'Instagram',
-      'https://api.instagram.com/oauth/access_token',
-      {
-        form: {
-          client_id: k.clientId,
-          client_secret: k.clientSecret,
-          grant_type: 'authorization_code',
-          redirect_uri: redirect,
-          code: code.replace(/#_$/, ''),
-        },
-      },
-    );
-    const token = short.data.access_token ?? short.data.data?.[0]?.access_token;
-    if (!token) throw new SocialError('Instagram sent no access token.');
-    const long = await call<TokenReply>('Instagram', 'https://graph.instagram.com/access_token', {
-      query: {
-        grant_type: 'ig_exchange_token',
+    const { data: t } = await call<TokenReply>('Instagram', `${FB}/oauth/access_token`, {
+      form: {
+        client_id: k.clientId,
         client_secret: k.clientSecret,
-        access_token: token,
+        redirect_uri: redirect,
+        code,
       },
     });
-    const me = await call<IgMe>('Instagram', `${IG}/me`, {
-      token: long.data.access_token,
-      query: { fields: IG_FIELDS },
-    });
-    return { tokens: toTokens(long.data), profile: igProfile(me.data) };
-  },
-  async refresh(_k, t) {
-    const { data } = await call<TokenReply>(
+    const granted = await call<{ data?: { id: string }[] }>(
       'Instagram',
-      'https://graph.instagram.com/refresh_access_token',
-      { query: { grant_type: 'ig_refresh_token', access_token: t.accessToken } },
+      `${FB}/me/assigned_instagram_accounts`,
+      { token: t.access_token, query: { fields: 'id,username' } },
     );
-    return toTokens(data);
+    const list = granted.data.data ?? [];
+    if (list.length === 0) throw new SocialError('Instagram: no account was ticked.');
+    if (list.length > 1)
+      throw new SocialError(
+        'Instagram: more than one account was ticked. Connect again and tick only one.',
+      );
+    return { tokens: toTokens(t), profile: await igProfile(t.access_token, list[0]!.id) };
   },
-  async profile(s) {
-    const { data } = await call<IgMe>('Instagram', `${IG}/me`, {
-      token: s.tokens.accessToken,
-      query: { fields: IG_FIELDS },
-    });
-    return igProfile(data);
-  },
+  refresh: async () => null,
+  profile: (s) => igProfile(s.tokens.accessToken, s.externalId),
   async publish(s, post, pending) {
     const token = s.tokens.accessToken;
     if (!post.media) throw new SocialError('Instagram needs a picture or video.');
     let container = pending;
     if (!container) {
       const video = post.media.type === 'VIDEO';
-      const { data } = await call<{ id: string }>('Instagram', `${IG}/${s.externalId}/media`, {
+      const { data } = await call<{ id: string }>('Instagram', `${FB}/${s.externalId}/media`, {
         token,
         form: {
           caption: post.text,
@@ -357,7 +349,7 @@ const instagram: Connector = {
       });
       container = data.id;
     }
-    const st = await call<{ status_code: string }>('Instagram', `${IG}/${enc(container)}`, {
+    const st = await call<{ status_code: string }>('Instagram', `${FB}/${enc(container)}`, {
       token,
       query: { fields: 'status_code' },
     });
@@ -367,13 +359,13 @@ const instagram: Connector = {
     if (code === 'IN_PROGRESS') return { pending: container };
     const { data } = await call<{ id: string }>(
       'Instagram',
-      `${IG}/${s.externalId}/media_publish`,
+      `${FB}/${s.externalId}/media_publish`,
       {
         token,
         form: { creation_id: container },
       },
     );
-    const link = await call<{ permalink?: string }>('Instagram', `${IG}/${data.id}`, {
+    const link = await call<{ permalink?: string }>('Instagram', `${FB}/${data.id}`, {
       token,
       query: { fields: 'permalink' },
     }).catch(() => null);
@@ -382,7 +374,7 @@ const instagram: Connector = {
   async metrics(s, id) {
     const { data } = await call<{ like_count?: number; comments_count?: number }>(
       'Instagram',
-      `${IG}/${enc(id)}`,
+      `${FB}/${enc(id)}`,
       { token: s.tokens.accessToken, query: { fields: 'like_count,comments_count' } },
     );
     return { likes: num(data.like_count), comments: num(data.comments_count) };
@@ -403,7 +395,7 @@ const instagram: Connector = {
           }[];
         };
       }[];
-    }>('Instagram', `${IG}/${s.externalId}/media`, {
+    }>('Instagram', `${FB}/${s.externalId}/media`, {
       token: s.tokens.accessToken,
       query: {
         limit: String(POSTS),
@@ -426,7 +418,7 @@ const instagram: Connector = {
     );
   },
   async reply(s, to, text) {
-    await call('Instagram', `${IG}/${enc(to)}/replies`, {
+    await call('Instagram', `${FB}/${enc(to)}/replies`, {
       token: s.tokens.accessToken,
       form: { message: text },
     });
