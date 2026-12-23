@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { API_BASE_URL_OVERRIDE, GIT_BRANCH, MOCK_MODE_DEFAULT } from './build-config.generated';
+import { API_BASE_URL_OVERRIDE, GIT_BRANCH } from './build-config.generated';
 import { normalizeBaseUrl } from './url';
 
 export { normalizeBaseUrl };
@@ -21,8 +21,6 @@ const LOCAL_API_URL = Platform.OS === 'android' ? 'http://10.0.2.2:4000' : 'http
 
 const envOverride =
   (typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_API_URL) || API_BASE_URL_OVERRIDE;
-const envMock =
-  (typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_MOCK === '1') || MOCK_MODE_DEFAULT;
 
 export const defaultApiBaseUrl = normalizeBaseUrl(
   envOverride || (__DEV__ ? LOCAL_API_URL : GIT_BRANCH === 'main' ? PROD_API_URL : STAGING_API_URL),
@@ -31,8 +29,6 @@ export const defaultApiBaseUrl = normalizeBaseUrl(
 export const env = {
   gitBranch: GIT_BRANCH,
   isDev: __DEV__,
-  /** Bundle-time default; the runtime value lives in lib/devSettings (togglable in-app). */
-  mockModeDefault: envMock,
   defaultApiBaseUrl,
   brandName: 'DentaCarve',
   tagline: 'Carved by experts. Delivered in hours.',

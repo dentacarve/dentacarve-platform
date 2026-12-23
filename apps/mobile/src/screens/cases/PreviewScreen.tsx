@@ -18,7 +18,6 @@ import {
 import { qk, useCase, useCredits, useInvalidateCase } from '../../hooks/queries';
 import { useCaseTypeNames } from '../../hooks/useCaseTypeNames';
 import { api, isApiError } from '../../lib/api';
-import { devSettings } from '../../lib/devSettings';
 import { downloadUrlToCache } from '../../lib/download';
 import { formatDurationShort, formatPrice, formatPriceShort, teethLabel } from '../../lib/format';
 import { alpha, color, radius, spacing } from '../../theme';
@@ -78,9 +77,10 @@ export function PreviewScreen() {
     track('design_preview_viewed', { case_id: params.caseId, version: version.number });
     setLoading(true);
     const preview = dv.data?.preview;
-    if (devSettings.isMock() || !preview) {
+    if (!preview) {
       viewer.current?.loadDemo();
-      if (!devSettings.isMock() && dv.isError) setViewerError(tr('cases.preview.unavailable'));
+      // Always say the crown on screen is only a sample, never the real design.
+      setViewerError(tr('cases.preview.unavailable'));
       return;
     }
     (async () => {

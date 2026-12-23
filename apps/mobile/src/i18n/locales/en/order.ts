@@ -40,7 +40,6 @@ export const order = {
     removeA11y: 'Remove {{name}}',
     uploadingA11y: 'Uploading {{name}}',
     progressOf: '{{done}} of {{total}}',
-    sample: 'Use sample scans (demo)',
     commentLabel: 'Comment for the designer (optional)',
     commentPlaceholder: 'Anything we should know — margins, contacts, shade notes…',
     waitUploads: 'Wait for the uploads to finish',

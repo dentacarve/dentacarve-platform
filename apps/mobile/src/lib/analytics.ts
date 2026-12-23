@@ -10,7 +10,6 @@ import {
 } from '@dd/shared';
 import { api } from './api';
 import { appVersionHeader } from './appInfo';
-import { devSettings } from './devSettings';
 import { mmkv, tokenStorage } from './storage';
 import {
   type ConsentChoice,
@@ -92,8 +91,6 @@ const core = createAnalytics({
   store: mmkvStore,
   platform: Platform.OS === 'ios' ? 'ios' : 'android',
   async send(body) {
-    // Demo mode has no ingest endpoint: accept and forget.
-    if (devSettings.isMock()) return { status: 202, sessionId: null };
     try {
       const r = await api().events.ingest(body);
       return { status: 202, sessionId: r.sessionId };
@@ -117,7 +114,7 @@ const core = createAnalytics({
       source: Platform.OS === 'ios' ? 'ios' : 'android',
     });
   },
-  isSignedIn: () => !!tokenStorage.peek() && !devSettings.isMock(),
+  isSignedIn: () => !!tokenStorage.peek(),
 });
 
 let started = false;

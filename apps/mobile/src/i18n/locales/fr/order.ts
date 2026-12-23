@@ -41,7 +41,6 @@ export const order: Messages['order'] = {
     removeA11y: 'Supprimer {{name}}',
     uploadingA11y: 'Envoi de {{name}}',
     progressOf: '{{done}} sur {{total}}',
-    sample: 'Utiliser des scans d’exemple (démo)',
     commentLabel: 'Commentaire pour le designer (facultatif)',
     commentPlaceholder: 'Tout ce que nous devons savoir : limites, contacts, teinte…',
     waitUploads: 'Attendez la fin des envois',

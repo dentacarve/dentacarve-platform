@@ -1,7 +1,6 @@
 import { Platform } from 'react-native';
 import { api } from './api';
 import { appVersionHeader } from './appInfo';
-import { devSettings } from './devSettings';
 
 /**
  * Client error reporting into the in-house monitoring (no Sentry). Follows the earlier app's
@@ -33,10 +32,7 @@ function flushSoon() {
 }
 
 async function flush(): Promise<void> {
-  if (queue.length === 0 || devSettings.isMock()) {
-    queue.length = 0;
-    return;
-  }
+  if (queue.length === 0) return;
   const batch = queue.splice(0, queue.length);
   try {
     await api().monitoring.reportClientErrors(batch);

@@ -2,8 +2,6 @@ import type { Messages } from '../../types';
 
 export const auth: Messages['auth'] = {
   login: {
-    demoHint: 'Appui long pour changer le mode démo',
-    demoChip: 'Mode démo',
     close: 'Fermer',
     skip: 'Plus tard',
     skipHint: 'Découvrez d’abord l’application. Vous pouvez vous connecter à tout moment.',
@@ -22,22 +20,11 @@ export const auth: Messages['auth'] = {
     invalidPhone: 'Saisissez un numéro de mobile valide ({{country}})',
     retryIn: '{{message}} Réessayez dans {{minutes}} min.',
     unreachable: 'Impossible de joindre {{brand}}. Vérifiez votre connexion.',
-    unreachableDev:
-      'Impossible de joindre {{brand}}. Vérifiez votre connexion ou activez le mode démo.',
     sendFailed: 'Échec de l’envoi du code',
     verifyFailed: 'Impossible de vérifier le code.',
-    demoOnTitle: 'Activer le mode démo ?',
-    demoOffTitle: 'Désactiver le mode démo ?',
-    demoOnBody:
-      'Le mode démo fait fonctionner toute l’application avec des données d’exemple intégrées, sans serveur. Le code est saisi automatiquement.',
-    demoOffBody: 'L’application communiquera avec {{url}}.',
-    resetSample: 'Réinitialiser les données d’exemple',
-    turnOn: 'Activer',
-    turnOff: 'Désactiver',
     enterCode: 'Saisissez le code',
     sentTo: 'Envoyé à {{destination}} · ',
     change: 'Modifier',
-    demoFilled: 'Mode démo : code saisi automatiquement.',
     devFilled: 'Code OTP de développement repris de la réponse de l’API.',
     resendIn: 'Renvoyer le code dans ',
     didntGet: 'Code non reçu ?',

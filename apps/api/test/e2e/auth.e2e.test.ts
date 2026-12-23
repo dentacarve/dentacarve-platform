@@ -1,5 +1,6 @@
 /** OTP login, lockout, no-session-without-verify, refresh rotation + reuse detection. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { SettingsService } from '../../src/modules/config-centre/settings.service';
 import {
   codeFor,
   type Harness,
@@ -70,6 +71,52 @@ suite('auth (e2e)', () => {
         where: { entityId: s.userId, action: 'user.profile.updated' },
       }),
     ).toBe(1);
+  });
+
+  it('fixed-code sample account: email and foreign phone both work, nobody else can use the code', async () => {
+    const email = uniqueEmail('sample');
+    const phone = '+12025550142';
+    const other = '+12025550143';
+    const code = '483920';
+    const settings = h.app.get(SettingsService);
+    const key = {
+      key_scopeType_scopeId: { key: 'otp.reviewer', scopeType: 'GLOBAL' as const, scopeId: '*' },
+    };
+    const value = { enabled: true, identifier: email, phone, code };
+    const before = await h.prisma.setting.findUnique({ where: key });
+    const send = (identifier: string) =>
+      h.http.post('/v1/auth/otp/send').send({ identifier, purpose: 'LOGIN' });
+    const verify = (challengeId: string, c: string) =>
+      h.http.post('/v1/auth/otp/verify').send({ challengeId, code: c });
+    try {
+      await h.prisma.setting.upsert({
+        where: key,
+        update: { value },
+        create: { key: 'otp.reviewer', scopeType: 'GLOBAL', scopeId: '*', value },
+      });
+      settings.invalidate();
+      for (const id of [email, phone]) {
+        const s = await send(id).expect(200);
+        expect(s.body.devCode).toBeUndefined();
+        const row = await h.prisma.otpChallenge.findUnique({ where: { id: s.body.challengeId } });
+        expect(row?.provider).toBe('REVIEWER');
+        expect((await verify(s.body.challengeId, '111111')).body.error.code).toBe('OTP_INVALID');
+        await verify(s.body.challengeId, code).expect(200);
+      }
+      // One digit away: normal country rules, no fixed code.
+      expect((await send(other)).status).toBe(422);
+      // Another account never accepts it.
+      const real = await send(uniquePhone()).expect(200);
+      expect((await verify(real.body.challengeId, code)).body.error.code).toBe('OTP_INVALID');
+      // Switched off: the phone is an ordinary foreign number again.
+      await h.prisma.setting.update({ where: key, data: { value: { ...value, enabled: false } } });
+      settings.invalidate();
+      expect((await send(phone)).status).toBe(422);
+    } finally {
+      if (before) await h.prisma.setting.update({ where: key, data: { value: before.value! } });
+      else await h.prisma.setting.deleteMany({ where: { key: 'otp.reviewer' } });
+      settings.invalidate();
+    }
   });
 
   it('email outside India works; SMS is refused for a non-IN country', async () => {

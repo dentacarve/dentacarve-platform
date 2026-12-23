@@ -1,6 +1,5 @@
 import { File } from 'expo-file-system';
 import { api, reachableUrl } from './api';
-import { devSettings } from './devSettings';
 import type { ProofContentType } from './paymentState';
 import { t } from '../i18n/core';
 
@@ -23,7 +22,6 @@ export async function uploadProof(paymentId: string, f: PickedProof): Promise<st
     contentType: f.contentType,
     sizeBytes: Math.max(1, f.size),
   });
-  if (devSettings.isMock()) return target.proofKey;
   const task = new File(f.uri).createUploadTask(reachableUrl(target.uploadUrl), {
     httpMethod: 'PUT',
     headers: target.headers,

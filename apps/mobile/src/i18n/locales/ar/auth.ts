@@ -2,8 +2,6 @@ import type { Messages } from '../../types';
 
 export const auth: Messages['auth'] = {
   login: {
-    demoHint: 'اضغط مطولًا للتبديل إلى الوضع التجريبي',
-    demoChip: 'الوضع التجريبي',
     close: 'إغلاق',
     skip: 'تخطٍّ الآن',
     skipHint: 'تصفّح التطبيق أولًا. يمكنك تسجيل الدخول في أي وقت.',
@@ -22,21 +20,11 @@ export const auth: Messages['auth'] = {
     invalidPhone: 'أدخل رقم جوال صحيحًا ({{country}})',
     retryIn: '{{message}} حاول مجددًا بعد {{minutes}} دقيقة.',
     unreachable: 'تعذّر الاتصال بـ {{brand}}. تحقّق من اتصالك بالإنترنت.',
-    unreachableDev: 'تعذّر الاتصال بـ {{brand}}. تحقّق من اتصالك أو فعّل الوضع التجريبي.',
     sendFailed: 'تعذّر إرسال الرمز',
     verifyFailed: 'تعذّر التحقق من الرمز.',
-    demoOnTitle: 'تفعيل الوضع التجريبي؟',
-    demoOffTitle: 'إيقاف الوضع التجريبي؟',
-    demoOnBody:
-      'يشغّل الوضع التجريبي التطبيق بالكامل على بيانات نموذجية مدمجة دون الحاجة إلى خادم. يُملأ الرمز تلقائيًا.',
-    demoOffBody: 'سيتصل التطبيق بـ {{url}}.',
-    resetSample: 'إعادة ضبط البيانات النموذجية',
-    turnOn: 'تفعيل',
-    turnOff: 'إيقاف',
     enterCode: 'أدخل الرمز',
     sentTo: 'أُرسل إلى {{destination}} · ',
     change: 'تغيير',
-    demoFilled: 'الوضع التجريبي: تم ملء الرمز تلقائيًا.',
     devFilled: 'تم ملء رمز التطوير من استجابة الخادم.',
     resendIn: 'إعادة إرسال الرمز خلال ',
     didntGet: 'لم يصلك الرمز؟',

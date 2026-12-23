@@ -271,13 +271,14 @@ reviewer login from §8.
 ## 8. Review / demo account
 
 The API has a store-reviewer login (the earlier app `APPSTORE_TEST_PHONE`
-pattern): ONE identifier that accepts a fixed code and never sends an SMS.
+pattern): one sample clinic account, by email or phone, that accepts a fixed
+code and never sends an SMS or email.
 It is a server setting, editable in the admin portal (Settings → `otp.reviewer`)
 or via the API:
 
 ```http
 PUT /v1/admin/settings/otp.reviewer
-{ "value": { "enabled": true, "identifier": "review@dentacarve.com", "code": "XXXXXX" },
+{ "value": { "enabled": true, "identifier": "review@dentacarve.com", "phone": "+12025550142", "code": "XXXXXX" },
   "reason": "App Store / Play review" }
 ```
 
@@ -285,9 +286,10 @@ Steps:
 1. Create the "Sample Dental Clinic" with
    `apps/api/prisma/seed-store-review.ts` (cases in each state, plan credits,
    no payments; safe to run again, it resets only that clinic).
-2. Enable `otp.reviewer` for review@dentacarve.com with a 6-digit code **only while a
-   review is running**; disable it afterwards (setting is `sensitive`; needs
-   `config.security.edit`).
+2. Enable `otp.reviewer` with a 6-digit code (setting is `sensitive`; needs
+   `config.security.edit`). It stays on for our own testing and store reviews, on
+   staging and live, and must only ever point at the sample clinic, never at a
+   staff account. The phone is a US number reserved for fiction (555-01xx).
 3. Type the email and code in App Store Connect → version page → Sign-In
    Information and in Play Console → App content → Sign in details. Never commit the code. The review notes in
    `review_information/notes.txt` walk the reviewer through cases, 3D preview,
@@ -324,7 +326,7 @@ Verified locally: with `otp.reviewer` enabled for the seeded demo dentist,
   the device and recorded append-only via `POST /v1/me/consents`
   (kind `ANALYTICS`, retried if offline). Off clears the unsent queue.
 - **Legal links**: login footer, onboarding, Account → Legal & support.
-- Developer switches (demo mode, Firebase status) are hidden in store builds
+- Developer switches (Firebase status) are hidden in store builds
   built from `main`.
 
 ## 10. Store listing assets

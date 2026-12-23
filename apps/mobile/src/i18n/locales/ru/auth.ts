@@ -2,8 +2,6 @@ import type { Messages } from '../../types';
 
 export const auth: Messages['auth'] = {
   login: {
-    demoHint: 'Долгое нажатие — переключить демо-режим',
-    demoChip: 'Демо-режим',
     close: 'Закрыть',
     skip: 'Пропустить',
     skipHint: 'Сначала осмотритесь в приложении. Войти можно в любой момент.',
@@ -22,21 +20,11 @@ export const auth: Messages['auth'] = {
     invalidPhone: 'Введите корректный мобильный номер ({{country}})',
     retryIn: '{{message}} Повторите через {{minutes}} мин.',
     unreachable: 'Нет связи с {{brand}}. Проверьте подключение.',
-    unreachableDev: 'Нет связи с {{brand}}. Проверьте подключение или включите демо-режим.',
     sendFailed: 'Не удалось отправить код',
     verifyFailed: 'Не удалось проверить код.',
-    demoOnTitle: 'Включить демо-режим?',
-    demoOffTitle: 'Выключить демо-режим?',
-    demoOnBody:
-      'В демо-режиме приложение работает на встроенных примерах данных — сервер не нужен. Код подставляется автоматически.',
-    demoOffBody: 'Приложение будет подключаться к {{url}}.',
-    resetSample: 'Сбросить примеры данных',
-    turnOn: 'Включить',
-    turnOff: 'Выключить',
     enterCode: 'Введите код',
     sentTo: 'Отправлен на {{destination}} · ',
     change: 'Изменить',
-    demoFilled: 'Демо-режим: код подставлен автоматически.',
     devFilled: 'Тестовый код взят из ответа API.',
     resendIn: 'Отправить повторно через ',
     didntGet: 'Не пришёл код?',

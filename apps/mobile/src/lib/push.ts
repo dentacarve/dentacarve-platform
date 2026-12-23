@@ -16,7 +16,6 @@ import { api, isApiError } from './api';
 import { appVersionHeader } from './appInfo';
 import { legal } from '../config/legal';
 import { navigationRef } from '../navigation/navigationRef';
-import { devSettings } from './devSettings';
 import { pushLinkAction } from './pushLink';
 
 /**
@@ -31,9 +30,9 @@ import { pushLinkAction } from './pushLink';
  *   handlePushTap()            admin broadcasts: report the open (campaign
  *                              analytics) and follow data.url, if any
  *
- * DentaCarve change: every entry point is a NO-OP until Firebase is configured
- * (no android/app/google-services.json / ios/DentaCarve/GoogleService-Info.plist
- * yet — see docs/PUSH.md). The native side skips FirebaseApp.configure() and
+ * Every entry point is a NO-OP in builds without the Firebase files
+ * (android/app/google-services.json, ios/DentaCarve/GoogleService-Info.plist —
+ * see docs/PUSH.md). The native side skips FirebaseApp.configure() and
  * the google-services Gradle plugin when the files are absent, so the app
  * builds and runs; here `getApps().length === 0` short-circuits.
  */
@@ -87,7 +86,7 @@ async function registerToken(token: string): Promise<void> {
 }
 
 export async function enablePushAfterLogin(): Promise<void> {
-  if (!isPushConfigured() || devSettings.isMock()) return;
+  if (!isPushConfigured()) return;
   try {
     if (!(await requestPermission())) return;
     const token = await getToken(getMessaging());
@@ -109,7 +108,7 @@ export async function enablePushAfterLogin(): Promise<void> {
 export async function disablePushBeforeLogout(): Promise<void> {
   unsubscribeTokenRefresh?.();
   unsubscribeTokenRefresh = null;
-  if (!isPushConfigured() || devSettings.isMock()) return;
+  if (!isPushConfigured()) return;
   const token = cachedToken ?? (await getToken(getMessaging()).catch(() => null));
   cachedToken = null;
   if (!token) return;
@@ -139,7 +138,7 @@ const reportedOpens = new Set<string>();
 
 /** Best effort: one receipt per campaign per app session (the server de-duplicates too). */
 async function reportOpen(campaignId: string): Promise<void> {
-  if (reportedOpens.has(campaignId) || devSettings.isMock()) return;
+  if (reportedOpens.has(campaignId)) return;
   reportedOpens.add(campaignId);
   try {
     await api().http.request('POST', '/v1/me/push-opens', { body: { campaignId } });

@@ -27,7 +27,6 @@ import {
   Phone,
   ReceiptText,
   ScanLine,
-  Server,
   ShieldCheck,
   Smartphone,
   Star,
@@ -46,8 +45,6 @@ import { LogoMark } from '../../components/ui/Logo';
 import { useOrgs, useSubscription } from '../../hooks/queries';
 import { formatCredits } from '../../lib/paymentState';
 import { otaChannel, runtimeVersion, versionLabel } from '../../lib/appInfo';
-import { devSettings } from '../../lib/devSettings';
-import { resetMockDb } from '../../lib/mock/mockServer';
 import { isPushConfigured } from '../../lib/push';
 import { useAuth } from '../../providers/AuthProvider';
 import { env } from '../../config/env';
@@ -80,7 +77,6 @@ export function AccountScreen() {
   const { data: orgs } = useOrgs();
   const org = orgs?.[0];
   const { data: sub } = useSubscription();
-  const [mock, setMock] = useState(devSettings.isMock());
   const [exporting, setExporting] = useState(false);
   const qc = useQueryClient();
   const exp = useQuery({
@@ -107,9 +103,6 @@ export function AccountScreen() {
     staleTime: 60_000,
   });
   const deletionPending = deletion.data?.state === 'PENDING';
-  // Developer switches (demo data, OTA channel) are hidden in store builds from main.
-  const showDevTools = __DEV__ || env.gitBranch !== 'main' || mock;
-  useEffect(() => devSettings.subscribe(() => setMock(devSettings.isMock())), []);
 
   const initials = (me?.name ?? '?')
     .replace(/^Dr\.?\s+/i, '')
@@ -199,23 +192,6 @@ export function AccountScreen() {
       { text: t('common.actions.cancel'), style: 'cancel' },
       { text: t('common.actions.signOut'), style: 'destructive', onPress: () => void signOut() },
     ]);
-  }
-
-  function toggleMock(v: boolean) {
-    Alert.alert(
-      v ? t('account.main.toDemo') : t('account.main.toLive'),
-      t('account.main.willSignOut'),
-      [
-        { text: t('common.actions.cancel'), style: 'cancel' },
-        {
-          text: t('account.main.switch'),
-          onPress: async () => {
-            await signOut();
-            devSettings.setMock(v);
-          },
-        },
-      ],
-    );
   }
 
   return (
@@ -469,41 +445,13 @@ export function AccountScreen() {
             detail={`${otaChannel()} · ${t('account.main.runtime', { version: runtimeVersion() || '1' })}`}
             onPress={checkUpdate}
           />
-          {isPushConfigured() || showDevTools ? (
+          {isPushConfigured() || __DEV__ ? (
             <Row
               icon={<ShieldCheck size={20} color={color.primary} />}
               title={t('account.notifications.push')}
               detail={
                 isPushConfigured() ? t('account.main.pushOn') : t('account.main.pushNotConfigured')
               }
-            />
-          ) : null}
-          {showDevTools ? (
-            <Row
-              icon={<Server size={20} color={color.primary} />}
-              title={t('account.main.demoMode')}
-              detail={mock ? t('account.main.sampleData') : `API ${devSettings.apiBaseUrl()}`}
-              right={
-                <Switch
-                  value={mock}
-                  onValueChange={toggleMock}
-                  trackColor={{ true: color.accent, false: color.border }}
-                  thumbColor={color.surfaceRaised}
-                  accessibilityLabel={t('account.main.demoMode')}
-                />
-              }
-            />
-          ) : null}
-          {mock ? (
-            <Row
-              icon={<Server size={20} color={color.inkMuted} />}
-              title={t('account.main.resetSample')}
-              onPress={() => {
-                resetMockDb();
-                Alert.alert(t('account.main.sampleResetTitle'), t('account.main.sampleResetBody'), [
-                  { text: t('common.actions.ok'), onPress: () => void signOut() },
-                ]);
-              }}
             />
           ) : null}
         </Card>

@@ -121,13 +121,11 @@ Needs Xcode 26 + CocoaPods for iOS, and JDK 17 + the Android SDK for Android.
 | `pnpm mobile:ios`                                      | Build, install and launch on the iOS simulator (`IOS_SIMULATOR="iPhone 17 Pro"` by default) and start Metro                                                               |
 | `pnpm mobile:android`                                  | Same for Android (emulator or device). Sets `JAVA_HOME` to Homebrew JDK 17 and `ANDROID_HOME` to `~/Library/Android/sdk` unless you've set `JAVA17_HOME` / `ANDROID_HOME` |
 | `pnpm mobile:start`                                    | Metro only (port 8081), for an app that's already installed                                                                                                               |
-| `pnpm --filter @dd/mobile start:mock`                  | Metro with demo mode on by default (no API needed)                                                                                                                        |
 | `pnpm --filter @dd/mobile pods`                        | `pod install` (needed after adding a native dependency)                                                                                                                   |
 | `pnpm --filter @dd/mobile android:apk`                 | `./gradlew assembleDebug` → `apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk`                                                                               |
 | `pnpm --filter @dd/mobile test` / `typecheck` / `lint` | Jest unit tests, `tsc`, ESLint                                                                                                                                            |
 
-- **API base URL:** `http://localhost:4000` on iOS and `http://10.0.2.2:4000` on the Android emulator in dev builds (the `/v1` is added by `@dd/api-client`). Override at bundle time with `EXPO_PUBLIC_API_URL=…` (or `DF_API_URL`), or at runtime in **Account → Demo mode** off + the API URL.
-- **Demo mode** (no API): `EXPO_PUBLIC_MOCK=1` / `DF_MOCK=1`, or toggle it in **Account**. Any phone or email works; the code is auto-filled in dev (`246810`). Sample cases include one ready to approve (DC-24817), and new orders move to "preview ready" after about 40 seconds.
+- **API base URL:** `http://localhost:4000` on iOS and `http://10.0.2.2:4000` on the Android emulator in dev builds (the `/v1` is added by `@dd/api-client`). Override at bundle time with `EXPO_PUBLIC_API_URL=…` (or `DF_API_URL`).
 - **Push:** a no-op until Firebase config files exist — see `apps/mobile/docs/PUSH.md`.
 - **Screenshots** (iOS simulator, real API): `apps/mobile/docs/screens/` (login, OTP, cases, case detail, 3D preview, alerts, account, new order).
 - **Real API demo login:** `+91 98765 43210` or `dr.demo@dentacarve.local`; in dev the API returns the code and the app fills it in. `DEMO-PREVIEW-READY` opens a real STL in the 3D viewer.

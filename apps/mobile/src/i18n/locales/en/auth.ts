@@ -1,8 +1,6 @@
 /** English source — auth: login (OTP) and onboarding. */
 export const auth = {
   login: {
-    demoHint: 'Long-press to switch demo mode',
-    demoChip: 'Demo mode',
     close: 'Close',
     skip: 'Skip for now',
     skipHint: 'Look around the app first. You can sign in any time.',
@@ -21,21 +19,11 @@ export const auth = {
     invalidPhone: 'Enter a valid {{country}} mobile number',
     retryIn: '{{message}} Try again in {{minutes}} min.',
     unreachable: 'Can’t reach {{brand}}. Check your connection.',
-    unreachableDev: 'Can’t reach {{brand}}. Check your connection or turn on demo mode.',
     sendFailed: 'Couldn’t send code',
     verifyFailed: 'Couldn’t verify the code.',
-    demoOnTitle: 'Turn on demo mode?',
-    demoOffTitle: 'Turn off demo mode?',
-    demoOnBody:
-      'Demo mode runs the whole app on built-in sample data — no server needed. The code is filled in for you.',
-    demoOffBody: 'The app will talk to {{url}}.',
-    resetSample: 'Reset sample data',
-    turnOn: 'Turn on',
-    turnOff: 'Turn off',
     enterCode: 'Enter the code',
     sentTo: 'Sent to {{destination}} · ',
     change: 'Change',
-    demoFilled: 'Demo mode: code filled in for you.',
     devFilled: 'Dev OTP filled from the API response.',
     resendIn: 'Resend code in ',
     didntGet: 'Didn’t get it?',

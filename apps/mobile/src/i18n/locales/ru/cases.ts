@@ -169,7 +169,6 @@ export const cases: Messages['cases'] = {
   },
   html: {
     share: 'Сохранить или отправить HTML-файл',
-    demo: 'Демо-режим — здесь откроется 3D-вид HTML от дизайнера.',
   },
   drafts: {
     title: 'Версии дизайна',

@@ -2,15 +2,12 @@ import { Platform } from 'react-native';
 import { type ApiClient, createApiClient, isSessionEnded } from '@dd/api-client';
 import { devSettings } from './devSettings';
 import { tokenStorage, userCache } from './storage';
-import { mockFetch } from './mock/mockServer';
 import { appVersionHeader } from './appInfo';
 // core (not ../i18n): pure TS, no React Native imports -> no require cycle.
 import { getLocale } from '../i18n/core';
 
 /**
- * The ONE API client (rule: never raw fetch for API calls). Mock mode swaps
- * the client's `fetch` for the in-memory backend, so screens, hooks, refresh
- * and error handling run exactly the same code path in both modes.
+ * The ONE API client (rule: never raw fetch for API calls).
  *
  * Global 401 handling follows the earlier app src/lib/api.ts: AuthProvider
  * registers a handler; @dd/api-client calls it after a failed refresh.
@@ -44,7 +41,6 @@ export function subscribeConnectivity(fn: (v: boolean) => void): () => void {
 }
 
 const trackingFetch: typeof fetch = async (input, init) => {
-  if (devSettings.isMock()) return mockFetch(input, init);
   try {
     const res = await fetch(input, init);
     setOnline(true);
