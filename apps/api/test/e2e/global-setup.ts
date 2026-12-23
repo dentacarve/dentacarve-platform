@@ -37,6 +37,20 @@ export default async function setup(): Promise<void> {
       create: { key: 'designers.assignment', scopeType: 'GLOBAL', scopeId: '*', value: assignment },
       update: { value: assignment },
     });
+    // Human intake review is off by default; the suites cover that stage, so switch it on here
+    // (a database seeded before the default changed already has it on).
+    for (const wf of await prisma.workflowDefinition.findMany({ where: { active: true } })) {
+      const def = wf.definition as { steps: Array<{ code: string; enabled: boolean }> };
+      await prisma.workflowDefinition.update({
+        where: { id: wf.id },
+        data: {
+          definition: {
+            ...def,
+            steps: def.steps.map((s) => (s.code === 'INTAKE_REVIEW' ? { ...s, enabled: true } : s)),
+          },
+        },
+      });
+    }
     await prisma.rateLimit.deleteMany({});
   } finally {
     await prisma.$disconnect();

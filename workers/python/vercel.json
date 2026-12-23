@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "echo skip",
-  "buildCommand": "mkdir -p public",
+  "buildCommand": "mkdir -p public && printf 'User-agent: *\\nDisallow: /\\n' > public/robots.txt",
   "outputDirectory": "public",
   "regions": [
     "sin1"
@@ -10,7 +10,7 @@
   "functions": {
     "api/preview.py": {
       "maxDuration": 300,
-      "memory": 3009
+      "memory": 2048
     },
     "api/dicom/deidentify.py": {
       "maxDuration": 300,
@@ -22,7 +22,7 @@
     },
     "api/analyze.py": {
       "maxDuration": 300,
-      "memory": 3009
+      "memory": 2048
     }
   }
 }

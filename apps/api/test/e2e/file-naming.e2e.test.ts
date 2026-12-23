@@ -45,7 +45,7 @@ suite('file naming (e2e)', () => {
           .send({
             caseId: c.id,
             kind: 'SCAN_PREP',
-            slot: 'prep',
+            slot: 'scan',
             fileName,
             sizeBytes: 1000,
             contentType: 'model/stl',
@@ -58,7 +58,7 @@ suite('file naming (e2e)', () => {
       select: { displayName: true },
     });
     expect(files.map((f) => f.displayName).sort()).toEqual(
-      [1, 2, 3].map((n) => `${c.reference}_prep_${n}.stl`),
+      [1, 2, 3].map((n) => `${c.reference}_scan_${n}.stl`),
     );
   });
 });

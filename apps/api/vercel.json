@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
-  "buildCommand": "cd ../.. && pnpm exec turbo run build --filter=@dd/api && mkdir -p apps/api/public",
+  "buildCommand": "cd ../.. && pnpm exec turbo run build --filter=@dd/api && mkdir -p apps/api/public && printf 'User-agent: *\\nDisallow: /\\n' > apps/api/public/robots.txt",
   "outputDirectory": "public",
   "functions": {
     "api/index.js": {
