@@ -106,6 +106,17 @@ export const setup: ManualContent = {
         },
         INR: { does: 'Shows and edits the prices in Indian rupees.' },
         USD: { does: 'Shows and edits the prices in US dollars.' },
+        '* price in INR': {
+          does: 'The rupee price of this case type at this speed, in the draft. Changed prices turn amber and show the live price below.',
+        },
+        '* price in USD': {
+          does: 'The dollar price of this case type at this speed, in the draft. Changed prices turn amber and show the live price below.',
+        },
+        'Effective from': { does: 'The date the new prices start.' },
+        'Save draft': { does: 'Keeps your changes in the draft. Customers still see the live prices.' },
+        'Publish v*': {
+          does: 'Makes the draft the live price list from the date you chose. Older orders keep the price they were placed at.',
+        },
         Organisation: {
           does: 'Price preview: pick a customer to see the price they would get, including their plan discount.',
         },
@@ -137,6 +148,8 @@ export const setup: ManualContent = {
         Validate: {
           does: 'Checks the workflow for mistakes, like a step that can never be reached, and lists any problems.',
         },
+        'Save draft': { does: 'Keeps your changes in the draft. Running and new cases are not affected yet.' },
+        Publish: { does: 'Makes the draft the workflow for all new cases.' },
         'Turn on *': {
           does: 'Switches this optional step on in the draft, for example a human check of new cases before design. It is greyed out on a published version.',
         },

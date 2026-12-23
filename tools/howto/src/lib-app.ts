@@ -129,12 +129,21 @@ export async function tapUntil(c: Ctx, t: string | RegExp, expect: string | RegE
 
 /**
  * The iOS document picker (out of process: not in the accessibility tree, so by position).
- * It opens in the folder used last; the demo files live in Files → On My iPhone →
+ * The demo files live in Files → On My iPhone →
  * "DentaCarve samples" (sample STLs and a drawn demo photo, no patient data).
  * `slots` are grid positions, 0-based, three per row.
  */
 export async function pickFromFiles(c: Ctx, slots: number[]) {
   await c.sleep(2600);
+  // The picker may open on Recents or in any folder: "Browse" twice is always the top level.
+  await c.tap({ x: 300, y: 874 });
+  await c.sleep(1200);
+  await c.tap({ x: 300, y: 874 });
+  await c.sleep(1200);
+  await c.tap({ x: 120, y: 253 }); // "On My iPhone"
+  await c.sleep(1500);
+  await c.tap({ x: 213, y: 245 }); // "DentaCarve samples"
+  await c.sleep(1500);
   for (const i of slots) {
     await c.tap({ x: 74 + (i % 3) * 139, y: 245 + Math.floor(i / 3) * 198 });
     await c.sleep(500);

@@ -107,6 +107,10 @@ export function canSee(
   return viewer === 'admin' || m.authorId === userId;
 }
 
+/** The chat stores VOICE; change requests store the file's own kind (VOICE_NOTE). */
+const isVoice = (a: Record<string, unknown>) =>
+  a.kind === 'VOICE' || a.kind === 'VOICE_NOTE' || /^audio\//.test(String(a.contentType ?? ''));
+
 export function readAttachments(v: unknown): ChatAttachment[] {
   if (!Array.isArray(v)) return [];
   const out: ChatAttachment[] = [];
@@ -114,7 +118,7 @@ export function readAttachments(v: unknown): ChatAttachment[] {
     if (!a || typeof a !== 'object' || typeof a.fileId !== 'string') continue;
     out.push({
       fileId: a.fileId,
-      kind: a.kind === 'VOICE' ? 'VOICE' : 'IMAGE',
+      kind: isVoice(a) ? 'VOICE' : 'IMAGE',
       contentType: typeof a.contentType === 'string' ? a.contentType : null,
       sizeBytes: typeof a.sizeBytes === 'number' ? a.sizeBytes : 0,
       durationMs: typeof a.durationMs === 'number' ? a.durationMs : null,

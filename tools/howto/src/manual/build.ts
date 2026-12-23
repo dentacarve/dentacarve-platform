@@ -239,22 +239,22 @@ function css(): string {
   const f = (name: string, file: string, weight: number) =>
     `@font-face{font-family:'${name}';src:url('${pathToFileURL(path.join(FONTS, file)).href}');font-weight:${weight}}`;
   return `
-${f('Hind', 'Hind-Bold.ttf', 700)}${f('Hind', 'Hind-SemiBold.ttf', 600)}
+${f('Hind', 'Hind-Regular.ttf', 400)}${f('Hind', 'Hind-Medium.ttf', 500)}${f('Hind', 'Hind-Bold.ttf', 700)}${f('Hind', 'Hind-SemiBold.ttf', 600)}
 ${f('Inter', 'Inter-Regular.ttf', 400)}${f('Inter', 'Inter-Medium.ttf', 500)}${f('Inter', 'Inter-SemiBold.ttf', 600)}${f('Inter', 'Inter-Bold.ttf', 700)}
 @page{size:A4;margin:14mm 13mm 16mm}
 *{box-sizing:border-box}
-body{font-family:Inter,sans-serif;color:#1E2A2C;font-size:10.5pt;line-height:1.45;margin:0}
+body{font-family:Hind,Inter,sans-serif;color:#1E2A2C;font-size:10.5pt;line-height:1.45;margin:0}
 h1,h2,h3{font-family:Hind,sans-serif;color:#134744;margin:0 0 6px}
 h2{font-size:17pt;margin-top:4px}
 h3{font-size:13pt}
 a{color:#157F7B}
 .muted{color:#4E6866}
-.cover{height:265mm;background:linear-gradient(150deg,#0F3D3A,#157F7B 60%,#157F7B);color:#fff;border-radius:14px;padding:28mm 18mm;display:flex;flex-direction:column;justify-content:space-between;page-break-after:always;position:relative;overflow:hidden}
+.cover{height:265mm;background:#134744;color:#fff;border-radius:14px;padding:28mm 18mm;display:flex;flex-direction:column;justify-content:space-between;page-break-after:always;position:relative;overflow:hidden}
 .cover h1{color:#fff;font-size:30pt;line-height:1.15}
 .cover .brand{font-family:Hind;font-size:20pt;font-weight:700}
 .cover .brand span{color:#E8B04B}
 .cover .who{font-size:14pt;color:#DDF0EE}
-.cover .ring{position:absolute;right:-60mm;top:-40mm;width:150mm;height:150mm;border-radius:50%;border:24mm solid rgba(184,230,85,.12)}
+.cover .ring{position:absolute;right:-60mm;top:-40mm;width:150mm;height:150mm;border-radius:50%;border:24mm solid rgba(140,199,194,.18)}
 .cover .meta{font-size:10pt;color:#DDF0EE}
 .page{page-break-before:always}
 .intro p{max-width:165mm}
