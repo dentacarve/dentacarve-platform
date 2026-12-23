@@ -1,24 +1,27 @@
 # Push notifications (FCM) — setup
 
-The app ships with `@react-native-firebase/app` + `messaging` wired the earlier app way
-(`src/lib/push.ts`), but **DentaCarve has no Firebase project yet**, so push is switched off
-automatically:
+The app uses `@react-native-firebase/app` + `messaging` (`src/lib/push.ts`) with
+one Firebase project for iOS and Android (app ID `com.dentacarve.app`). Google
+Analytics is off in that project: keep it off, the store privacy answers say so.
+
+Without the config files below, push switches itself off and the app still builds:
 
 - **iOS:** `AppDelegate.swift` calls `FirebaseApp.configure()` only if `GoogleService-Info.plist` is bundled.
 - **Android:** `android/app/build.gradle` applies the `com.google.gms.google-services` plugin only if `android/app/google-services.json` exists.
-- **JS:** `isPushConfigured()` checks `firebase.apps.length > 0`. Every push call returns early when that's false, and in demo mode.
+- **JS:** `isPushConfigured()` checks that a Firebase app exists. Every push call returns early when that's false, and in demo mode.
 
-## Turning it on
+## Setup on a new computer
 
-1. Create a Firebase project. Add an iOS app with bundle id `com.dentacarve.app` and an Android app with package `com.dentacarve.app`.
-2. Download the config files and put them here. Both paths are gitignored, so ask before committing them:
-   - `apps/mobile/ios/DentaCarve/GoogleService-Info.plist`. Also add it to the DentaCarve target in Xcode, under Copy Bundle Resources.
+1. Put the config files here. Both paths are gitignored; do not commit them:
+   - `apps/mobile/ios/DentaCarve/GoogleService-Info.plist` (a build step copies it into the app; nothing to add in Xcode)
    - `apps/mobile/android/app/google-services.json`
-3. iOS only:
-   - Upload an APNs auth key (.p8) in Firebase → Project settings → Cloud Messaging.
-   - Enable the *Push Notifications* capability, which adds `aps-environment` in a `DentaCarve.entitlements` file.
-   - `UIBackgroundModes → remote-notification` is already in `Info.plist`.
-4. Rebuild the native app: run `pnpm mobile:ios` / `pnpm mobile:android`. Pod install and the Gradle sync pick up Firebase automatically.
+2. Server: `FIREBASE_SERVICE_ACCOUNT_JSON` = the service-account key as one line. Blank = alerts are only logged.
+3. iOS only: upload an APNs auth key (.p8) in Firebase → Project settings → Cloud Messaging.
+   The push permission (`aps-environment`) is in `ios/DentaCarve/DentaCarve.entitlements`.
+4. Rebuild the native app. Push cannot be added by an over-the-air update.
+
+If the Android release build stops with `Metaspace`, add
+`"-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1536m"`.
 
 ## How it works
 
