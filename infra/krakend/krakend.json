@@ -4814,6 +4814,539 @@
       ]
     },
     {
+      "endpoint": "/v1/admin/social/accounts",
+      "method": "GET",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/admin/social/accounts",
+          "encoding": "no-op",
+          "method": "GET",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/v1/admin/social/accounts/{p4}",
+      "method": "DELETE",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/admin/social/accounts/{p4}",
+          "encoding": "no-op",
+          "method": "DELETE",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/v1/admin/social/accounts/{p4}/connect",
+      "method": "POST",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/admin/social/accounts/{p4}/connect",
+          "encoding": "no-op",
+          "method": "POST",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/v1/admin/social/accounts/{p4}/keys",
+      "method": "PUT",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/admin/social/accounts/{p4}/keys",
+          "encoding": "no-op",
+          "method": "PUT",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/v1/admin/social/accounts/{p4}/refresh",
+      "method": "POST",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/admin/social/accounts/{p4}/refresh",
+          "encoding": "no-op",
+          "method": "POST",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/v1/admin/social/comments",
+      "method": "GET",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/admin/social/comments",
+          "encoding": "no-op",
+          "method": "GET",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/v1/admin/social/comments/reply",
+      "method": "POST",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/admin/social/comments/reply",
+          "encoding": "no-op",
+          "method": "POST",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/v1/admin/social/posts",
+      "method": "GET",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/admin/social/posts",
+          "encoding": "no-op",
+          "method": "GET",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/v1/admin/social/posts",
+      "method": "POST",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/admin/social/posts",
+          "encoding": "no-op",
+          "method": "POST",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/v1/admin/social/posts/{p4}/cancel",
+      "method": "POST",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/admin/social/posts/{p4}/cancel",
+          "encoding": "no-op",
+          "method": "POST",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/v1/admin/social/posts/{p4}/refresh",
+      "method": "POST",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/admin/social/posts/{p4}/refresh",
+          "encoding": "no-op",
+          "method": "POST",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/v1/admin/social/posts/{p4}/targets/{p6}/retry",
+      "method": "POST",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/admin/social/posts/{p4}/targets/{p6}/retry",
+          "encoding": "no-op",
+          "method": "POST",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/v1/admin/social/uploads",
+      "method": "POST",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/admin/social/uploads",
+          "encoding": "no-op",
+          "method": "POST",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "endpoint": "/v1/admin/subscriptions",
       "method": "GET",
       "timeout": "30000ms",
@@ -11533,6 +12066,47 @@
             "{{ env `ORIGIN_URL` }}"
           ],
           "url_pattern": "/v1/roles",
+          "encoding": "no-op",
+          "method": "GET",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/v1/social/callback",
+      "method": "GET",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/social/callback",
           "encoding": "no-op",
           "method": "GET",
           "extra_config": {

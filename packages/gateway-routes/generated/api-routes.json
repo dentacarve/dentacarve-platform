@@ -470,6 +470,58 @@
     },
     {
       "method": "GET",
+      "path": "/v1/admin/social/accounts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/admin/social/accounts/:platform"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/social/accounts/:platform/connect"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/social/accounts/:platform/keys"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/social/accounts/:platform/refresh"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/social/comments"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/social/comments/reply"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/social/posts"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/social/posts"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/social/posts/:id/cancel"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/social/posts/:id/refresh"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/social/posts/:id/targets/:targetId/retry"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/social/uploads"
+    },
+    {
+      "method": "GET",
       "path": "/v1/admin/subscriptions"
     },
     {
@@ -1127,6 +1179,10 @@
     {
       "method": "GET",
       "path": "/v1/roles"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/social/callback"
     },
     {
       "method": "GET",
