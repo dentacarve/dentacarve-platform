@@ -8,7 +8,7 @@ Without the config files below, push switches itself off and the app still build
 
 - **iOS:** `AppDelegate.swift` calls `FirebaseApp.configure()` only if `GoogleService-Info.plist` is bundled.
 - **Android:** `android/app/build.gradle` applies the `com.google.gms.google-services` plugin only if `android/app/google-services.json` exists.
-- **JS:** `isPushConfigured()` checks that a Firebase app exists. Every push call returns early when that's false, and in demo mode.
+- **JS:** `isPushConfigured()` checks that a Firebase app exists. Every push call returns early when that's false.
 
 ## Setup on a new computer
 

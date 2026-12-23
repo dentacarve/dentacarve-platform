@@ -6,7 +6,6 @@
   "main": "index.js",
   "scripts": {
     "start": "expo start --port 8081",
-    "start:mock": "EXPO_PUBLIC_MOCK=1 expo start --port 8081",
     "ios": "expo run:ios --device \"${IOS_SIMULATOR:-iPhone 17 Pro}\"",
     "android": "JAVA_HOME=\"${JAVA17_HOME:-/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home}\" ANDROID_HOME=\"${ANDROID_HOME:-$HOME/Library/Android/sdk}\" expo run:android",
     "android:apk": "cd android && JAVA_HOME=\"${JAVA17_HOME:-/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home}\" ANDROID_HOME=\"${ANDROID_HOME:-$HOME/Library/Android/sdk}\" ./gradlew assembleDebug",

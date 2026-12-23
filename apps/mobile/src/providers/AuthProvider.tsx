@@ -43,6 +43,8 @@ export function needsOnboarding(me: Me): boolean {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 const SKIPPED_LOGIN_KEY = 'auth.skippedLogin';
+/** Set by older versions that had a demo mode with made-up accounts. */
+const OLD_DEMO_KEY = 'dev.mockMode';
 
 function stateFor(me: Me): AuthState {
   return needsOnboarding(me) ? { status: 'onboarding', me } : { status: 'signedIn', me };
@@ -65,6 +67,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, []);
 
   const bootstrap = useCallback(async () => {
+    const wasDemo = mmkv.getBoolean(OLD_DEMO_KEY);
+    // The saved sign-in belongs to the demo, not to a real account: start at sign-in.
+    if (wasDemo) await clearLocal();
+    if (wasDemo !== undefined) mmkv.delete(OLD_DEMO_KEY);
     const pair = await tokenStorage.read();
     if (!pair) {
       setState({ status: 'signedOut', me: null });

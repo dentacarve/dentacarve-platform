@@ -1,6 +1,6 @@
 /**
  * Demo clinic for the App Store / Google Play reviewers (and for the store
- * screenshots): one clinic, one owner who signs in by email, a handful of cases
+ * screenshots): one clinic, one owner who signs in by email or phone, a handful of cases
  * in different states, plan credits, a short chat and alerts. Synthetic
  * geometry only; no patient data and no payment rows, so finance reports stay clean.
  *
@@ -17,6 +17,8 @@ import { DEFAULT_WORKFLOW, quote, selectRuleSet, type PricingRuleSet } from '@dd
 import { generateToothStl, makePreviewStl, writeStl } from '../src/modules/cases/stl';
 
 const EMAIL = process.env.REVIEW_EMAIL ?? 'review@dentacarve.com';
+/** 555-01xx is reserved for fiction: valid to type, but it can never ring a real person. */
+const PHONE = process.env.REVIEW_PHONE ?? '+12025550142';
 const CLINIC = 'Sample Dental Clinic';
 const OWNER = 'Dr. Sample';
 const DESIGNER = 'DentaCarve design team';
@@ -238,6 +240,13 @@ async function main() {
         },
       })
     ).id;
+  // Second way in: the sample phone number, verified here because no SMS can reach it.
+  const phone = await prisma.userIdentifier.findFirst({ where: { type: 'PHONE', value: PHONE } });
+  if (phone && phone.userId !== ownerId) throw new Error('REVIEW_PHONE belongs to another account');
+  if (!phone)
+    await prisma.userIdentifier.create({
+      data: { userId: ownerId, type: 'PHONE', value: PHONE, verifiedAt: new Date() },
+    });
   // The address has no mailbox: alerts go to the phone and the app, never by email.
   await prisma.user.update({
     where: { id: ownerId },

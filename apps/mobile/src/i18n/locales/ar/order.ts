@@ -41,7 +41,6 @@ export const order: Messages['order'] = {
     removeA11y: 'إزالة {{name}}',
     uploadingA11y: 'جارٍ رفع {{name}}',
     progressOf: '{{done}} من {{total}}',
-    sample: 'استخدام ملفات مسح تجريبية (عرض)',
     commentLabel: 'تعليق للمصمّم (اختياري)',
     commentPlaceholder: 'أي شيء يجب أن نعرفه: الحواف، نقاط التماس، ملاحظات درجة اللون…',
     waitUploads: 'انتظر حتى يكتمل الرفع',

@@ -42,7 +42,6 @@ import { ScanQualityCard } from '../../components/ScanQualityCard';
 import { VoiceNoteRecorder, type VoiceNoteClip } from '../../components/VoiceNote';
 import { useCaseTypes, useTiers } from '../../hooks/queries';
 import { api, isApiError } from '../../lib/api';
-import { devSettings } from '../../lib/devSettings';
 import {
   formatDateTime,
   formatFileSize,
@@ -105,7 +104,7 @@ interface VoiceState {
   error?: string | null;
 }
 
-/** Promise range from the API's TierDto (min–max); seed fallback for older API builds / demo mode. */
+/** Promise range from the API's TierDto (min–max); seed fallback for older API builds. */
 function tierRange(t: TierDto): { min: number | undefined; max: number } {
   return {
     min:
@@ -130,7 +129,7 @@ export function NewOrderScreen() {
   const orgId = useActiveOrgId();
   const { data: caseTypes, isLoading: typesLoading } = useCaseTypes();
   // Scan / other-attachment / voice limits from the admin setting files.intake.
-  const { limits: intakeLimits, scan: INTAKE_SCAN_SLOT, slots: INTAKE_SLOTS } = useIntakeLimits();
+  const { limits: intakeLimits, slots: INTAKE_SLOTS } = useIntakeLimits();
 
   const [step, setStep] = useState<Step>('upload');
   const scrollRef = useRef<ScrollView>(null);
@@ -368,17 +367,6 @@ export function NewOrderScreen() {
     }
   }
 
-  async function useSampleScans() {
-    const id = await ensureDraft();
-    for (const n of ['upperjaw', 'lowerjaw'])
-      void startUpload(id, INTAKE_SCAN_SLOT, {
-        uri: 'mock://sample',
-        name: `${n}.stl`,
-        size: 14_000_000 + Math.round(Math.random() * 6e6),
-        mimeType: 'model/stl',
-      });
-  }
-
   /** Save what the details page holds onto the draft (sets the real case type). */
   async function saveDetails(id: string) {
     await api().cases.update(id, {
@@ -589,14 +577,6 @@ export function NewOrderScreen() {
                 </View>
               );
             })}
-            {devSettings.isMock() && !scanCount ? (
-              <Button
-                label={t('order.upload.sample')}
-                variant="ghost"
-                size="md"
-                onPress={useSampleScans}
-              />
-            ) : null}
             <TextField
               label={t('order.upload.commentLabel')}
               // Uncontrolled: this big screen re-renders on every upload tick, and a

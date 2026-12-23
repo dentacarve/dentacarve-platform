@@ -1,7 +1,6 @@
 import { File } from 'expo-file-system';
 import { type FileKind, intakeContentType } from '@dd/shared';
 import { api, reachableUrl } from './api';
-import { devSettings } from './devSettings';
 import { overallProgress, planParts } from './uploadPlan';
 import { t } from '../i18n/core';
 
@@ -14,7 +13,6 @@ import { t } from '../i18n/core';
  *    reports progress)
  *  - multipart: FileHandle.readBytes(partSize) + XHR PUT per part, ETag from
  *    the response headers
- *  - mock mode: the mock backend accepts presign/complete; progress simulated
  */
 export interface PickedFile {
   uri: string;
@@ -53,13 +51,6 @@ function putPart(
   });
 }
 
-async function simulate(onProgress?: (f: number) => void) {
-  for (let i = 1; i <= 20; i++) {
-    await new Promise<void>((r) => setTimeout(r, 70));
-    onProgress?.(i / 20);
-  }
-}
-
 export async function uploadCaseFile(p: UploadParams): Promise<string> {
   const { file } = p;
   // intakeContentType covers PDFs, images and voice-note audio too.
@@ -72,15 +63,6 @@ export async function uploadCaseFile(p: UploadParams): Promise<string> {
     sizeBytes: Math.max(1, file.size),
     contentType,
   });
-
-  if (devSettings.isMock()) {
-    await simulate(p.onProgress);
-    await api().files.complete({
-      fileId: presign.fileId,
-      parts: [{ partNumber: 1, etag: 'mock' }],
-    });
-    return presign.fileId;
-  }
 
   try {
     const parts = planParts(file.size, presign.partSize);

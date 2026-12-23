@@ -68,7 +68,7 @@ export interface TierCard {
   allDay: boolean;
 }
 
-/** Shown when the catalogue can't be fetched (offline, demo mode). No prices. */
+/** Shown when the catalogue can't be fetched (offline). No prices. */
 export function fallbackTiers(): TierCard[] {
   return [
     {

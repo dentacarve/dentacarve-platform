@@ -172,7 +172,6 @@ export const cases: Messages['cases'] = {
   },
   html: {
     share: 'Enregistrer ou partager le fichier HTML',
-    demo: 'Mode démo — la vue 3D HTML du prothésiste s’ouvre ici.',
   },
   drafts: {
     title: 'Versions de la conception',

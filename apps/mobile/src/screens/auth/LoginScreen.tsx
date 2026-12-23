@@ -14,12 +14,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { ChevronDown, X } from 'lucide-react-native';
 import { EmailSchema, normalizePhone, type OtpSendResponse } from '@dd/shared';
-import { Button, Chip, GradientHeader, Logo, Text, TextField } from '../../components/ui';
+import { Button, GradientHeader, Logo, Text, TextField } from '../../components/ui';
 import { CountryPicker } from '../../components/CountryPicker';
 import { OtpBoxes, type OtpBoxesHandle } from '../../components/OtpBoxes';
 import { api, isApiError } from '../../lib/api';
-import { devSettings } from '../../lib/devSettings';
-import { resetMockDb } from '../../lib/mock/mockServer';
 import { type Country, DEFAULT_COUNTRY } from '../../lib/countries';
 import { appVersionHeader } from '../../lib/appInfo';
 import { analyticsIds, track } from '../../lib/analytics';
@@ -60,11 +58,8 @@ export function LoginScreen() {
   const [codeError, setCodeError] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
-  const [mock, setMock] = useState(devSettings.isMock());
   const boxes = useRef<OtpBoxesHandle>(null);
   const autoSubmitted = useRef(false);
-
-  useEffect(() => devSettings.subscribe(() => setMock(devSettings.isMock())), []);
 
   useEffect(() => {
     if (secondsLeft <= 0) return;
@@ -115,7 +110,7 @@ export function LoginScreen() {
       setSecondsLeft(res.resendAfterSeconds || 30);
       autoSubmitted.current = false;
       setCodeError(null);
-      if (res.devCode && (__DEV__ || mock)) setCode(res.devCode);
+      if (res.devCode && __DEV__) setCode(res.devCode);
       else {
         setCode('');
         setTimeout(() => boxes.current?.focus(), 250);
@@ -128,7 +123,7 @@ export function LoginScreen() {
               minutes: Math.ceil(e.retryAfter / 60),
             })
           : e.message
-        : t(__DEV__ ? 'auth.login.unreachableDev' : 'auth.login.unreachable', {
+        : t('auth.login.unreachable', {
             brand: env.brandName,
           });
       Alert.alert(t('auth.login.sendFailed'), msg);
@@ -176,34 +171,6 @@ export function LoginScreen() {
     }
   }
 
-  function toggleDemo() {
-    const next = !devSettings.isMock();
-    Alert.alert(
-      next ? t('auth.login.demoOnTitle') : t('auth.login.demoOffTitle'),
-      next
-        ? t('auth.login.demoOnBody')
-        : t('auth.login.demoOffBody', { url: devSettings.apiBaseUrl() }),
-      [
-        { text: t('common.actions.cancel'), style: 'cancel' },
-        ...(next
-          ? [
-              {
-                text: t('auth.login.resetSample'),
-                onPress: () => {
-                  resetMockDb();
-                  devSettings.setMock(true);
-                },
-              },
-            ]
-          : []),
-        {
-          text: next ? t('auth.login.turnOn') : t('auth.login.turnOff'),
-          onPress: () => devSettings.setMock(next),
-        },
-      ],
-    );
-  }
-
   const m = Math.floor(secondsLeft / 60);
   const s = String(secondsLeft % 60).padStart(2, '0');
 
@@ -219,16 +186,9 @@ export function LoginScreen() {
       >
         <GradientHeader bottomPad={spacing[8]} style={styles.header}>
           <View style={styles.headRow}>
-            <Pressable
-              onLongPress={toggleDemo}
-              delayLongPress={600}
-              accessibilityHint={t('auth.login.demoHint')}
-            >
-              <Logo />
-            </Pressable>
+            <Logo />
             <View style={styles.headRight}>
               <LanguageChip onHeader />
-              {mock ? <Chip label={t('auth.login.demoChip')} tone="rush" /> : null}
               {asModal ? (
                 <Pressable
                   onPress={() => nav.goBack()}
@@ -386,7 +346,7 @@ export function LoginScreen() {
                 </Text>
               ) : challenge.devCode && code === challenge.devCode ? (
                 <Text variant="caption" color={color.inkMuted}>
-                  {mock ? t('auth.login.demoFilled') : t('auth.login.devFilled')}
+                  {t('auth.login.devFilled')}
                 </Text>
               ) : null}
               <View style={styles.resendRow}>
@@ -485,7 +445,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing[2],
   },
-  // Wraps under itself when the demo chip is showing, instead of running off screen.
+  // Wraps under itself on narrow screens, instead of running off screen.
   headRight: {
     flexShrink: 1,
     flexDirection: 'row',

@@ -168,7 +168,6 @@ export const cases = {
   },
   html: {
     share: 'Save or share the HTML file',
-    demo: 'Demo mode — the designer’s 3D HTML opens here.',
   },
   drafts: {
     title: 'Design drafts',

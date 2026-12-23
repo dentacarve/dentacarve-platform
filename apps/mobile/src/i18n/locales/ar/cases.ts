@@ -168,7 +168,6 @@ export const cases: Messages['cases'] = {
   },
   html: {
     share: 'حفظ ملف HTML أو مشاركته',
-    demo: 'الوضع التجريبي — يُفتح هنا العرض ثلاثي الأبعاد من المصمم.',
   },
   drafts: {
     title: 'مسودات التصميم',

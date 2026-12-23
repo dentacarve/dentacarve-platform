@@ -75,13 +75,17 @@ export class OtpService {
 
   private async isReviewer(id: ParsedIdentifier): Promise<{ code: string } | null> {
     const r = await this.settings.get('otp.reviewer');
-    if (!r.enabled || !r.identifier) return null;
-    try {
-      const reviewer = parseIdentifier(r.identifier);
-      return reviewer.type === id.type && reviewer.value === id.value ? { code: r.code } : null;
-    } catch {
-      return null;
+    if (!r.enabled) return null;
+    for (const raw of [r.identifier, r.phone]) {
+      if (!raw) continue;
+      try {
+        const reviewer = parseIdentifier(raw);
+        if (reviewer.type === id.type && reviewer.value === id.value) return { code: r.code };
+      } catch {
+        /* a mistyped setting never matches */
+      }
     }
+    return null;
   }
 
   async send(input: {
@@ -93,7 +97,9 @@ export class OtpService {
     const limits = await this.settings.get('otp.limits');
     const channel: OtpChannelType = id.type === 'PHONE' ? 'SMS' : 'EMAIL';
     const allowed = await this.channelsFor(id.countryCode);
-    if (!allowed.includes(channel)) {
+    const reviewer = await this.isReviewer(id);
+    // The fixed-code account sends nothing, so country rules for SMS don't apply to it.
+    if (!reviewer && !allowed.includes(channel)) {
       throw new AppError(
         'UNPROCESSABLE',
         channel === 'SMS'
@@ -103,7 +109,6 @@ export class OtpService {
       );
     }
     const key = identifierKey(id.type, id.value);
-    const reviewer = await this.isReviewer(id);
 
     if (!reviewer) {
       // the earlier app order: lockout first, then send limits.

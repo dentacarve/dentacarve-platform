@@ -68,14 +68,16 @@ export const SETTINGS = {
   'otp.reviewer': def({
     key: 'otp.reviewer',
     description:
-      'App-store reviewer login (the earlier app APPSTORE_TEST_PHONE pattern): ONE identifier that accepts a fixed code and never triggers an SMS/email. Only that exact identifier; keep disabled in production unless a review is running.',
+      'App-store reviewer login (the earlier app APPSTORE_TEST_PHONE pattern): one sample account, by email and/or phone, that accepts a fixed code and never triggers an SMS/email. Only those exact values. Point it at the sample clinic only, never at a staff account.',
     schema: z.object({
       enabled: z.boolean(),
       /** E.164 phone or email, normalised before comparison. */
       identifier: z.string(),
+      /** Second way in to the same account (usually the phone). Works in every country: nothing is sent. */
+      phone: z.string().default(''),
       code: z.string().regex(/^\d{4,8}$/),
     }),
-    default: { enabled: false, identifier: '', code: '000000' },
+    default: { enabled: false, identifier: '', phone: '', code: '000000' },
     scopes: ['GLOBAL'],
     sensitive: true,
   }),
