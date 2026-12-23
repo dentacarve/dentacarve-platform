@@ -348,7 +348,7 @@ export const SETTINGS = {
     }),
     default: {
       entityCode: 'DC-IN',
-      legalName: 'DentaCarve (working name) — SAMPLE',
+      legalName: 'DentaCarve',
       address: 'Sample address, Bengaluru, Karnataka, India',
       gstin: '29AAAAA0000A1Z5',
       stateCode: '29',

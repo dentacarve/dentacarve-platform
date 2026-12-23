@@ -39,7 +39,6 @@ export const common = {
   footer: {
     tagline:
       '{category} for dental labs and clinics. We deliver design files; you print or mill them.',
-    workingName: '{brand} is a working name.',
     services: 'Services',
     learnMore: 'Learn more',
     legal: 'Legal',

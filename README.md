@@ -1,4 +1,4 @@
-# DentaCarve (working name) — monorepo
+# DentaCarve — monorepo
 
 Remote dental CAD design platform: iOS + Android app first, NestJS API alongside, web portal after.
 Product docs live in `docs/` (BRD, phases, tech stack); design boards in `design/`; research in

@@ -40,7 +40,6 @@ export const common: Messages['common'] = {
   footer: {
     tagline:
       '{category} لمختبرات وعيادات الأسنان. نسلّمك ملفات التصميم، وأنت تطبعها أو تنحتها آليًا.',
-    workingName: '{brand} اسم مبدئي.',
     services: 'الخدمات',
     learnMore: 'اعرف المزيد',
     legal: 'الشؤون القانونية',
