@@ -31,6 +31,10 @@ export interface ApiClientOptions {
    * Refresh hook. Called once per burst of 401s; return true when new tokens
    * were stored (the request is retried), false to give up (user signed out).
    */
+  /**
+   * Renew the session. `false` = it has ended (sign in again). Throw when the server could not
+   * be asked (offline, restarting): the request fails, but the user stays signed in.
+   */
   refresh?: () => Promise<boolean>;
   /** Called after a failed refresh — app should clear session and route to login. */
   onUnauthorized?: () => void;
@@ -98,11 +102,9 @@ export class HttpClient {
 
   private refreshOnce(): Promise<boolean> {
     if (!this.refreshing) {
-      this.refreshing = (this.opts.refresh as () => Promise<boolean>)()
-        .catch(() => false)
-        .finally(() => {
-          this.refreshing = null;
-        });
+      this.refreshing = (this.opts.refresh as () => Promise<boolean>)().finally(() => {
+        this.refreshing = null;
+      });
     }
     return this.refreshing;
   }

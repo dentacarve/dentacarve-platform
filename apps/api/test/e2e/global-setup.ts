@@ -16,6 +16,7 @@ export default async function setup(): Promise<void> {
   try {
     const value = {
       sendsPerWindow: 50,
+      sendsPerNetwork: 1000, // every test signs in from the same address
       windowMinutes: 15,
       maxFailedAttempts: 5,
       lockMinutes: 30,

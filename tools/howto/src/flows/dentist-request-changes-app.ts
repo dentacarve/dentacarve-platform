@@ -1,5 +1,5 @@
 import type { AppFlow } from '../app/driver';
-import { appFlow, ensureStart, pickFromFiles, starts, tapUntil, tpl } from '../lib-app';
+import { appFlow, ensureStart, pickFromPhotos, starts, tapUntil, tpl } from '../lib-app';
 import { freshCase } from '../lib-dentist';
 
 const COMMENT: Record<string, string> = {
@@ -36,8 +36,8 @@ const flow: AppFlow = appFlow({
     },
     async photos(c) {
       await c.tap(c.m('cases.request.addPhotos'));
-      // Slot 0: demo-photo-tooth-36.jpg
-      await pickFromFiles(c, [0]);
+      // The newest photo is the drawn demo photo.
+      await pickFromPhotos(c, [0]);
       await c.waitFor(tpl(c, 'cases.request.removeA11y'), 6000);
     },
     async voice(c) {

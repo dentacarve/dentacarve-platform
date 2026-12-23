@@ -1,5 +1,5 @@
 import type { AppFlow } from '../app/driver';
-import { appFlow, ensureStart, pickFromFiles, starts } from '../lib-app';
+import { appFlow, ensureStart, pickFromPhotos, starts } from '../lib-app';
 import { freshCase } from '../lib-dentist';
 
 const TEXT: Record<string, string> = {
@@ -31,9 +31,9 @@ const flow: AppFlow = appFlow({
     },
     async image(c) {
       await c.tap(c.m('chat.attachImage'));
-      // Slot 0: demo-photo-tooth-36.jpg
-      await pickFromFiles(c, [0]);
-      await c.waitFor(new RegExp('demo-photo'), 6000);
+      // The newest photo is the drawn demo photo.
+      await pickFromPhotos(c, [0]);
+      await c.waitFor(/\.(jpe?g|png|heic)/i, 8000);
     },
     async voice(c) {
       // Shows the voice-note recorder. (The simulator has no microphone access, so we don't record.)

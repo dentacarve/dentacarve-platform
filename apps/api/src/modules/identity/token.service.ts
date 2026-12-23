@@ -16,6 +16,8 @@ import { AuditService } from '../audit/audit.service';
 import { SettingsService } from '../config-centre/settings.service';
 import { AccessService } from '../orgs/access.service';
 
+/** How long the same refresh token may be repeated by the same device (see refresh()). */
+const REFRESH_REPEAT_MS = 20_000;
 const REFRESH_PREFIX = 'rt_';
 
 @Injectable()
@@ -87,7 +89,11 @@ export class TokenService {
     if (!row) throw new AppError('UNAUTHENTICATED', 'Invalid refresh token');
     const s = row.session;
 
-    if (row.usedAt || row.revokedAt) {
+    // The same device can send one token twice at nearly the same moment: two tabs served by
+    // different web servers, or a phone that lost the first reply. Allowed only for a few seconds,
+    // and only while nobody has used the replacement yet. Later than that it is treated as theft.
+    const repeat = await this.isHarmlessRepeat(row);
+    if ((row.usedAt || row.revokedAt) && !repeat) {
       // Reuse of a rotated token => assume theft, kill the family.
       await this.revokeSession(s.id, 'REFRESH_REUSE');
       await this.audit.record({
@@ -109,9 +115,14 @@ export class TokenService {
       where: { id: row.id, usedAt: null, revokedAt: null },
       data: { usedAt: new Date() },
     });
-    if (claimed.count === 0) {
-      await this.revokeSession(s.id, 'REFRESH_REUSE');
-      throw new AppError('UNAUTHENTICATED', 'Session ended for your security — sign in again');
+    // Losing this claim to a request running at the same time is a harmless repeat as well.
+    const claimedNow = claimed.count === 1;
+    if (!claimedNow && !repeat) {
+      const again = await this.prisma.refreshToken.findUniqueOrThrow({ where: { id: row.id } });
+      if (!(await this.isHarmlessRepeat(again))) {
+        await this.revokeSession(s.id, 'REFRESH_REUSE');
+        throw new AppError('UNAUTHENTICATED', 'Session ended for your security — sign in again');
+      }
     }
     const life = await this.lifetimes(s.userId);
     const expiresAt = new Date(Date.now() + life.refreshMs);
@@ -119,10 +130,11 @@ export class TokenService {
     const created = await this.prisma.refreshToken.create({
       data: { sessionId: s.id, tokenHash: sha256Hex(next), expiresAt },
     });
-    await this.prisma.refreshToken.update({
-      where: { id: row.id },
-      data: { replacedById: created.id },
-    });
+    if (claimedNow)
+      await this.prisma.refreshToken.update({
+        where: { id: row.id },
+        data: { replacedById: created.id },
+      });
     await this.prisma.session.update({
       where: { id: s.id },
       data: { expiresAt, lastSeenAt: new Date(), ip: currentContext()?.ip ?? s.ip },
@@ -141,6 +153,18 @@ export class TokenService {
       refreshTokenExpiresAt: expiresAt.toISOString(),
       sessionId: s.id,
     };
+  }
+
+  private async isHarmlessRepeat(row: {
+    usedAt: Date | null;
+    revokedAt: Date | null;
+    replacedById: string | null;
+  }): Promise<boolean> {
+    if (!row.usedAt || row.revokedAt) return false;
+    if (Date.now() - row.usedAt.getTime() > REFRESH_REPEAT_MS) return false;
+    if (!row.replacedById) return true; // the first request is still being answered
+    const next = await this.prisma.refreshToken.findUnique({ where: { id: row.replacedById } });
+    return !!next && !next.usedAt && !next.revokedAt;
   }
 
   async revokeSession(sessionId: string, reason: string): Promise<void> {

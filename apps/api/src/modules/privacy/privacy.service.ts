@@ -726,7 +726,8 @@ export class PrivacyService implements OnModuleInit {
     const rows = await this.prisma.consentRecord.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },
-      take: 200,
+      // The newest record of each kind: many cookie choices must not push out the accepted terms.
+      distinct: ['kind'],
     });
     const latest = new Map<string, (typeof rows)[number]>();
     for (const r of rows) if (!latest.has(r.kind)) latest.set(r.kind, r);

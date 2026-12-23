@@ -98,6 +98,8 @@ export function ScanQualityCard({ caseId, watch }: { caseId: string; watch?: unk
       ) : null}
 
       {d.files.map((f) => {
+        // Checking again: the old findings are out of date, so hide them until it finishes.
+        const running = f.status === 'PENDING' || f.status === 'RUNNING';
         const fv = verdictL(f.verdict);
         return (
           <View key={f.id} style={styles.file}>
@@ -108,13 +110,13 @@ export function ScanQualityCard({ caseId, watch }: { caseId: string; watch?: unk
               <Text
                 variant="small"
                 weight="700"
-                color={f.verdict ? tones[fv.tone].fg : color.inkMuted}
+                color={f.verdict && !running ? tones[fv.tone].fg : color.inkMuted}
                 tabular
               >
                 {fileScoreL(f)}
               </Text>
             </View>
-            {f.summary ? (
+            {f.summary && !running ? (
               <Text variant="caption" color={color.inkMuted}>
                 {f.summary}
               </Text>
@@ -124,7 +126,7 @@ export function ScanQualityCard({ caseId, watch }: { caseId: string; watch?: unk
                 {f.error}
               </Text>
             ) : null}
-            {f.issues.map((i, idx) => (
+            {(running ? [] : f.issues).map((i, idx) => (
               <IssueLine key={`${i.code}-${idx}`} issue={i} />
             ))}
           </View>

@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { type ApiClient, createApiClient } from '@dd/api-client';
+import { type ApiClient, createApiClient, isSessionEnded } from '@dd/api-client';
 import { devSettings } from './devSettings';
 import { tokenStorage, userCache } from './storage';
 import { mockFetch } from './mock/mockServer';
@@ -62,8 +62,9 @@ async function refreshSession(): Promise<boolean> {
     const pair = await client.auth.refresh({ refreshToken: current.refreshToken });
     await tokenStorage.save(pair);
     return true;
-  } catch {
-    return false;
+  } catch (e) {
+    if (isSessionEnded(e)) return false;
+    throw e; // offline or server restarting: stay signed in
   }
 }
 

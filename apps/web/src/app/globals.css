@@ -65,6 +65,14 @@ html[lang='ar'] *::after {
 }
 
 @layer base {
+  /* Grid items may shrink below their content (wide tables scroll inside their card, not the page). */
+  .grid > * {
+    min-width: 0;
+  }
+  /* Keeps absolutely placed screen-reader text inside scrolling tables. */
+  .overflow-x-auto {
+    position: relative;
+  }
   html,
   body {
     background: var(--color-ground);

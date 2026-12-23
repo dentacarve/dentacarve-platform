@@ -1,5 +1,5 @@
 'use client';
-import { createApiClient, HttpClient } from '@dd/api-client';
+import { createApiClient, HttpClient, isSessionEnded } from '@dd/api-client';
 import { BFF_BASE } from '../config';
 
 /** Our own same-origin auth routes (refresh/logout/otp) — not the DentaCarve API. */
@@ -21,8 +21,9 @@ export const api = createApiClient({
     try {
       await bffAuth.request('POST', '/api/auth/refresh', { anonymous: true });
       return true;
-    } catch {
-      return false;
+    } catch (e) {
+      if (isSessionEnded(e)) return false;
+      throw e; // offline or server restarting: stay signed in
     }
   },
   onUnauthorized: () => {

@@ -145,6 +145,21 @@ export async function pickFromFiles(c: Ctx, slots: number[]) {
 }
 
 /**
+ * The iOS photo library picker (also out of process). Newest photo first, three per
+ * row; the privacy card above the grid pushes the first row down.
+ */
+export async function pickFromPhotos(c: Ctx, slots: number[]) {
+  await c.sleep(2600);
+  for (const i of slots) {
+    await c.tap({ x: 71 + (i % 3) * 143, y: 405 + Math.floor(i / 3) * 143 });
+    await c.sleep(500);
+  }
+  await c.sleep(400);
+  await c.tap({ x: 386, y: 133 }); // the tick
+  await c.sleep(1500);
+}
+
+/**
  * Make sure the start screen is up: the start link can be lost while the app is
  * still reloading (busy machine). If `expect` is not on screen, open `link` again.
  */

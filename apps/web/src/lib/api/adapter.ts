@@ -11,7 +11,7 @@
  * Markers: WIRED = real endpoint (verified against apps/api). Stub ids (preview rows) still
  * return source "stub" and the UI says "Preview only".
  */
-import { isApiError, type HttpMethod } from '@dd/api-client';
+import { fetchAllPages, isApiError, type HttpMethod } from '@dd/api-client';
 import {
   DEFAULT_WORKFLOW,
   WorkflowDefinitionSchema,
@@ -119,6 +119,7 @@ const queueQuery = (f: QueueQuery): Query => ({
   skill: f.skill,
   risk: csv(f.risk as string | undefined),
   designerId: f.designerId,
+  q: f.q,
   limit: 100,
 });
 
@@ -129,6 +130,7 @@ function filterQueue(rows: QueueItem[], f: QueueQuery, me?: string): QueueItem[]
     if (f.tierCode && c.tierCode !== f.tierCode) return false;
     if (f.caseTypeCode && c.caseTypeCode !== f.caseTypeCode) return false;
     if (f.status && !String(f.status).split(',').includes(c.status)) return false;
+    if (f.q && !c.reference.toLowerCase().includes(f.q.toLowerCase())) return false;
     if (f.risk && !String(f.risk).split(',').includes(c.slaRisk)) return false;
     return true;
   });
@@ -140,7 +142,7 @@ export const designer = {
   /** WIRED GET /v1/designer/queue?scope=mine|unassigned|all → Paginated<QueueItem> */
   queue: (f: QueueQuery) =>
     load(
-      () => api.designer.queue(queueQuery(f)).then(items),
+      () => fetchAllPages((cursor) => api.designer.queue({ ...queueQuery(f), cursor })).then(items),
       () => filterQueue(stub.stubQueue(), f),
     ),
   /** WIRED GET /v1/designer/me → DesignerProfileDto */
@@ -212,11 +214,18 @@ export const caseWork = {
 
 export const qc = {
   /** WIRED GET /v1/qc/queue → Paginated<QueueItem> */
-  queue: () => load(() => api.qc.queue({ limit: 100 }).then(items), stub.stubQcQueue),
+  queue: () =>
+    load(
+      () => fetchAllPages((cursor) => api.qc.queue({ limit: 100, cursor })).then(items),
+      stub.stubQcQueue,
+    ),
   /** WIRED GET /v1/qc/queue?scope=unassigned — in QC, not yet taken by a reviewer. */
   pool: () =>
     load(
-      () => api.qc.queue({ scope: 'unassigned', limit: 100 }).then(items),
+      () =>
+        fetchAllPages((cursor) => api.qc.queue({ scope: 'unassigned', limit: 100, cursor })).then(
+          items,
+        ),
       () => [],
     ),
   /** WIRED POST /v1/qc/cases/:id/claim */
@@ -254,7 +263,10 @@ export const admin = {
   /** WIRED GET /v1/designer/queue?scope=all (staff with case.view.all). */
   cases: (f: QueueQuery) =>
     load(
-      () => api.designer.queue(queueQuery({ ...f, scope: 'all' })).then(items),
+      () =>
+        fetchAllPages((cursor) =>
+          api.designer.queue({ ...queueQuery({ ...f, scope: 'all' }), cursor }),
+        ).then(items),
       () => filterQueue(stub.stubAdminQueue(), { ...f, scope: 'all' }),
     ),
   /** WIRED POST /v1/cases/:id/assign (documented in @dd/shared) — falls back to the WIRED transition. */
@@ -420,11 +432,21 @@ export const admin = {
     ),
 
   /** WIRED /v1/admin/orgs, /v1/admin/users, /v1/admin/roles, /v1/admin/permissions */
-  orgs: (q?: string) => load(() => api.admin.orgs({ q, limit: 100 }).then(items), stub.stubOrgs),
+  orgs: (q?: string) =>
+    load(
+      () => fetchAllPages((cursor) => api.admin.orgs({ q, limit: 100, cursor })).then(items),
+      stub.stubOrgs,
+    ),
   updateOrg: (id: string, body: { status?: 'ACTIVE' | 'SUSPENDED'; reason: string }) =>
     act(id, () => api.admin.updateOrg(id, body)),
   users: (q?: string, staffOnly?: boolean) =>
-    load(() => api.admin.users({ q, staffOnly, limit: 100 }).then(items), stub.stubUsers),
+    load(
+      () =>
+        fetchAllPages((cursor) => api.admin.users({ q, staffOnly, limit: 100, cursor })).then(
+          items,
+        ),
+      stub.stubUsers,
+    ),
   updateUser: (id: string, body: UpdateAdminUserRequest) =>
     act(id, () => api.admin.updateUser(id, body)),
   putMembership: (userId: string, body: PutMembershipRequest) =>
@@ -466,7 +488,10 @@ export const admin = {
   /** WIRED /v1/admin/payments (+ /verify, /refunds) */
   payments: (status?: string, q?: string) =>
     load(
-      () => api.admin.payments({ status, q, limit: 100 }).then(items),
+      () =>
+        fetchAllPages((cursor) => api.admin.payments({ status, q, limit: 100, cursor })).then(
+          items,
+        ),
       () => stub.stubPayments().filter((p) => !status || status.split(',').includes(p.status)),
     ),
   verifyPayment: (id: string, body: VerifyBankTransferRequest) =>
@@ -475,7 +500,11 @@ export const admin = {
 
   /** WIRED GET /v1/admin/invoices; PDF at invoice.pdfPath (authenticated → via the BFF). */
   invoices: (status?: string) =>
-    load(() => api.admin.invoices({ status, limit: 100 }).then(items), stub.stubInvoices),
+    load(
+      () =>
+        fetchAllPages((cursor) => api.admin.invoices({ status, limit: 100, cursor })).then(items),
+      stub.stubInvoices,
+    ),
 
   /** WIRED GET /v1/health; WIRED /v1/admin/monitoring/* */
   health: () => api.health(),

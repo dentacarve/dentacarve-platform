@@ -3,6 +3,7 @@ import { createEndpoints, type Endpoints } from './endpoints';
 
 export * from './client';
 export * from './errors';
+export { fetchAllPages } from './paging';
 export type { ClientErrorEvent, Endpoints, PresignedPartsResponse } from './endpoints';
 export type { RuleSetQuery } from './endpoints-phase2';
 export type {

@@ -1,6 +1,7 @@
 import { rejectCrossSite } from '@/lib/server/csrf';
 import { NextResponse, type NextRequest } from 'next/server';
 import { COOKIE } from '@/lib/config';
+import { LOCALE_COOKIE, resolveLocale } from '@/lib/i18n/config';
 import { safeNext } from '@/lib/roles';
 import { clearAuthCookies, clientIp, refreshTokens, writeTokenCookies } from '@/lib/server/tokens';
 
@@ -9,7 +10,16 @@ export async function POST(req: NextRequest) {
   const forbidden = rejectCrossSite(req);
   if (forbidden) return forbidden;
   const rt = req.cookies.get(COOKIE.refresh)?.value;
-  const pair = rt ? await refreshTokens(rt, clientIp(req.headers)) : null;
+  let pair: Awaited<ReturnType<typeof refreshTokens>> = null;
+  try {
+    pair = rt ? await refreshTokens(rt, clientIp(req.headers)) : null;
+  } catch {
+    // The API is down or restarting. The session may be fine: keep the cookies.
+    return NextResponse.json(
+      { error: { code: 'API_UNREACHABLE', message: 'The DentaCarve API is not reachable' } },
+      { status: 503 },
+    );
+  }
   if (!pair) {
     const res = NextResponse.json(
       { error: { code: 'UNAUTHENTICATED', message: 'Session ended, sign in again' } },
@@ -21,6 +31,32 @@ export async function POST(req: NextRequest) {
   const res = NextResponse.json({ ok: true, accessTokenExpiresAt: pair.accessTokenExpiresAt });
   writeTokenCookies(res.cookies, pair);
   return res;
+}
+
+const TRY_AGAIN = {
+  en: 'We can’t reach DentaCarve right now. Trying again…',
+  ar: 'يتعذر الوصول إلى DentaCarve الآن. جارٍ إعادة المحاولة…',
+  fr: 'DentaCarve est momentanément inaccessible. Nouvelle tentative…',
+  ru: 'Сейчас нет связи с DentaCarve. Повторяем попытку…',
+};
+
+/** The API did not answer: reload this address in a few seconds, still signed in. */
+function tryAgainPage(req: NextRequest) {
+  const locale = resolveLocale({
+    cookie: req.cookies.get(LOCALE_COOKIE)?.value,
+    acceptLanguage: req.headers.get('accept-language'),
+  });
+  return new NextResponse(
+    `<!doctype html><html lang="${locale}" dir="${locale === 'ar' ? 'rtl' : 'ltr'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="5"><title>DentaCarve</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0A3D32;color:#F1F7F2;font:16px Inter,system-ui,sans-serif"><p style="padding:24px;text-align:center">${TRY_AGAIN[locale]}</p></body></html>`,
+    {
+      status: 503,
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-store',
+        'retry-after': '5',
+      },
+    },
+  );
 }
 
 /**
@@ -60,7 +96,12 @@ export async function GET(req: NextRequest) {
       },
     );
   }
-  const pair = await refreshTokens(rt, clientIp(req.headers));
+  let pair: Awaited<ReturnType<typeof refreshTokens>>;
+  try {
+    pair = await refreshTokens(rt, clientIp(req.headers));
+  } catch {
+    return tryAgainPage(req);
+  }
   if (!pair) return toLogin();
   const url = req.nextUrl.clone();
   const [pathname, search = ''] = next.split('?');

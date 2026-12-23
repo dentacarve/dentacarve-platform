@@ -43,6 +43,8 @@ export const SETTINGS = {
     description: 'OTP send/verify limits (C-39). Ported from the earlier app lib/otp.ts.',
     schema: z.object({
       sendsPerWindow: z.number().int().min(1),
+      /** Codes for everyone behind one internet connection (a clinic, or a whole expo hall). */
+      sendsPerNetwork: z.number().int().min(1).default(60),
       windowMinutes: z.number().int().min(1),
       maxFailedAttempts: z.number().int().min(1),
       lockMinutes: z.number().int().min(1),
@@ -52,6 +54,7 @@ export const SETTINGS = {
     }),
     default: {
       sendsPerWindow: 5,
+      sendsPerNetwork: 60,
       windowMinutes: 15,
       maxFailedAttempts: 5,
       lockMinutes: 30,

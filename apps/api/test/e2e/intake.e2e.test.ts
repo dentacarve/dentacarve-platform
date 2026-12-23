@@ -216,6 +216,24 @@ suite('upload-first intake', () => {
         sizeBytes: MB,
       }).expect(409);
       expect(JSON.stringify(second.body)).toMatch(/at most 1 file\b/);
+      // Two uploads started at the same moment must not both take the only place.
+      const other = await h.http
+        .post('/v1/cases/intake')
+        .set(owner.auth)
+        .set('x-org-id', orgId)
+        .send({})
+        .expect(201);
+      const race = await Promise.all(
+        ['upper.stl', 'lower.stl'].map((fileName) =>
+          presign(other.body.id as string, {
+            kind: 'SCAN_ARCH',
+            slot: 'scan',
+            fileName,
+            sizeBytes: MB,
+          }),
+        ),
+      );
+      expect(race.map((x) => x.status).sort()).toEqual([201, 409]);
       const voice = await presign(id, {
         kind: 'VOICE_NOTE',
         fileName: 'note.m4a',

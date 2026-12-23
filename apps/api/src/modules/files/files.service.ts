@@ -6,6 +6,7 @@
  */
 import { createHash, randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import {
   type CaseFileDto,
   type CompleteUploadRequest,
@@ -203,6 +204,7 @@ export class FilesService {
         `Allowed file types: ${list.map((e) => e.toUpperCase()).join(', ')}`,
         [{ path: 'fileName', message: 'File type not allowed' }],
       );
+    let slotLimit: { label: string; maxFiles: number } | null = null;
     if (body.slot && !isVoice && !isReviewAttachment) {
       // Universal intake slots (scan / other) are accepted by every case type.
       const slot = slotsFor(
@@ -223,19 +225,8 @@ export class FilesService {
           `${slot.label}: allowed ${slot.extensions.join(', ')}`,
           [{ path: 'fileName', message: 'File type not allowed for slot' }],
         );
-      const inSlot = await this.prisma.caseFile.count({
-        where: {
-          caseId: c.id,
-          slot: body.slot,
-          deletedAt: null,
-          uploadStatus: { in: ['UPLOADED', 'PENDING'] },
-        },
-      });
-      if (inSlot >= slot.maxFiles)
-        throw new AppError(
-          'CONFLICT',
-          `${slot.label} takes at most ${slot.maxFiles} file${slot.maxFiles === 1 ? '' : 's'} — delete one first`,
-        );
+      slotLimit = { label: slot.label, maxFiles: slot.maxFiles };
+      await this.assertSlotRoom(this.prisma, c.id, body.slot, slotLimit);
       // Per-slot size cap from files.intake (scan 150 MB, other attachments 50 MB by default).
       const tooBig =
         slot.maxBytes && body.sizeBytes > slot.maxBytes
@@ -288,6 +279,8 @@ export class FilesService {
     // picked at once) would otherwise all count the same files and share a name.
     const file = await this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${c.id}))`;
+      // Counted again inside the lock: two uploads started together must not both take the last place.
+      if (slotLimit && body.slot) await this.assertSlotRoom(tx, c.id, body.slot, slotLimit);
       const displayName = await this.displayNameFor(
         c.id,
         c.reference,
@@ -320,6 +313,27 @@ export class FilesService {
       parts: urls,
       expiresAt: new Date(Date.now() + ttl * 1000).toISOString(),
     };
+  }
+
+  private async assertSlotRoom(
+    db: Prisma.TransactionClient,
+    caseId: string,
+    slotCode: string,
+    slot: { label: string; maxFiles: number },
+  ): Promise<void> {
+    const inSlot = await db.caseFile.count({
+      where: {
+        caseId,
+        slot: slotCode,
+        deletedAt: null,
+        uploadStatus: { in: ['UPLOADED', 'PENDING'] },
+      },
+    });
+    if (inSlot >= slot.maxFiles)
+      throw new AppError(
+        'CONFLICT',
+        `${slot.label} takes at most ${slot.maxFiles} file${slot.maxFiles === 1 ? '' : 's'} — delete one first`,
+      );
   }
 
   private async pending(fileId: string) {

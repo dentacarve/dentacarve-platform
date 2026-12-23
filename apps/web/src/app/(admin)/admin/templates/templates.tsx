@@ -59,7 +59,11 @@ export function Templates() {
   const [confirm, setConfirm] = useState(false);
   // Server placeholders are {name} (notifications/templates.ts substitute()).
   const preview =
-    d && t ? t.variables.reduce((s, v) => s.replaceAll(`{${v}}`, `‹${v}›`), d.body) : '';
+    d && t
+      ? t.variables
+          .reduce((s, v) => (v === 'productName' ? s : s.replaceAll(`{${v}}`, `‹${v}›`)), d.body)
+          .replaceAll('{productName}', 'DentaCarve')
+      : '';
   const dir = t?.locale === 'ar' ? 'rtl' : 'ltr';
   const placeholderMismatch = (() => {
     if (!d || !t) return null;
@@ -87,7 +91,7 @@ export function Templates() {
           }}
           options={APP_LOCALES.map((l) => ({ value: l, label: APP_LOCALE_NAMES[l].native }))}
         />
-        <p className="text-caption text-ink-muted">
+        <p className="text-caption text-on-dark-muted-gradient">
           Each user gets the version in the language they chose in the app; missing ones fall back
           to English.
         </p>

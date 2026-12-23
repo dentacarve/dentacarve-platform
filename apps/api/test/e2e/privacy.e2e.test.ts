@@ -65,6 +65,18 @@ suite('privacy / data rights (e2e)', () => {
       false,
     );
     expect(await h.prisma.consentRecord.count({ where: { userId: u.userId } })).toBe(4);
+    // Hundreds of later cookie choices must not make the app ask for the terms again.
+    await h.prisma.consentRecord.createMany({
+      data: Array.from({ length: 250 }, () => ({
+        userId: u.userId,
+        kind: 'ANALYTICS',
+        version: '1',
+        granted: false,
+      })),
+    });
+    const later = await h.http.get('/v1/me/consents').set(u.auth).expect(200);
+    expect(later.body.needsAcceptance).toBe(now.body.needsAcceptance);
+    expect(later.body.current.some((c: { kind: string }) => c.kind === 'TERMS')).toBe(true);
     // Evidence is append-only at the database.
     await expect(
       h.prisma.consentRecord.updateMany({ where: { userId: u.userId }, data: { granted: false } }),

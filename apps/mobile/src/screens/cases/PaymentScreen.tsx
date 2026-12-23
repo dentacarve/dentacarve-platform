@@ -288,7 +288,7 @@ export function PaymentScreen() {
       ]}
     >
       <View style={styles.head}>
-        <Text variant="h2" accessibilityRole="header">
+        <Text variant="h2" accessibilityRole="header" style={styles.headTitle}>
           {opts && !opts.coveredByCredits && !opts.paid && !opts.verifying && !opts.methods.length
             ? t('payments.pay.notReadyTitle')
             : copy.title}
@@ -421,7 +421,14 @@ export function PaymentScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: color.bg, padding: spacing[5], gap: spacing[4] },
-  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  head: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: spacing[3],
+  },
+  // Long titles wrap instead of pushing the close button off the screen.
+  headTitle: { flex: 1 },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   method: {
     minHeight: HIT + 24,

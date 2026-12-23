@@ -177,6 +177,25 @@ suite('auth (e2e)', () => {
     ).toBeGreaterThanOrEqual(1);
   });
 
+  it('two renewals at the same moment keep the user signed in; a late repeat does not', async () => {
+    const s = await login(h, uniquePhone());
+    const renew = (refreshToken: string) => h.http.post('/v1/auth/refresh').send({ refreshToken });
+    const both = await Promise.all([1, 2, 3].map(() => renew(s.refreshToken)));
+    expect(both.map((r) => r.status)).toEqual([200, 200, 200]);
+    for (const r of both)
+      await h.http.get('/v1/me').set('Authorization', `Bearer ${r.body.accessToken}`).expect(200);
+    // The same token again after the short window counts as theft and ends the session.
+    await h.prisma.refreshToken.updateMany({
+      where: { session: { userId: s.userId }, usedAt: { not: null } },
+      data: { usedAt: new Date(Date.now() - 60_000) },
+    });
+    await renew(s.refreshToken).expect(401);
+    await h.http
+      .get('/v1/me')
+      .set('Authorization', `Bearer ${both[0]!.body.accessToken}`)
+      .expect(401);
+  });
+
   it('logout ends the session', async () => {
     const s = await login(h, uniquePhone());
     await h.http.post('/v1/auth/logout').set(s.auth).send({}).expect(204);

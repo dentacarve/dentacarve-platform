@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { fetchAllPages } from '@dd/api-client';
 import type { CaseDetail } from '@dd/shared';
 import { api } from '../lib/api';
 import { useActiveOrgId } from '../providers/AuthProvider';
@@ -24,7 +25,10 @@ export function useCases() {
   const orgId = useActiveOrgId();
   return useQuery({
     queryKey: qk.cases(orgId),
-    queryFn: () => api().cases.list({ ...(orgId ? { organizationId: orgId } : {}), limit: 50 }),
+    queryFn: () =>
+      fetchAllPages((cursor) =>
+        api().cases.list({ ...(orgId ? { organizationId: orgId } : {}), limit: 100, cursor }),
+      ),
     refetchInterval: 15_000,
   });
 }
@@ -130,7 +134,10 @@ export function useCredits() {
 }
 
 export function useInvoices() {
-  return useQuery({ queryKey: qk.invoices, queryFn: () => api().billing.invoices({ limit: 50 }) });
+  return useQuery({
+    queryKey: qk.invoices,
+    queryFn: () => fetchAllPages((cursor) => api().billing.invoices({ limit: 100, cursor })),
+  });
 }
 
 export function useInvalidateBilling() {

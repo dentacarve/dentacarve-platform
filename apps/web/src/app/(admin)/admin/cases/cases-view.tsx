@@ -43,7 +43,14 @@ export function CasesView() {
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) =>
     setF((x) => ({ ...x, [k]: e.target.value }));
 
+  const [search, setSearch] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => setSearch(f.q.trim()), 300);
+    return () => clearTimeout(t);
+  }, [f.q]);
+
   const query = {
+    q: search || undefined,
     status: f.status || undefined,
     caseTypeCode: f.caseTypeCode || undefined,
     tierCode: f.tierCode || undefined,
@@ -54,9 +61,7 @@ export function CasesView() {
     queryFn: () => admin.cases(query),
     refetchInterval: 30_000,
   });
-  const rows = (q.data?.data ?? []).filter(
-    (c) => !f.q || c.reference.toLowerCase().includes(f.q.toLowerCase()),
-  );
+  const rows = q.data?.data ?? [];
 
   return (
     <>
@@ -64,7 +69,7 @@ export function CasesView() {
       <Card className="relative">
         <CardHeader
           title="All cases"
-          description="Every organisation. Open a case to reassign or force a transition."
+          description="Cases in progress at every organisation. Search a case number or pick a status to find finished ones."
           actions={<StubBadge show={q.data?.source === 'stub'} />}
         />
         <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">

@@ -349,7 +349,14 @@ suite('payments (e2e)', () => {
       .send({ caseIds: [c.id] })
       .expect(201);
     await h.http.post(`/v1/payments/${pay.body.id}/confirm`).set(owner.auth).send({}).expect(200);
-    // FINANCE limit is 10000 minor
+    // FINANCE may refund up to 10000 US cents per payment: 850000 paise on an INR one.
+    // This payment is too small to reach that, so set an exact INR limit for the test.
+    const role = await h.prisma.role.findFirstOrThrow({ where: { code: 'FINANCE' } });
+    expect(role.limits).toMatchObject({ refundMinor: 10_000 });
+    await h.prisma.role.update({
+      where: { id: role.id },
+      data: { limits: { refundMinor: 10_000, refundMinor_INR: 10_000 } },
+    });
     const big = await h.http
       .post(`/v1/admin/payments/${pay.body.id}/refunds`)
       .set(finance.auth)
@@ -361,6 +368,16 @@ suite('payments (e2e)', () => {
       .send({ amountMinor: 5_000, reason: 'Goodwill' })
       .expect(201);
     expect(small.body).toMatchObject({ amountMinor: 5_000, status: 'PROCESSED' });
+    // The limit covers the whole payment: it cannot be split into smaller refunds.
+    const split = await h.http
+      .post(`/v1/admin/payments/${pay.body.id}/refunds`)
+      .set(finance.auth)
+      .send({ amountMinor: 6_000, reason: 'Again' });
+    expect(split.status).toBe(403);
+    await h.prisma.role.update({
+      where: { id: role.id },
+      data: { limits: { refundMinor: 10_000 } },
+    });
     const tooMuch = await h.http
       .post(`/v1/admin/payments/${pay.body.id}/refunds`)
       .set(ops.auth)
@@ -379,5 +396,17 @@ suite('payments (e2e)', () => {
       .set(finance.auth)
       .expect(200);
     expect(after.body.refundedMinor).toBe(5_000);
+
+    // Two refunds of everything that is left, at the same moment: only one may go through.
+    const left = pay.body.amountMinor - 5_000;
+    const both = await Promise.all(
+      [1, 2].map((n) =>
+        h.http
+          .post(`/v1/admin/payments/${pay.body.id}/refunds`)
+          .set(finance.auth)
+          .send({ amountMinor: left, reason: `Race ${n}` }),
+      ),
+    );
+    expect(both.map((r) => r.status).sort()).toEqual([201, 422]);
   });
 });

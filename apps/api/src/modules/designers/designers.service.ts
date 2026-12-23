@@ -380,11 +380,12 @@ export class DesignersService implements OnModuleInit {
         kind === 'design'
           ? // Staff filtering by status (admin "All cases") may ask for any status;
             // otherwise "all" means the production pipeline.
-            staffAll && q.status?.length
+            staffAll && (q.status?.length || q.q)
             ? {}
             : { status: { in: ['READY_FOR_ASSIGNMENT', ...DESIGNER_ACTIVE_STATUSES] } }
           : { status: 'IN_QC' };
     }
+    if (q.q) where = { AND: [where, { reference: { contains: q.q, mode: 'insensitive' } }] };
     if (q.status?.length) where = { AND: [where, { status: { in: q.status } }] };
     if (q.caseTypeCode?.length)
       where = { AND: [where, { caseType: { code: { in: q.caseTypeCode } } }] };

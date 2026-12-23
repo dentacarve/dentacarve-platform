@@ -152,7 +152,7 @@ export function AiPrecheckPanel({
               ) : null}
               {d.draft.notes.length ? (
                 <ul className="mt-2 list-disc space-y-0.5 ps-5 text-caption text-ink-muted">
-                  {d.draft.notes.map((n) => (
+                  {[...new Set(d.draft.notes)].map((n) => (
                     <li key={n}>{n}</li>
                   ))}
                 </ul>

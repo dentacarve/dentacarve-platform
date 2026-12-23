@@ -25,6 +25,7 @@ import {
   CHAT_REASON_LABELS,
   chatWarningText,
   moderateChatMessage,
+  REVIEW_ATTACHMENT_SLOT,
   SendChatMessageRequestSchema,
 } from '@dd/shared';
 import { AppError } from '../../common/app-error';
@@ -578,7 +579,13 @@ export class ChatService {
     access: AccessContext,
   ): Promise<ChatAttachmentLink> {
     const f = await this.prisma.caseFile.findFirst({
-      where: { id: fileId, slot: CHAT_SLOT, deletedAt: null, uploadStatus: 'UPLOADED' },
+      where: {
+        id: fileId,
+        // Photos and voice notes sent with a change request show in the chat too.
+        slot: { in: [CHAT_SLOT, REVIEW_ATTACHMENT_SLOT] },
+        deletedAt: null,
+        uploadStatus: 'UPLOADED',
+      },
     });
     if (!f) throw new AppError('NOT_FOUND', 'Attachment not found');
     const c = await this.loadCase(f.caseId);

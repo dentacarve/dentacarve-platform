@@ -32,6 +32,7 @@ import {
   type ProofUploadRequest,
   type ProofUploadResponse,
   type RefundDto,
+  refundLimitFor,
 } from '@dd/shared';
 import { AppError } from '../../common/app-error';
 import { logger } from '../../common/logger';
@@ -1163,13 +1164,13 @@ export class PaymentsService implements OnModuleInit {
     };
   }
 
-  private async refundLimit(userId: string): Promise<number | null> {
+  private async refundLimit(userId: string, currency: string): Promise<number | null> {
     const roles = await this.prisma.membership.findMany({
       where: { userId, status: 'ACTIVE', organization: { isInternal: true } },
       select: { role: { select: { limits: true } } },
     });
     const limits = roles
-      .map((r) => (r.role.limits as { refundMinor?: number } | null)?.refundMinor)
+      .map((r) => refundLimitFor(r.role.limits as Record<string, number> | null, currency))
       .filter((x): x is number => typeof x === 'number');
     return limits.length ? Math.max(...limits) : null;
   }
@@ -1182,7 +1183,7 @@ export class PaymentsService implements OnModuleInit {
   ): Promise<RefundDto> {
     const p = await this.prisma.payment.findUnique({
       where: { id: paymentId },
-      include: { refunds: true, allocations: true },
+      include: { allocations: true },
     });
     if (!p) throw new AppError('NOT_FOUND', 'Payment not found');
     if (p.status !== 'CAPTURED')
@@ -1190,32 +1191,42 @@ export class PaymentsService implements OnModuleInit {
         'PRECONDITION_FAILED',
         `Only captured payments can be refunded (${p.status})`,
       );
-    const refunded = p.refunds
-      .filter((r) => !['FAILED', 'REJECTED'].includes(r.status))
-      .reduce((s, r) => s + r.amountMinor, 0);
-    if (body.amountMinor > p.amountMinor - refunded)
-      throw new AppError('UNPROCESSABLE', 'Refund exceeds what is left on this payment', {
-        refundableMinor: p.amountMinor - refunded,
-      });
-    // Role limit (C-22): above it, a super admin (payment.settings) must issue it.
-    const limit = await this.refundLimit(actorId);
-    if (limit !== null && body.amountMinor > limit && !perms.has('payment.settings'))
-      throw new AppError('FORBIDDEN', 'This refund is above your limit — ask a super admin', {
-        limitMinor: limit,
-      });
     const provider = this.providers[p.provider];
     if (!provider?.refund)
       throw new AppError('SERVICE_UNAVAILABLE', `${p.provider} refunds are not supported`);
-    const row = await this.prisma.refund.create({
-      data: {
-        paymentId: p.id,
-        amountMinor: body.amountMinor,
-        currency: p.currency,
-        reason: body.reason,
-        status: 'APPROVED',
-        requestedById: actorId,
-        approvedById: actorId,
-      },
+    const limit = perms.has('payment.settings')
+      ? null
+      : await this.refundLimit(actorId, p.currency);
+    // Checked and reserved under a per-payment lock: two refunds at once must not both fit.
+    const { row, refunded } = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${p.id}))`;
+      const earlier = await tx.refund.findMany({
+        where: { paymentId: p.id, status: { notIn: ['FAILED', 'REJECTED'] } },
+        select: { amountMinor: true },
+      });
+      const refunded = earlier.reduce((sum, r) => sum + r.amountMinor, 0);
+      if (body.amountMinor > p.amountMinor - refunded)
+        throw new AppError('UNPROCESSABLE', 'Refund exceeds what is left on this payment', {
+          refundableMinor: p.amountMinor - refunded,
+        });
+      // Role limit (C-22) for the whole payment, so it cannot be split into smaller refunds.
+      // Above it, a super admin (payment.settings) must issue it.
+      if (limit !== null && refunded + body.amountMinor > limit)
+        throw new AppError('FORBIDDEN', 'This refund is above your limit — ask a super admin', {
+          limitMinor: limit,
+        });
+      const row = await tx.refund.create({
+        data: {
+          paymentId: p.id,
+          amountMinor: body.amountMinor,
+          currency: p.currency,
+          reason: body.reason,
+          status: 'APPROVED',
+          requestedById: actorId,
+          approvedById: actorId,
+        },
+      });
+      return { row, refunded };
     });
     let updated: Refund;
     try {
