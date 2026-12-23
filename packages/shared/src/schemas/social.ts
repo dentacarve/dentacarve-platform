@@ -46,7 +46,7 @@ export const SOCIAL_INFO: Record<SocialPlatform, SocialPlatformInfo> = {
     video: true,
     paidReads: false,
     consoleUrl: 'https://developers.facebook.com/apps',
-    note: 'Free. Needs a Business or Creator account. Use the Instagram app ID and secret, not the Meta app ones.',
+    note: 'Free. Needs a Business or Creator account and a business portfolio. Same Meta app as Facebook, with its own login configuration.',
   },
   LINKEDIN: {
     name: 'LinkedIn',
@@ -79,6 +79,11 @@ export const SOCIAL_INFO: Record<SocialPlatform, SocialPlatformInfo> = {
     note: 'Paid by X: about $0.015 a post, $0.20 when the post has a link. Buy credits in the X console first.',
   },
 };
+
+/** Instagram signs people in through a login configuration saved at Meta, named by an ID (not a secret). */
+export const usesLoginConfig = (p: SocialPlatform): boolean => p === 'INSTAGRAM';
+/** Facebook and Instagram share one Meta app, so its secret is typed only once. */
+export const usesMetaApp = (p: SocialPlatform): boolean => p === 'FACEBOOK' || p === 'INSTAGRAM';
 
 export const SOCIAL_IMAGE_TYPES = ['image/jpeg', 'image/png'] as const;
 export const SOCIAL_VIDEO_TYPES = ['video/mp4', 'video/quicktime'] as const;
@@ -123,9 +128,11 @@ export function socialIssue(platform: SocialPlatform, d: SocialDraftCheck): stri
 
 export const SocialAccountDtoSchema = z.object({
   platform: SocialPlatformSchema,
-  /** NOT_SET_UP: no app keys. READY: keys saved, not connected. */
+  /** NOT_SET_UP: app keys missing or incomplete. READY: keys saved, not connected. */
   status: z.enum(['NOT_SET_UP', 'READY', 'CONNECTED', 'RECONNECT']),
   clientId: z.string().nullable(),
+  /** Instagram's login configuration at Meta; null on the other platforms. */
+  configId: z.string().nullable(),
   name: z.string().nullable(),
   handle: z.string().nullable(),
   profileUrl: z.string().nullable(),
@@ -141,7 +148,13 @@ export type SocialAccountDto = z.infer<typeof SocialAccountDtoSchema>;
 
 export const SocialKeysRequestSchema = z.object({
   clientId: z.string().trim().min(3).max(300),
-  clientSecret: z.string().trim().min(3).max(500),
+  /** Left out = keep the one already saved for this client ID (Facebook and Instagram share). */
+  clientSecret: z.string().trim().min(3).max(500).optional(),
+  configId: z
+    .string()
+    .trim()
+    .regex(/^\d{5,30}$/, 'The configuration ID is a number')
+    .optional(),
 });
 export type SocialKeysRequest = z.infer<typeof SocialKeysRequestSchema>;
 

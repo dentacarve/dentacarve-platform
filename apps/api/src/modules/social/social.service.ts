@@ -22,6 +22,8 @@ import {
   type SocialUploadRequest,
   type SocialUploadResponse,
   socialIssue,
+  usesLoginConfig,
+  usesMetaApp,
 } from '@dd/shared';
 import type { z } from 'zod';
 import { AppError } from '../../common/app-error';
@@ -89,17 +91,23 @@ export class SocialService implements OnModuleInit {
     return `${(this.config.PUBLIC_API_URL ?? `http://localhost:${this.config.PORT}`).replace(/\/+$/, '')}/v1/social/callback`;
   }
 
+  /** Instagram also needs the ID of its login configuration. */
+  private complete(platform: SocialPlatform, a: SocialAccount | null): boolean {
+    return !!a && (!usesLoginConfig(platform) || !!a.configId);
+  }
+
   private accountDto(platform: SocialPlatform, a: SocialAccount | null): SocialAccountDto {
     return {
       platform,
-      status: !a
-        ? 'NOT_SET_UP'
-        : !a.tokens
+      status: a?.tokens
+        ? a.needsReconnect
+          ? 'RECONNECT'
+          : 'CONNECTED'
+        : this.complete(platform, a)
           ? 'READY'
-          : a.needsReconnect
-            ? 'RECONNECT'
-            : 'CONNECTED',
+          : 'NOT_SET_UP',
       clientId: a?.clientId ?? null,
+      configId: a?.configId ?? null,
       name: a?.name ?? null,
       handle: a?.handle ?? null,
       profileUrl: a?.profileUrl ?? null,
@@ -136,9 +144,15 @@ export class SocialService implements OnModuleInit {
     platform: SocialPlatform,
     body: SocialKeysRequest,
   ): Promise<SocialAccountDto> {
+    const needsConfig = usesLoginConfig(platform);
+    if (needsConfig && !body.configId)
+      throw new AppError('VALIDATION_FAILED', 'Add the configuration ID');
     const keys = {
       clientId: body.clientId,
-      clientSecret: this.crypto.encrypt(body.clientSecret, SECRET_FIELD),
+      clientSecret: body.clientSecret
+        ? this.crypto.encrypt(body.clientSecret, SECRET_FIELD)
+        : await this.savedSecret(platform, body.clientId),
+      configId: needsConfig ? body.configId! : null,
     };
     const signedOut = {
       tokens: null,
@@ -153,6 +167,18 @@ export class SocialService implements OnModuleInit {
     });
     await this.log(actorId, 'social.keys.saved', platform);
     return this.accountDto(platform, a);
+  }
+
+  /** Facebook and Instagram share one Meta app, so its secret is typed only once. */
+  private async savedSecret(platform: SocialPlatform, clientId: string): Promise<string> {
+    const from = SOCIAL_PLATFORMS.filter(
+      (p) => p === platform || (usesMetaApp(p) && usesMetaApp(platform)),
+    );
+    const a = await this.prisma.socialAccount.findFirst({
+      where: { platform: { in: from }, clientId },
+    });
+    if (!a) throw new AppError('VALIDATION_FAILED', 'Add the secret');
+    return a.clientSecret;
   }
 
   async disconnect(actorId: string, platform: SocialPlatform): Promise<SocialAccountDto> {
@@ -187,6 +213,11 @@ export class SocialService implements OnModuleInit {
     from: 'web' | 'app',
   ): Promise<string> {
     const a = await this.one(platform);
+    if (!this.complete(platform, a))
+      throw new AppError(
+        'PRECONDITION_FAILED',
+        `Add the ${SOCIAL_INFO[platform].name} configuration ID first`,
+      );
     const { verifier, challenge } = pkcePair();
     const s: State = { platform, userId, verifier, from, exp: Date.now() + 10 * 60_000 };
     const state = Buffer.from(this.crypto.encrypt(JSON.stringify(s), STATE_FIELD)).toString(
@@ -199,6 +230,7 @@ export class SocialService implements OnModuleInit {
     return {
       clientId: a.clientId,
       clientSecret: this.crypto.decrypt(a.clientSecret, SECRET_FIELD),
+      configId: a.configId,
     };
   }
 
