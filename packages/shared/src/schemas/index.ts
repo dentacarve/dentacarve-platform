@@ -23,3 +23,4 @@ export * from './expenses';
 export * from './designer-brief';
 export * from './review-loop';
 export * from './trusted-devices';
+export * from './social';

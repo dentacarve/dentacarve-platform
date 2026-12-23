@@ -43,6 +43,7 @@ import { WhatsAppModule } from './modules/whatsapp/whatsapp.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { ExpensesModule } from './modules/expenses/expenses.module';
 import { TrustedDevicesModule } from './modules/trusted-devices/trusted-devices.module';
+import { SocialModule } from './modules/social/social.module';
 import { ChatModule } from './modules/chat/chat.module'; // Case chat
 
 @Module({
@@ -90,6 +91,7 @@ import { ChatModule } from './modules/chat/chat.module'; // Case chat
     WhatsAppModule,
     ExpensesModule,
     TrustedDevicesModule,
+    SocialModule,
     ChatModule,
   ],
   providers: [

@@ -185,6 +185,13 @@ export const ADMIN_NAV: NavItem[] = [
     permissions: ['notification.broadcast', 'notification.template.edit'],
   }, // the earlier app /admin/push parity
   {
+    href: '/admin/social',
+    label: 'Social media',
+    icon: 'share',
+    group: 'Configuration',
+    permissions: ['social.manage', 'config.edit'],
+  },
+  {
     href: '/admin/orgs',
     label: 'Customers',
     icon: 'building',

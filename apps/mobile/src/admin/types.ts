@@ -25,6 +25,7 @@ export type AdminStackParamList = {
   Ai: undefined;
   Releases: undefined;
   Push: undefined;
+  Social: undefined;
   Orgs: undefined;
   Users: undefined;
   Roles: undefined;

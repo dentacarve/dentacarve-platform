@@ -152,6 +152,10 @@ export const MODULE_SEEDS: ModuleSeed[] = [
         code: 'notification.broadcast',
         description: 'Send push broadcasts, view campaigns and the device registry',
       },
+      {
+        code: 'social.manage',
+        description: 'Connect social media accounts, publish posts and answer comments',
+      },
     ],
   },
   {

@@ -80,7 +80,11 @@ function toAudience(d: Draft): PushAudience {
 }
 
 /** The chosen moment on this phone's clock, or why it cannot be used (same limits as the API). */
-export function scheduleOf(d: Draft, now = Date.now()): { at: Date } | { problem: string } {
+export function scheduleOf(
+  d: Pick<Draft, 'day' | 'time'>,
+  now = Date.now(),
+  maxDays = 30,
+): { at: Date } | { problem: string } {
   const day = parseDay(d.day);
   if (!day) return { problem: 'Choose a date.' };
   const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(d.time.trim());
@@ -88,8 +92,8 @@ export function scheduleOf(d: Draft, now = Date.now()): { at: Date } | { problem
   const at = new Date(day);
   at.setHours(Number(m[1]), Number(m[2]), 0, 0);
   if (at.getTime() < now + 60_000) return { problem: 'Choose a time at least a minute from now.' };
-  if (at.getTime() > now + 30 * 86_400_000)
-    return { problem: 'Choose a time in the next 30 days.' };
+  if (at.getTime() > now + maxDays * 86_400_000)
+    return { problem: `Choose a time in the next ${maxDays} days.` };
   return { at };
 }
 

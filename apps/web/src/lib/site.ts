@@ -30,6 +30,7 @@ export const SITE = {
     { name: 'Facebook', url: 'https://www.facebook.com/dentacarve' },
     { name: 'LinkedIn', url: 'https://www.linkedin.com/company/dentacarve' },
     { name: 'YouTube', url: 'https://www.youtube.com/@DentaCarve' },
+    { name: 'X', url: 'https://x.com/dentacarve' },
   ],
   /** Short category line used in titles and the OG image. */
   category: 'Remote dental CAD design',
