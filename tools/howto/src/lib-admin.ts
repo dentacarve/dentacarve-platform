@@ -187,7 +187,7 @@ export function afterRecording(fn: () => Promise<unknown>): void {
 }
 
 /** Throwaway clinic + owner (dev only) for suspend / role / credit demos. */
-export const HOWTO_CLINIC = { email: 'howto.clinic@dentaforge.local', name: 'Dr. Howto Demo', org: 'Howto Demo Clinic' };
+export const HOWTO_CLINIC = { email: 'howto.clinic@dentacarve.local', name: 'Dr. Howto Demo', org: 'Howto Demo Clinic' };
 export async function throwawayClinic(): Promise<{ userId: string; orgId: string }> {
   // Look it up in the database first: its API sign-in may have been revoked by a suspension demo.
   const known = sql(

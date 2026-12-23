@@ -148,7 +148,7 @@ export class ReportsService implements OnModuleInit {
     if (format === 'csv') return { body: reportToCsv(result), fileName, contentType: 'text/csv; charset=utf-8' };
     const body = await renderReportPdf(result, {
       kind: 'Admin report',
-      footer: 'DentaForge · Confidential — internal use',
+      footer: 'DentaCarve · Confidential — internal use',
     });
     return { body, fileName, contentType: 'application/pdf' };
   }

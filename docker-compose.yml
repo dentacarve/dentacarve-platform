@@ -4,16 +4,16 @@
 # Uses the S3 storage driver against MinIO and the Postgres job queue; set
 # JOB_QUEUE_DRIVER=sqs + SQS_QUEUE_URL to try SQS (e.g. LocalStack) instead.
 # Secrets here are throwaway local values, never real ones.
-name: dentaforge
+name: dentacarve
 
 x-api-env: &api-env
   NODE_ENV: development
-  DATABASE_URL: postgresql://dentaforge:dentaforge@postgres:5432/dentaforge
+  DATABASE_URL: postgresql://dentacarve:dentacarve@postgres:5432/dentacarve
   CORS_ORIGINS: http://localhost:3000
   PUBLIC_API_URL: http://localhost:8080
   ENABLE_DEV_OTP: 'true'
   STORAGE_DRIVER: s3
-  S3_BUCKET: dentaforge-local
+  S3_BUCKET: dentacarve-local
   S3_ENDPOINT: http://minio:9000
   AWS_REGION: us-east-1
   AWS_ACCESS_KEY_ID: minioadmin
@@ -29,13 +29,13 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: dentaforge
-      POSTGRES_PASSWORD: dentaforge
-      POSTGRES_DB: dentaforge
+      POSTGRES_USER: dentacarve
+      POSTGRES_PASSWORD: dentacarve
+      POSTGRES_DB: dentacarve
     ports: ['5433:5432']
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U dentaforge']
+      test: ['CMD-SHELL', 'pg_isready -U dentacarve']
       interval: 5s
       retries: 20
 
@@ -53,7 +53,7 @@ services:
     depends_on: [minio]
     entrypoint: >
       /bin/sh -c "until mc alias set local http://minio:9000 minioadmin minioadmin; do sleep 1; done;
-      mc mb -p local/dentaforge-local && mc anonymous set none local/dentaforge-local"
+      mc mb -p local/dentacarve-local && mc anonymous set none local/dentacarve-local"
 
   migrate:
     build: { context: ., dockerfile: infra/docker/api.Dockerfile }

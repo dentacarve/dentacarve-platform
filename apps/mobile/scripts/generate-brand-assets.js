@@ -14,8 +14,8 @@
  * and the Android 12+ SplashScreen icon), and the store listing icons.
  *
  * Outputs
- *   ios/DentaForge/Images.xcassets/AppIcon.appiconset/*            (all iPhone sizes + 1024 marketing, no alpha)
- *   ios/DentaForge/Images.xcassets/SplashLogo.imageset/*           (@1x/@2x/@3x)
+ *   ios/DentaCarve/Images.xcassets/AppIcon.appiconset/*            (all iPhone sizes + 1024 marketing, no alpha)
+ *   ios/DentaCarve/Images.xcassets/SplashLogo.imageset/*           (@1x/@2x/@3x)
  *   android/app/src/main/res/mipmap-<dpi>/ic_launcher{,_round,_foreground,_background,_monochrome}.png
  *   android/app/src/main/res/drawable-<dpi>/splash_logo.png, splashscreen_icon.png
  *   fastlane/metadata/android/en-US/images/icon.png, featureGraphic.png
@@ -66,7 +66,7 @@ function render(svgBuf, size, { flatten = false } = {}) {
 }
 
 // ─── iOS ─────────────────────────────────────────────────────────
-const IOS_ICON_DIR = path.join(ROOT, 'ios/DentaForge/Images.xcassets/AppIcon.appiconset');
+const IOS_ICON_DIR = path.join(ROOT, 'ios/DentaCarve/Images.xcassets/AppIcon.appiconset');
 const IOS_ICONS = [
   { size: 20, scale: 2, idiom: 'iphone' },
   { size: 20, scale: 3, idiom: 'iphone' },
@@ -102,7 +102,7 @@ async function ios() {
   );
 
   console.log('[ios] splash logo');
-  const dir = path.join(ROOT, 'ios/DentaForge/Images.xcassets/SplashLogo.imageset');
+  const dir = path.join(ROOT, 'ios/DentaCarve/Images.xcassets/SplashLogo.imageset');
   const mark = svg('splash-mark.svg');
   const pt = 112;
   const imgs = [];

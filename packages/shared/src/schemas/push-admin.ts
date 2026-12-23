@@ -55,14 +55,14 @@ export const PushAudienceSchema = z
   });
 export type PushAudience = z.infer<typeof PushAudienceSchema>;
 
-/** App path ("/app/cases/123"), our scheme (dentaforge://…) or an https URL. */
+/** App path ("/app/cases/123"), our scheme (dentacarve://…) or an https URL. */
 export const PushLinkSchema = z
   .string()
   .trim()
   .max(300)
   .regex(
-    /^(\/[^\s]*|dentaforge:\/\/[^\s]+|https:\/\/[^\s]+)$/,
-    'Use /app/…, dentaforge://… or https://…',
+    /^(\/[^\s]*|dentacarve:\/\/[^\s]+|https:\/\/[^\s]+)$/,
+    'Use /app/…, dentacarve://… or https://…',
   );
 
 export const PushBroadcastRequestSchema = z.object({

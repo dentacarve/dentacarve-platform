@@ -103,7 +103,7 @@ function hash(s: string): number {
 }
 
 function randomAddress(): string {
-  return `scans+${Math.random().toString(36).slice(2, 10)}@in.dentaforge.local`;
+  return `scans+${Math.random().toString(36).slice(2, 10)}@in.dentacarve.local`;
 }
 
 function newImport(

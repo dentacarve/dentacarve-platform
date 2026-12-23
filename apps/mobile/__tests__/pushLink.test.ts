@@ -2,8 +2,8 @@ import { normalisePushLink, pushLinkAction } from '../src/lib/pushLink';
 
 describe('push broadcast links', () => {
   it('maps app paths onto the app scheme', () => {
-    expect(normalisePushLink('/app/billing')).toBe('dentaforge://app/billing');
-    expect(normalisePushLink('dentaforge://app/new')).toBe('dentaforge://app/new');
+    expect(normalisePushLink('/app/billing')).toBe('dentacarve://app/billing');
+    expect(normalisePushLink('dentacarve://app/new')).toBe('dentacarve://app/new');
     expect(normalisePushLink('https://dentacarve.com/pricing')).toBe(
       'https://dentacarve.com/pricing',
     );

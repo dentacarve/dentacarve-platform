@@ -82,7 +82,7 @@ describe('push audience → device filter', () => {
       true,
     );
     expect(
-      PushBroadcastRequestSchema.safeParse({ ...base, link: 'dentaforge://app/new' }).success,
+      PushBroadcastRequestSchema.safeParse({ ...base, link: 'dentacarve://app/new' }).success,
     ).toBe(true);
     expect(
       PushBroadcastRequestSchema.safeParse({ ...base, link: 'javascript:alert(1)' }).success,

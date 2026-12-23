@@ -24,7 +24,7 @@ const FLOWS = path.join(path.dirname(new URL(import.meta.url).pathname), '../flo
 const SCALE = 1.5;
 
 const caseId = (ref: string) =>
-  execFileSync('psql', ['-d', 'dentaforge_dev', '-Atc', `select id from "Case" where reference='${ref}'`])
+  execFileSync('psql', ['-d', 'dentacarve_dev', '-Atc', `select id from "Case" where reference='${ref}'`])
     .toString()
     .trim();
 

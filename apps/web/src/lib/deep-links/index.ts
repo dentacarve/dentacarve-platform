@@ -1,9 +1,9 @@
 /**
  * Web ↔ app deep links. The app's routes mirror the portal's, so
- * `/app/cases/123` here opens as `dentaforge://app/cases/123` in the app
+ * `/app/cases/123` here opens as `dentacarve://app/cases/123` in the app
  * (apps/mobile/src/lib/deepLinks.ts).
  */
-export const APP_SCHEME = 'dentaforge';
+export const APP_SCHEME = 'dentacarve';
 
 /** Portal paths that have a matching app screen. */
 const APP_PATH =

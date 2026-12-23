@@ -2,7 +2,7 @@
 # the container only — values are put out of band so they never land in state:
 #   aws secretsmanager put-secret-value --secret-id <arn> --secret-string file://app-secrets.json
 # Keys: see local.secret_keys. DATABASE_URL uses a dedicated app role
-# (dentaforge_app), not the RDS master user, whose password RDS rotates.
+# (dentacarve_app), not the RDS master user, whose password RDS rotates.
 resource "aws_secretsmanager_secret" "app" {
   name                    = "${local.name}/app"
   description             = "DentaCarve API secrets (JSON). Values set outside Terraform."

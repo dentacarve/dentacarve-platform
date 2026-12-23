@@ -1,5 +1,5 @@
 /**
- * Prepares dentaforge_test once per run: real migrations (never db push) +
+ * Prepares dentacarve_test once per run: real migrations (never db push) +
  * the idempotent seed (no demo data), then test-friendly OTP limits.
  * Skipped when TEST_DATABASE_URL is not set.
  */

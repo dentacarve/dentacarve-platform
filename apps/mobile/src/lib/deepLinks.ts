@@ -2,20 +2,20 @@
  * Deep links → app screens.
  *
  * The app answers two kinds of link:
- *  - its own scheme, `dentaforge://…` (works today: WhatsApp/e-mail links go
+ *  - its own scheme, `dentacarve://…` (works today: WhatsApp/e-mail links go
  *    through the web "Open in app" banner, scanner OAuth returns here directly);
  *  - the customer web portal's https URLs (`https://<domain>/app/…`), once the
  *    real domain is set up for Universal Links / Android App Links
  *    (see docs/DEEP-LINKS.md).
  *
- * Paths mirror the web portal, so `dentaforge://app/cases/123` and
+ * Paths mirror the web portal, so `dentacarve://app/cases/123` and
  * `https://<domain>/app/cases/123` open the same screen. Short forms
- * (`dentaforge://case/123`) are accepted too.
+ * (`dentacarve://case/123`) are accepted too.
  *
  * Pure function — no React Native imports — so it is unit-tested directly.
  */
 
-export const APP_SCHEME = 'dentaforge';
+export const APP_SCHEME = 'dentacarve';
 
 export type DeepLinkTarget =
   | { screen: 'CaseDetail'; params: { caseId: string } }
@@ -54,7 +54,7 @@ export function parseDeepLink(url: string, allowedHosts: string[] = []): DeepLin
   const path = m[3] ?? '';
   let segments: string[];
   if (scheme === APP_SCHEME) {
-    // dentaforge://case/123 → host "case", path "/123"; dentaforge:///case/123 → empty host.
+    // dentacarve://case/123 → host "case", path "/123"; dentacarve:///case/123 → empty host.
     segments = [host, ...path.split('/')].filter(Boolean);
   } else if (scheme === 'https' && allowedHosts.map(webHost).includes(host)) {
     segments = path.split('/').filter(Boolean);

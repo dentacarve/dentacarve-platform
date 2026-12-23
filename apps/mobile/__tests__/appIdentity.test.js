@@ -23,7 +23,7 @@ describe('store readiness', () => {
   });
 
   it('Info.plist declares export compliance and only the usage strings we need', () => {
-    const plist = read('ios/DentaForge/Info.plist');
+    const plist = read('ios/DentaCarve/Info.plist');
     expect(plist).toMatch(/<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/);
     const usage = [...plist.matchAll(/<key>(NS\w+UsageDescription)<\/key>/g)].map((m) => m[1]);
     // Microphone: voice notes for the designer (intake + chat). Photo library and
@@ -37,7 +37,7 @@ describe('store readiness', () => {
   });
 
   it('privacy manifest declares no tracking and the collected data types', () => {
-    const x = read('ios/DentaForge/PrivacyInfo.xcprivacy');
+    const x = read('ios/DentaCarve/PrivacyInfo.xcprivacy');
     expect(x).toMatch(/<key>NSPrivacyTracking<\/key>\s*<false\/>/);
     for (const t of [
       'PhoneNumber',

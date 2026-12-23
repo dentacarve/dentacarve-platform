@@ -347,7 +347,7 @@ function IntakeCard({ info }: { info: ReturnType<typeof useGlobalSetting<'whatsa
         >
           <Input
             id="wi-web"
-            placeholder="https://app.dentaforge.com"
+            placeholder="https://app.dentacarve.com"
             value={v.webBaseUrl ?? ''}
             onChange={(e) => p({ webBaseUrl: optional(e.target.value) })}
           />
@@ -359,7 +359,7 @@ function IntakeCard({ info }: { info: ReturnType<typeof useGlobalSetting<'whatsa
         >
           <Input
             id="wi-signup"
-            placeholder="https://app.dentaforge.com/login"
+            placeholder="https://app.dentacarve.com/login"
             value={v.signupUrl ?? ''}
             onChange={(e) => p({ signupUrl: optional(e.target.value) })}
           />

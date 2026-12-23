@@ -400,7 +400,7 @@ export class IntegrationsService implements OnModuleInit {
   private checkReturnTo(uri?: string): string | null {
     if (!uri) return null;
     const ok =
-      uri.startsWith('dentaforge://') ||
+      uri.startsWith('dentacarve://') ||
       this.config.CORS_ORIGINS.some((o) => uri === o || uri.startsWith(`${o}/`));
     if (!ok)
       throw new AppError('VALIDATION_FAILED', 'redirectUri is not an allowed app origin', [

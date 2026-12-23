@@ -15,7 +15,7 @@
 		44BECD60CC337999A4C38A1F /* Inter-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 51FBD402842112218AAA10EE /* Inter-Regular.ttf */; };
 		51892361DE4ED2C558A12D6C /* Sora-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 52F9F59BB7E6BE0E3908326D /* Sora-Medium.ttf */; };
 		8064D82F849CC38EE91AED17 /* Inter-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A41A7E87E18AD2CE0BEF122A /* Inter-SemiBold.ttf */; };
-		9E3E835A2E2292F625293767 /* libPods-DentaForge.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 820F4651434EBDD7AC8143DA /* libPods-DentaForge.a */; };
+		9E3E835A2E2292F625293767 /* libPods-DentaCarve.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 820F4651434EBDD7AC8143DA /* libPods-DentaCarve.a */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
 		C41C55BF5B3F7D3F16975DE3 /* Sora-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 408B9F6B2AFF44775817A325 /* Sora-Bold.ttf */; };
 		E964779F58F88399DC1337B3 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF3033409E604CF1527CE56 /* ExpoModulesProvider.swift */; };
@@ -25,25 +25,25 @@
 
 /* Begin PBXFileReference section */
 		11EA7C05037B9599A055A1C6 /* Inter-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Inter-Bold.ttf"; sourceTree = "<group>"; };
-		13B07F961A680F5B00A75B9A /* DentaForge.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DentaForge.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = DentaForge/Images.xcassets; sourceTree = "<group>"; };
-		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = DentaForge/Info.plist; sourceTree = "<group>"; };
-		1EE61B52119F27FFF9FB253F /* Pods-DentaForge.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DentaForge.debug.xcconfig"; path = "Target Support Files/Pods-DentaForge/Pods-DentaForge.debug.xcconfig"; sourceTree = "<group>"; };
+		13B07F961A680F5B00A75B9A /* DentaCarve.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DentaCarve.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = DentaCarve/Images.xcassets; sourceTree = "<group>"; };
+		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = DentaCarve/Info.plist; sourceTree = "<group>"; };
+		1EE61B52119F27FFF9FB253F /* Pods-DentaCarve.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DentaCarve.debug.xcconfig"; path = "Target Support Files/Pods-DentaCarve/Pods-DentaCarve.debug.xcconfig"; sourceTree = "<group>"; };
 		408B9F6B2AFF44775817A325 /* Sora-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Sora-Bold.ttf"; sourceTree = "<group>"; };
 		51FBD402842112218AAA10EE /* Inter-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Inter-Regular.ttf"; sourceTree = "<group>"; };
 		52F9F59BB7E6BE0E3908326D /* Sora-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Sora-Medium.ttf"; sourceTree = "<group>"; };
 		6D2F8297FAA869331E0AC8EB /* Sora-SemiBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Sora-SemiBold.ttf"; sourceTree = "<group>"; };
-		820F4651434EBDD7AC8143DA /* libPods-DentaForge.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-DentaForge.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		820F4651434EBDD7AC8143DA /* libPods-DentaCarve.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-DentaCarve.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		91980E6A5F92D1EFAB242CE2 /* Inter-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Inter-Medium.ttf"; sourceTree = "<group>"; };
-		A2C28216D7729399237F88EB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = DentaForge/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A2C28216D7729399237F88EB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = DentaCarve/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A41A7E87E18AD2CE0BEF122A /* Inter-SemiBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Inter-SemiBold.ttf"; sourceTree = "<group>"; };
-		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = DentaForge/SplashScreen.storyboard; sourceTree = "<group>"; };
-		ADF143CBF329868D5CD8D5BB /* Pods-DentaForge.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DentaForge.release.xcconfig"; path = "Target Support Files/Pods-DentaForge/Pods-DentaForge.release.xcconfig"; sourceTree = "<group>"; };
+		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = DentaCarve/SplashScreen.storyboard; sourceTree = "<group>"; };
+		ADF143CBF329868D5CD8D5BB /* Pods-DentaCarve.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DentaCarve.release.xcconfig"; path = "Target Support Files/Pods-DentaCarve/Pods-DentaCarve.release.xcconfig"; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
-		BBF3033409E604CF1527CE56 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-DentaForge/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
+		BBF3033409E604CF1527CE56 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-DentaCarve/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
-		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = DentaForge/AppDelegate.swift; sourceTree = "<group>"; };
-		F11748442D0722820044C1D9 /* DentaForge-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "DentaForge-Bridging-Header.h"; path = "DentaForge/DentaForge-Bridging-Header.h"; sourceTree = "<group>"; };
+		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = DentaCarve/AppDelegate.swift; sourceTree = "<group>"; };
+		F11748442D0722820044C1D9 /* DentaCarve-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "DentaCarve-Bridging-Header.h"; path = "DentaCarve/DentaCarve-Bridging-Header.h"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -51,32 +51,32 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				9E3E835A2E2292F625293767 /* libPods-DentaForge.a in Frameworks */,
+				9E3E835A2E2292F625293767 /* libPods-DentaCarve.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		13B07FAE1A68108700A75B9A /* DentaForge */ = {
+		13B07FAE1A68108700A75B9A /* DentaCarve */ = {
 			isa = PBXGroup;
 			children = (
 				F11748412D0307B40044C1D9 /* AppDelegate.swift */,
-				F11748442D0722820044C1D9 /* DentaForge-Bridging-Header.h */,
+				F11748442D0722820044C1D9 /* DentaCarve-Bridging-Header.h */,
 				BB2F792B24A3F905000567C9 /* Supporting */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */,
 				A2C28216D7729399237F88EB /* PrivacyInfo.xcprivacy */,
 			);
-			name = DentaForge;
+			name = DentaCarve;
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				820F4651434EBDD7AC8143DA /* libPods-DentaForge.a */,
+				820F4651434EBDD7AC8143DA /* libPods-DentaCarve.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -91,7 +91,7 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
-				13B07FAE1A68108700A75B9A /* DentaForge */,
+				13B07FAE1A68108700A75B9A /* DentaCarve */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
@@ -107,7 +107,7 @@
 		83CBBA001A601CBA00E9B192 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				13B07F961A680F5B00A75B9A /* DentaForge.app */,
+				13B07F961A680F5B00A75B9A /* DentaCarve.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -115,8 +115,8 @@
 		85524B5DD88983CE21B7213D /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				1EE61B52119F27FFF9FB253F /* Pods-DentaForge.debug.xcconfig */,
-				ADF143CBF329868D5CD8D5BB /* Pods-DentaForge.release.xcconfig */,
+				1EE61B52119F27FFF9FB253F /* Pods-DentaCarve.debug.xcconfig */,
+				ADF143CBF329868D5CD8D5BB /* Pods-DentaCarve.release.xcconfig */,
 			);
 			name = Pods;
 			path = Pods;
@@ -125,7 +125,7 @@
 		858FD2CDC0202C70E13759F3 /* ExpoModulesProviders */ = {
 			isa = PBXGroup;
 			children = (
-				E3B360F6F3C8D71F511B73D4 /* DentaForge */,
+				E3B360F6F3C8D71F511B73D4 /* DentaCarve */,
 			);
 			name = ExpoModulesProviders;
 			sourceTree = "<group>";
@@ -136,7 +136,7 @@
 				BB2F792C24A3F905000567C9 /* Expo.plist */,
 			);
 			name = Supporting;
-			path = DentaForge/Supporting;
+			path = DentaCarve/Supporting;
 			sourceTree = "<group>";
 		};
 		D575C92F0369E5B9F77CC175 /* Fonts */ = {
@@ -154,20 +154,20 @@
 			path = ../assets/fonts;
 			sourceTree = "<group>";
 		};
-		E3B360F6F3C8D71F511B73D4 /* DentaForge */ = {
+		E3B360F6F3C8D71F511B73D4 /* DentaCarve */ = {
 			isa = PBXGroup;
 			children = (
 				BBF3033409E604CF1527CE56 /* ExpoModulesProvider.swift */,
 			);
-			name = DentaForge;
+			name = DentaCarve;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		13B07F861A680F5B00A75B9A /* DentaForge */ = {
+		13B07F861A680F5B00A75B9A /* DentaCarve */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "DentaForge" */;
+			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "DentaCarve" */;
 			buildPhases = (
 				08A4A3CD28434E44B6B9DE2E /* [CP] Check Pods Manifest.lock */,
 				BCCCE0BED8EBB379B096FF48 /* [Expo] Configure project */,
@@ -183,9 +183,9 @@
 			);
 			dependencies = (
 			);
-			name = DentaForge;
-			productName = DentaForge;
-			productReference = 13B07F961A680F5B00A75B9A /* DentaForge.app */;
+			name = DentaCarve;
+			productName = DentaCarve;
+			productReference = 13B07F961A680F5B00A75B9A /* DentaCarve.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -201,7 +201,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "DentaForge" */;
+			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "DentaCarve" */;
 			compatibilityVersion = "Xcode 3.2";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -214,7 +214,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				13B07F861A680F5B00A75B9A /* DentaForge */,
+				13B07F861A680F5B00A75B9A /* DentaCarve */,
 			);
 		};
 /* End PBXProject section */
@@ -273,7 +273,7 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-DentaForge-checkManifestLockResult.txt",
+				"$(DERIVED_FILE_DIR)/Pods-DentaCarve-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -286,7 +286,7 @@
 			files = (
 			);
 			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-DentaForge/Pods-DentaForge-frameworks.sh",
+				"${PODS_ROOT}/Target Support Files/Pods-DentaCarve/Pods-DentaCarve-frameworks.sh",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoFileSystem/ExpoFileSystem.framework/ExpoFileSystem",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoFont/ExpoFont.framework/ExpoFont",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoModulesCore/ExpoModulesCore.framework/ExpoModulesCore",
@@ -309,7 +309,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-DentaForge/Pods-DentaForge-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-DentaCarve/Pods-DentaCarve-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		627FF8DD619318070B458C98 /* [CP-User] [RNFB] Core Configuration */ = {
@@ -331,7 +331,7 @@
 			files = (
 			);
 			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-DentaForge/Pods-DentaForge-resources.sh",
+				"${PODS_ROOT}/Target Support Files/Pods-DentaCarve/Pods-DentaCarve-resources.sh",
 				"${PODS_CONFIGURATION_BUILD_DIR}/EXApplication/ExpoApplication_privacy.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/EXConstants/EXConstants.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/EXConstants/ExpoConstants_privacy.bundle",
@@ -374,7 +374,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-DentaForge/Pods-DentaForge-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-DentaCarve/Pods-DentaCarve-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		BCCCE0BED8EBB379B096FF48 /* [Expo] Configure project */ = {
@@ -388,17 +388,17 @@
 			inputPaths = (
 				"$(SRCROOT)/.xcode.env",
 				"$(SRCROOT)/.xcode.env.local",
-				"$(SRCROOT)/Pods/Target Support Files/Pods-DentaForge/expo-configure-project.sh",
+				"$(SRCROOT)/Pods/Target Support Files/Pods-DentaCarve/expo-configure-project.sh",
 			);
 			name = "[Expo] Configure project";
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(SRCROOT)/Pods/Target Support Files/Pods-DentaForge/ExpoModulesProvider.swift",
+				"$(SRCROOT)/Pods/Target Support Files/Pods-DentaCarve/ExpoModulesProvider.swift",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-DentaForge/expo-configure-project.sh\"\n";
+			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-DentaCarve/expo-configure-project.sh\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -417,7 +417,7 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 1EE61B52119F27FFF9FB253F /* Pods-DentaForge.debug.xcconfig */;
+			baseConfigurationReference = 1EE61B52119F27FFF9FB253F /* Pods-DentaCarve.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -427,7 +427,7 @@
 					"$(inherited)",
 					"FB_SONARKIT_ENABLED=1",
 				);
-				INFOPLIST_FILE = DentaForge/Info.plist;
+				INFOPLIST_FILE = DentaCarve/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -442,8 +442,8 @@
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
 				PRODUCT_BUNDLE_IDENTIFIER = com.dentacarve.app;
-				PRODUCT_NAME = DentaForge;
-				SWIFT_OBJC_BRIDGING_HEADER = "DentaForge/DentaForge-Bridging-Header.h";
+				PRODUCT_NAME = DentaCarve;
+				SWIFT_OBJC_BRIDGING_HEADER = "DentaCarve/DentaCarve-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -452,12 +452,12 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = ADF143CBF329868D5CD8D5BB /* Pods-DentaForge.release.xcconfig */;
+			baseConfigurationReference = ADF143CBF329868D5CD8D5BB /* Pods-DentaCarve.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				INFOPLIST_FILE = DentaForge/Info.plist;
+				INFOPLIST_FILE = DentaCarve/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -472,8 +472,8 @@
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
 				PRODUCT_BUNDLE_IDENTIFIER = com.dentacarve.app;
-				PRODUCT_NAME = DentaForge;
-				SWIFT_OBJC_BRIDGING_HEADER = "DentaForge/DentaForge-Bridging-Header.h";
+				PRODUCT_NAME = DentaCarve;
+				SWIFT_OBJC_BRIDGING_HEADER = "DentaCarve/DentaCarve-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
@@ -616,7 +616,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "DentaForge" */ = {
+		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "DentaCarve" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				13B07F941A680F5B00A75B9A /* Debug */,
@@ -625,7 +625,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "DentaForge" */ = {
+		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "DentaCarve" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				83CBBA201A601CBA00E9B192 /* Debug */,

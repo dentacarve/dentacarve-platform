@@ -178,7 +178,7 @@ export function toKrakend(
   return {
     $schema: 'https://www.krakend.io/schema/v2.7/krakend.json',
     version: 3,
-    name: 'dentaforge-gateway',
+    name: 'dentacarve-gateway',
     port: 8080,
     timeout: '30s',
     // KrakenD answers its own liveness on /__health (ALB target-group health check).

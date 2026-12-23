@@ -3,7 +3,7 @@ import { appFlow, ci, pickFromFiles, scrollTo, starts, tab, tapUntil, tpl, type 
 import { demoPatient } from '../lib-dentist';
 
 /**
- * Scans and the photo come from Files → On My iPhone → "DentaForge samples"
+ * Scans and the photo come from Files → On My iPhone → "DentaCarve samples"
  * (the fixture STLs and a drawn demo photo; no patient data). Grid slots:
  * 0 demo photo, 1 bite, 2 opposing, 3 prep. Voice notes are not recorded: the
  * simulator has no microphone access.

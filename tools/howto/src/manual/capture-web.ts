@@ -22,17 +22,17 @@ const VIEW = { w: 1440, h: 900 };
 const MAX_H = 2400;
 
 const EMAIL = {
-  dentist: 'dr.demo@dentaforge.local',
-  paygo: 'dr.paygo@dentaforge.local',
-  designer: 'designer@dentaforge.local',
-  qc: 'qc@dentaforge.local',
-  admin: 'admin.demo@dentaforge.local',
+  dentist: 'dr.demo@dentacarve.local',
+  paygo: 'dr.paygo@dentacarve.local',
+  designer: 'designer@dentacarve.local',
+  qc: 'qc@dentacarve.local',
+  admin: 'admin.demo@dentacarve.local',
 } as const;
 type Who = keyof typeof EMAIL | 'guest';
 
 /** Case id by reference (demo data on the dev database). */
 function caseId(ref: string): string {
-  const id = execFileSync('psql', ['-d', 'dentaforge_dev', '-Atc', `select id from "Case" where reference='${ref}'`])
+  const id = execFileSync('psql', ['-d', 'dentacarve_dev', '-Atc', `select id from "Case" where reference='${ref}'`])
     .toString()
     .trim();
   if (!id) throw new Error(`No case ${ref}`);
@@ -42,7 +42,7 @@ function caseId(ref: string): string {
 function paymentId(where: string): string {
   return execFileSync('psql', [
     '-d',
-    'dentaforge_dev',
+    'dentacarve_dev',
     '-Atc',
     `select p.id from "Payment" p join "Membership" m on m."organizationId"=p."organizationId" join "UserIdentifier" u on u."userId"=m."userId" where u.value='${EMAIL.paygo}' and ${where} order by p."createdAt" desc limit 1`,
   ])

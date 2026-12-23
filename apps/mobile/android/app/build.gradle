@@ -124,7 +124,7 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.dentaforge.app"
+    namespace "com.dentacarve.app"
     defaultConfig {
         applicationId appIdentity.androidApplicationId
         minSdkVersion rootProject.ext.minSdkVersion

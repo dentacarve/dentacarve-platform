@@ -407,7 +407,7 @@ async function seedAlertRules(): Promise<void> {
 }
 
 async function seedAdmin(roleIds: Map<string, string>): Promise<void> {
-  const email = normalizeEmail(process.env.SEED_ADMIN_EMAIL ?? 'admin@dentaforge.local');
+  const email = normalizeEmail(process.env.SEED_ADMIN_EMAIL ?? 'admin@dentacarve.local');
   let org = await prisma.organization.findFirst({ where: { isInternal: true } });
   if (!org) {
     org = await prisma.organization.create({
@@ -419,12 +419,6 @@ async function seedAdmin(roleIds: Map<string, string>): Promise<void> {
         billingCurrency: 'INR',
         isInternal: true,
       },
-    });
-  } else if (org.displayName.startsWith('DentaForge')) {
-    // Renamed to DentaCarve: fix databases seeded under the old name.
-    org = await prisma.organization.update({
-      where: { id: org.id },
-      data: { displayName: 'DentaCarve Platform', legalName: 'DentaCarve (working name)' },
     });
   }
   const ident = await prisma.userIdentifier.findFirst({

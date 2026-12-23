@@ -41,12 +41,12 @@ export const OUTRO_MS = 3000;
 
 /** Seeded demo logins (dev database only). Never record a real person's account. */
 export const ACCOUNTS = {
-  dentist: 'dr.demo@dentaforge.local',
-  designer: 'designer@dentaforge.local',
-  qc: 'qc@dentaforge.local',
-  ops: 'ops@dentaforge.local',
-  finance: 'finance@dentaforge.local',
-  admin: 'admin.demo@dentaforge.local',
+  dentist: 'dr.demo@dentacarve.local',
+  designer: 'designer@dentacarve.local',
+  qc: 'qc@dentacarve.local',
+  ops: 'ops@dentacarve.local',
+  finance: 'finance@dentacarve.local',
+  admin: 'admin.demo@dentacarve.local',
 } as const;
 export type AccountKey = keyof typeof ACCOUNTS;
 

@@ -219,7 +219,7 @@ describe('bot filter', () => {
     ])
       expect(isBotUserAgent(ua)).toBe(true);
     expect(isBotUserAgent(CHROME)).toBe(false);
-    expect(isBotUserAgent('DentaForge/1.0 (iPhone; iOS 18.1) okhttp/4.12.0')).toBe(false);
+    expect(isBotUserAgent('DentaCarve/1.0 (iPhone; iOS 18.1) okhttp/4.12.0')).toBe(false);
   });
 });
 

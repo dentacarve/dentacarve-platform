@@ -6,7 +6,7 @@
 //   node scripts/configure-ota-target.js development   # TestFlight / internal
 //   node scripts/configure-ota-target.js production    # App Store / Play
 //
-// Edits app.json, ios/DentaForge/Supporting/Expo.plist and the Android
+// Edits app.json, ios/DentaCarve/Supporting/Expo.plist and the Android
 // manifest in place. Idempotent.
 const fs = require('fs');
 const path = require('path');
@@ -39,7 +39,7 @@ appJson.expo.updates.url = cfg.url;
 appJson.expo.updates.requestHeaders['expo-channel-name'] = cfg.channel;
 fs.writeFileSync(appJsonPath, JSON.stringify(appJson, null, 2) + '\n');
 
-edit('ios/DentaForge/Supporting/Expo.plist', (s) =>
+edit('ios/DentaCarve/Supporting/Expo.plist', (s) =>
   s
     .replace(URL_RE, cfg.url)
     .replace(

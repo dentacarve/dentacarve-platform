@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # DentaCarve web (Next.js 16). Build context = repo root:
-#   docker build -f infra/docker/web.Dockerfile -t dentaforge-web .
+#   docker build -f infra/docker/web.Dockerfile -t dentacarve-web .
 # The web app talks to the API only server-side (BFF) via API_URL — point it at
 # the gateway (https://api.<domain>) or, inside the VPC, at KrakenD.
 ARG NODE_VERSION=22

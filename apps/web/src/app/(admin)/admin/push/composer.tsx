@@ -134,7 +134,7 @@ export function Composer({
             <Field
               label="Custom link"
               htmlFor="p-link"
-              hint="/app/cases/<id>, dentaforge://… or an https page"
+              hint="/app/cases/<id>, dentacarve://… or an https page"
               className="md:col-span-2"
             >
               <Input

@@ -2,7 +2,7 @@ import { screenElements, type AppFlow } from '../app/driver';
 import { appFlow, pickFromFiles, scrollTo, tab, tapUntil, tpl } from '../lib-app';
 
 /**
- * Uploads the demo STLs from Files → "DentaForge samples" (slots 1–3) in a new
+ * Uploads the demo STLs from Files → "DentaCarve samples" (slots 1–3) in a new
  * order, then shows the scan check. The order is left as a draft.
  */
 const flow: AppFlow = appFlow({

@@ -26,8 +26,8 @@ resource "aws_db_instance" "main" {
   max_allocated_storage           = var.db_allocated_storage_gb * 5
   storage_type                    = "gp3"
   storage_encrypted               = true
-  db_name                         = "dentaforge"
-  username                        = "dentaforge"
+  db_name                         = "dentacarve"
+  username                        = "dentacarve"
   manage_master_user_password     = true # password lives in Secrets Manager, rotated by RDS
   db_subnet_group_name            = aws_db_subnet_group.main.name
   vpc_security_group_ids          = [aws_security_group.db.id]

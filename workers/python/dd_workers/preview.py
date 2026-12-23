@@ -26,7 +26,7 @@ STRIP_WORKING_FACES = 300_000
 class PreviewOptions:
     decimate_to: int = 150_000
     strip_fitting_surface: bool = True
-    watermark_text: str = "DENTAFORGE PREVIEW"
+    watermark_text: str = "DENTACARVE PREVIEW"
     format: str = "glb"
     case_ref: str = ""
     version_label: str = ""
@@ -40,7 +40,7 @@ class PreviewOptions:
             o = cls(
                 decimate_to=int(d.get("decimateTo", 150_000)),
                 strip_fitting_surface=bool(d.get("stripFittingSurface", True)),
-                watermark_text=str(d.get("watermarkText") or "DENTAFORGE PREVIEW"),
+                watermark_text=str(d.get("watermarkText") or "DENTACARVE PREVIEW"),
                 format=str(d.get("format", "glb")).lower(),
                 case_ref=case_ref,
                 version_label=version_label,

@@ -1,4 +1,4 @@
-/** Boots the real Nest app against dentaforge_test with local drivers (no external providers). */
+/** Boots the real Nest app against dentacarve_test with local drivers (no external providers). */
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';

@@ -13,7 +13,7 @@ terraform {
   # Remote state: create the bucket + lock table once (bootstrap), then uncomment.
   # backend "s3" {
   #   bucket         = "<state-bucket>"
-  #   key            = "dentaforge/<env>/terraform.tfstate"
+  #   key            = "dentacarve/<env>/terraform.tfstate"
   #   region         = "<region>"
   #   dynamodb_table = "<lock-table>"
   #   encrypt        = true
@@ -24,7 +24,7 @@ provider "aws" {
   region = var.region
   default_tags {
     tags = {
-      Project     = "dentaforge"
+      Project     = "dentacarve"
       Environment = var.environment
       ManagedBy   = "terraform"
     }
@@ -35,7 +35,7 @@ data "aws_caller_identity" "current" {}
 data "aws_availability_zones" "available" { state = "available" }
 
 locals {
-  name       = "dentaforge-${var.environment}"
+  name       = "dentacarve-${var.environment}"
   account_id = data.aws_caller_identity.current.account_id
   azs        = slice(data.aws_availability_zones.available.names, 0, 2)
   ns         = "${local.name}.internal"

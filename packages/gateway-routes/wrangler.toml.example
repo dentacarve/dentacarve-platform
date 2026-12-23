@@ -1,5 +1,5 @@
 # Copy to wrangler.toml and adjust. Deploy: pnpm --filter @dd/gateway-routes deploy
-name = "dentaforge-gateway"
+name = "dentacarve-gateway"
 main = "src/worker.ts"
 compatibility_date = "2026-12-01"
 

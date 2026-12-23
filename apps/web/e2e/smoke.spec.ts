@@ -104,7 +104,7 @@ async function visit(page: Page, url: string, name: string, errors: string[]) {
 
 test('admin can sign in and open every admin page', async ({ page }) => {
   const errors = watch(page);
-  await login(page, 'admin@dentaforge.local');
+  await login(page, 'admin@dentacarve.local');
   await expect(page).toHaveURL(/\/admin/);
   for (const [url, name] of ADMIN_PAGES) await visit(page, url, name, errors);
   // Drill into the first case if there is one.
@@ -125,7 +125,7 @@ test('admin can sign in and open every admin page', async ({ page }) => {
 
 test('designer can sign in and open the workspace', async ({ page }) => {
   const errors = watch(page);
-  await login(page, 'designer@dentaforge.local');
+  await login(page, 'designer@dentacarve.local');
   await expect(page).toHaveURL(/\/designer/);
   for (const [url, name] of DESIGNER_PAGES) await visit(page, url, name, errors);
   // Workbench for the first case in the queue (real or preview).
@@ -272,7 +272,7 @@ test.describe.serial('customer portal (dr.demo)', () => {
       colorScheme: 'light',
     });
     page = await ctx.newPage();
-    await login(page, 'dr.demo@dentaforge.local');
+    await login(page, 'dr.demo@dentacarve.local');
     // Terms / privacy gate (GET /v1/me/consents → needsAcceptance): accept once if shown.
     await page.goto('/app');
     await page.waitForLoadState('networkidle').catch(() => undefined);
@@ -481,7 +481,7 @@ test.describe.serial('pay-per-case clinic (dr.paygo)', () => {
       colorScheme: 'light',
     });
     page = await ctx.newPage();
-    await login(page, 'dr.paygo@dentaforge.local');
+    await login(page, 'dr.paygo@dentacarve.local');
     await page.goto('/app');
     await page.waitForLoadState('networkidle').catch(() => undefined);
     const accept = page.getByTestId('accept-terms');
@@ -558,7 +558,7 @@ test('new clinic signs up: onboarding records consent and lands in the portal', 
 }) => {
   const errors = watch(page);
   // Fresh local account each run (dev OTP channel; nothing is sent).
-  await login(page, `smoke+${Date.now()}@dentaforge.local`);
+  await login(page, `smoke+${Date.now()}@dentacarve.local`);
   await expect(page).toHaveURL(/\/onboarding/);
   await page.getByLabel('Your name').fill('Dr. Smoke Test');
   await page.getByLabel('Clinic name').fill('Smoke Test Dental');

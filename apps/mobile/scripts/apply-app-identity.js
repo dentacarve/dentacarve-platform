@@ -8,8 +8,8 @@
  *   node scripts/apply-app-identity.js          # write
  *   node scripts/apply-app-identity.js --check  # exit 1 if anything drifted (CI / jest)
  *
- * Touches: ios/DentaForge.xcodeproj/project.pbxproj (PRODUCT_BUNDLE_IDENTIFIER,
- * MARKETING_VERSION), ios/DentaForge/Info.plist (CFBundleDisplayName),
+ * Touches: ios/DentaCarve.xcodeproj/project.pbxproj (PRODUCT_BUNDLE_IDENTIFIER,
+ * MARKETING_VERSION), ios/DentaCarve/Info.plist (CFBundleDisplayName),
  * android/app/src/main/res/values/strings.xml (app_name), app.json.
  * android/app/build.gradle reads both JSON files directly at build time, and
  * fastlane reads them in the Appfile/Fastfile, so they need no sync.
@@ -26,7 +26,7 @@ const check = process.argv.includes('--check');
 
 const edits = [
   {
-    file: 'ios/DentaForge.xcodeproj/project.pbxproj',
+    file: 'ios/DentaCarve.xcodeproj/project.pbxproj',
     apply: (s) =>
       s
         .replace(
@@ -36,7 +36,7 @@ const edits = [
         .replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${version};`),
   },
   {
-    file: 'ios/DentaForge/Info.plist',
+    file: 'ios/DentaCarve/Info.plist',
     apply: (s) =>
       s.replace(
         /(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]*(<\/string>)/,

@@ -1,4 +1,4 @@
-package com.dentaforge.app
+package com.dentacarve.app
 
 import android.app.Application
 import android.content.res.Configuration

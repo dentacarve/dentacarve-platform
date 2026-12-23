@@ -627,7 +627,7 @@ export const SETTINGS = {
       maxMessagesPerHour: z.number().int().min(1).max(1000),
       /** At most one sign-up reply per unknown number per this many hours. */
       unknownReplyEveryHours: z.number().int().min(1).max(720),
-      /** Web base for deep links in replies, e.g. https://app.dentaforge.com (blank = PUBLIC_WEB_URL env). */
+      /** Web base for deep links in replies, e.g. https://app.dentacarve.com (blank = PUBLIC_WEB_URL env). */
       webBaseUrl: z.string().optional(),
       /** Sign-up link sent to unknown numbers (blank = <web>/login). */
       signupUrl: z.string().optional(),

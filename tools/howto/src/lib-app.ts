@@ -130,7 +130,7 @@ export async function tapUntil(c: Ctx, t: string | RegExp, expect: string | RegE
 /**
  * The iOS document picker (out of process: not in the accessibility tree, so by position).
  * It opens in the folder used last; the demo files live in Files → On My iPhone →
- * "DentaForge samples" (sample STLs and a drawn demo photo, no patient data).
+ * "DentaCarve samples" (sample STLs and a drawn demo photo, no patient data).
  * `slots` are grid positions, 0-based, three per row.
  */
 export async function pickFromFiles(c: Ctx, slots: number[]) {
@@ -203,7 +203,7 @@ export async function rawType(text: string) {
 }
 
 export async function openLink(path: string, wait = 2000) {
-  await run('xcrun', ['simctl', 'openurl', UDID, `dentaforge://${path}`]);
+  await run('xcrun', ['simctl', 'openurl', UDID, `dentacarve://${path}`]);
   await sleep(wait);
 }
 
@@ -262,7 +262,7 @@ export async function signOutRaw(): Promise<void> {
  * Only ever the demo dentist: these videos never use another identity.
  */
 export async function signInDemoRaw(): Promise<void> {
-  const email = 'dr.demo@dentaforge.local';
+  const email = 'dr.demo@dentacarve.local';
   if (!(await rawFind(anyLang('auth.login.title'), 5000))) {
     // Guest mode: open the sign-in screen from the Account tab.
     await openLink('app/account', 2000);

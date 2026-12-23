@@ -6,7 +6,7 @@ const flow: WebFlow = {
   article: 'dentist-team-web',
   account: 'dentist',
   start: '/app',
-  prepare: async () => ({ email: `asha.nurse.${Math.floor(Math.random() * 900 + 100)}@dentaforge.local` }),
+  prepare: async () => ({ email: `asha.nurse.${Math.floor(Math.random() * 900 + 100)}@dentacarve.local` }),
   steps: lead({
     async open(c) {
       await c.click(sideNav(c, '/app/account'));
@@ -47,7 +47,7 @@ const flow: WebFlow = {
       const h = c.page.getByRole('heading', { name: c.m('account.account.pendingInvites') });
       await c.hover(h);
       await pause(400);
-      const row = c.page.locator('li').filter({ hasText: '@dentaforge.local' }).filter({ has: c.page.getByRole('button', { name: c.m('account.account.revoke') }) }).first();
+      const row = c.page.locator('li').filter({ hasText: '@dentacarve.local' }).filter({ has: c.page.getByRole('button', { name: c.m('account.account.revoke') }) }).first();
       await c.click(row.getByRole('button', { name: c.m('account.account.revoke') }));
       await pause(900);
     },

@@ -1,4 +1,4 @@
-package com.dentaforge.app
+package com.dentacarve.app
 
 import android.os.Build
 import android.os.Bundle
@@ -23,7 +23,7 @@ class MainActivity : ReactActivity() {
    * Returns the name of the main component registered from JavaScript. This is used to schedule
    * rendering of the component.
    */
-  override fun getMainComponentName(): String = "DentaForge"
+  override fun getMainComponentName(): String = "DentaCarve"
 
   /**
    * Returns the instance of the [ReactActivityDelegate]. We use [DefaultReactActivityDelegate]

@@ -34,7 +34,7 @@ def test_perturbation_amplitude(crown):
 
 def test_visible_emboss_adds_geometry(crown):
     shell = _shell(crown)
-    out, stats = watermark_mesh(shell, "DENTAFORGE PREVIEW", case_ref="DF-2026-0001")
+    out, stats = watermark_mesh(shell, "DENTACARVE PREVIEW", case_ref="DF-2026-0001")
     assert stats["watermarkViews"] >= 4
     assert stats["watermarkFaces"] > 500
     assert len(out.faces) == len(shell.faces) + stats["watermarkFaces"]

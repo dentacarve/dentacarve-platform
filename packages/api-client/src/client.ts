@@ -17,7 +17,7 @@ import { ApiError, NetworkError } from './errors';
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface ApiClientOptions {
-  /** e.g. https://api.dentaforge.com (no trailing /v1) */
+  /** e.g. https://api.dentacarve.com (no trailing /v1) */
   baseUrl: string;
   /** Current access token or null when signed out. */
   getAccessToken?: () => string | null | undefined | Promise<string | null | undefined>;

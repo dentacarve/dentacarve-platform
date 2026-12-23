@@ -24,7 +24,7 @@ output "db_endpoint" {
 }
 
 output "db_master_secret_arn" {
-  description = "RDS-managed master credentials (used once to create the dentaforge_app role)."
+  description = "RDS-managed master credentials (used once to create the dentacarve_app role)."
   value       = try(aws_db_instance.main.master_user_secret[0].secret_arn, null)
 }
 

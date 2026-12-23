@@ -1,13 +1,13 @@
 /**
  * Demo data for local development (never runs in production):
  *  - "Demo Dental Clinic" (India, INR) owned by the demo dentist, who signs
- *    in with +91 98765 43210 or dr.demo@dentaforge.local (OTP; dev code is
+ *    in with +91 98765 43210 or dr.demo@dentacarve.local (OTP; dev code is
  *    in the API log / `devCode`);
- *  - a demo designer (designer@dentaforge.local) in the platform org;
+ *  - a demo designer (designer@dentacarve.local) in the platform org;
  *  - one demo case per workflow status (reference DEMO-<STATUS>) with the
  *    procedural STL fixtures as inputs/outputs and a watermarked preview;
  *  - "Pay-per-case Dental Studio" (India, INR, NO plan / credits) owned by
- *    +91 98765 00001 / dr.paygo@dentaforge.local, with PAYGO-* cases to demo
+ *    +91 98765 00001 / dr.paygo@dentacarve.local, with PAYGO-* cases to demo
  *    the card/UPI (Test provider) and bank-transfer payment flows.
  * Files go to the local storage driver (LOCAL_STORAGE_DIR).
  *
@@ -26,11 +26,11 @@ import { makePreviewStl } from '../src/modules/cases/stl';
 import { DESIGNER_ACTIVE_STATUSES } from '../src/modules/designers/sla';
 
 export const DEMO_PHONE = '+919876543210';
-export const DEMO_EMAIL = 'dr.demo@dentaforge.local';
-export const DEMO_DESIGNER_EMAIL = 'designer@dentaforge.local';
+export const DEMO_EMAIL = 'dr.demo@dentacarve.local';
+export const DEMO_DESIGNER_EMAIL = 'designer@dentacarve.local';
 export const DEMO_ORG_NAME = 'Demo Dental Clinic';
 export const PAYGO_PHONE = '+919876500001';
-export const PAYGO_EMAIL = 'dr.paygo@dentaforge.local';
+export const PAYGO_EMAIL = 'dr.paygo@dentacarve.local';
 export const PAYGO_ORG_NAME = 'Pay-per-case Dental Studio';
 
 import { seedPhase2Demo } from './seed-phase2';

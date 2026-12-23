@@ -996,7 +996,7 @@ async function route(method: string, path: string, query: Query, body: any): Pro
         accountNumber: '000000000000',
         bankName: 'Sample Bank',
         ...(p.currency === 'INR'
-          ? { ifsc: 'SMPL0000001', upiId: 'dentaforge@sample' }
+          ? { ifsc: 'SMPL0000001', upiId: 'dentacarve@sample' }
           : { swift: 'SMPLINBB' }),
         notes: 'SAMPLE DETAILS — demo mode.',
         reference: p.id,

@@ -445,8 +445,8 @@ export const stubOrgs = (): AdminOrgDto[] =>
 
 export const stubUsers = (): AdminUserDto[] =>
   [
-    ['Platform Admin', 'a••••@dentaforge.local', 'DentaCarve Platform', true, 'SUPER_ADMIN'],
-    ['Demo Designer', 'd•••••••@dentaforge.local', 'DentaCarve Platform', true, 'DESIGNER'],
+    ['Platform Admin', 'a••••@dentacarve.local', 'DentaCarve Platform', true, 'SUPER_ADMIN'],
+    ['Demo Designer', 'd•••••••@dentacarve.local', 'DentaCarve Platform', true, 'DESIGNER'],
     ['Dr Demo', '+91•••••43210', 'Demo Dental Clinic', false, 'ORG_OWNER'],
   ].map(([name, ident, org, internal, role], i) => ({
     id: `stub-user-${i}`,

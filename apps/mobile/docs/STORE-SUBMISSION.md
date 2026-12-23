@@ -10,15 +10,15 @@ paste into App Store Connect and the Play Console.
 | Marketing version | `apps/mobile/version.json` (`node scripts/version.js patch\|minor\|major`) |
 | Build number | unix-epoch-minutes at build time (`scripts/next-build-number.js`), never committed |
 | Icons + splash | masters in `assets/brand/*.svg`; `node scripts/generate-brand-assets.js` |
-| iOS privacy manifest | `ios/DentaForge/PrivacyInfo.xcprivacy` |
+| iOS privacy manifest | `ios/DentaCarve/PrivacyInfo.xcprivacy` |
 | Android signing | `android/app/build.gradle` (reads `DF_UPLOAD_*` from env or Gradle properties) |
 | Store listing copy | `fastlane/metadata/ios/…`, `fastlane/metadata/android/…` |
 | Screenshots | `fastlane/screenshots/ios/en-US/`, `fastlane/screenshots/android/en-US/phoneScreenshots/` (1496×2992, 2:1) |
 | Upload lanes | `fastlane/Fastfile` |
 
 Placeholders still in use: `com.dentacarve.app` (bundle id + application id),
-`dentaforge.example` (domain → Privacy, Terms, support, deletion URLs),
-`support@ / privacy@dentaforge.example`, review contact names, and the
+`dentacarve.example` (domain → Privacy, Terms, support, deletion URLs),
+`support@ / privacy@dentacarve.example`, review contact names, and the
 reviewer phone + code.
 
 ---
@@ -96,9 +96,9 @@ Google keeps the real app-signing key; you only hold an **upload key**.
 Generate it once, store it outside the repo and in your password manager:
 
 ```sh
-mkdir -p ~/.dentaforge-signing && chmod 700 ~/.dentaforge-signing
+mkdir -p ~/.dentacarve-signing && chmod 700 ~/.dentacarve-signing
 keytool -genkeypair -v -storetype PKCS12 \
-  -keystore ~/.dentaforge-signing/upload.jks \
+  -keystore ~/.dentacarve-signing/upload.jks \
   -alias upload -keyalg RSA -keysize 2048 -validity 10000 \
   -dname "CN=DentaCarve, O=<Legal entity>, C=IN"
 ```
@@ -106,7 +106,7 @@ keytool -genkeypair -v -storetype PKCS12 \
 Expose it to Gradle (shell profile, `~/.gradle/gradle.properties`, or CI secrets):
 
 ```sh
-export DF_UPLOAD_STORE_FILE=$HOME/.dentaforge-signing/upload.jks
+export DF_UPLOAD_STORE_FILE=$HOME/.dentacarve-signing/upload.jks
 export DF_UPLOAD_STORE_PASSWORD=…
 export DF_UPLOAD_KEY_ALIAS=upload
 export DF_UPLOAD_KEY_PASSWORD=…
@@ -119,7 +119,7 @@ with `-PdfAllowDebugSigning=true` (or `DF_ALLOW_DEBUG_SIGNING=true`).
 
 fastlane: `cd apps/mobile && bundle install` (needs network; creates
 `Gemfile.lock` — commit it), then `bundle exec fastlane …`. The pipeline was proven with a
-throwaway key kept in `~/.dentaforge-signing/upload-throwaway.jks` (outside
+throwaway key kept in `~/.dentacarve-signing/upload-throwaway.jks` (outside
 the repo) — **do not upload a bundle signed with it**; generate the real one.
 
 ## 4. Build + upload
@@ -145,7 +145,7 @@ cd android && ./gradlew bundleRelease -PversionCode=$(node ../scripts/next-build
 # → android/app/build/outputs/bundle/release/app-release.aab (+ mapping.txt for R8)
 
 # iOS Release build for the simulator
-xcodebuild -workspace ios/DentaForge.xcworkspace -scheme DentaForge -configuration Release \
+xcodebuild -workspace ios/DentaCarve.xcworkspace -scheme DentaCarve -configuration Release \
   -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath ios/build/release-sim CODE_SIGNING_ALLOWED=NO build
 ```
@@ -159,7 +159,7 @@ explorer) for readable crash stacks.
 
 ## 5. App Store Connect → App Privacy (nutrition label)
 
-Answers match `ios/DentaForge/PrivacyInfo.xcprivacy`. "Data used to track
+Answers match `ios/DentaCarve/PrivacyInfo.xcprivacy`. "Data used to track
 you": **No** for everything. No third-party advertising, no ad SDKs, no IDFA,
 so **no App Tracking Transparency prompt** is needed. Usage analytics is
 first-party (`src/lib/analytics.ts` → `POST /v1/events`), **opt-in** (off

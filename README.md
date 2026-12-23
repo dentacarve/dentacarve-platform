@@ -31,14 +31,14 @@ docs/ design/ reports/ research_notes/ tools/   (product material, untouched)
 
 ```bash
 pnpm install                                   # also runs `prisma generate` for apps/api
-createdb dentaforge_dev
-createdb dentaforge_test                        # for integration + e2e tests (setup migrates + seeds it)
+createdb dentacarve_dev
+createdb dentacarve_test                        # for integration + e2e tests (setup migrates + seeds it)
 cp apps/api/.env.example apps/api/.env          # then set YOUR_MAC_USER in DATABASE_URL / TEST_DATABASE_URL
 pnpm db:migrate                                 # prisma migrate dev (applies migrations; never db push)
 pnpm db:seed                                    # catalogue, USD + INR price books, plans, roles, modules, admin, demo clinic…
 ```
 
-Local DB URL used in development: `postgresql://<your-mac-user>@localhost:5432/dentaforge_dev`
+Local DB URL used in development: `postgresql://<your-mac-user>@localhost:5432/dentacarve_dev`
 (Homebrew Postgres, trust auth, no password).
 
 ## Everyday commands
@@ -86,10 +86,10 @@ pnpm dev:api                    # nest start --watch on http://localhost:4000 (P
 
 | Who                                                                                                | Sign in with                                                 | Notes                                                                                                                                                                                                                          |
 | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Demo dentist (owner of "Demo Dental Clinic", India / INR)                                          | `+919876543210` (SMS) or `dr.demo@dentaforge.local` (email)  | One demo case per workflow status (`DEMO-DRAFT`, `DEMO-PREVIEW-READY`, `DEMO-AWAITING-PAYMENT`, …)                                                                                                                             |
-| Pay-per-case dentist (owner of "Pay-per-case Dental Studio", India / INR, **no plan, no credits**) | `+919876500001` (SMS) or `dr.paygo@dentaforge.local` (email) | `PAYGO-PREVIEW-READY` (approve → pay by card/UPI; the Test provider locally), `PAYGO-AWAITING-PAYMENT` (card/UPI), `PAYGO-AWAITING-PAYMENT-BANK` (bank transfer + UTR), `PAYGO-PAYMENT-VERIFICATION` (transfer being verified) |
-| Demo designer (platform)                                                                           | `designer@dentaforge.local`                                  | Assigned to the demo cases                                                                                                                                                                                                     |
-| Super admin                                                                                        | `SEED_ADMIN_EMAIL` (default `admin@dentaforge.local`)        | Config centre, audit log                                                                                                                                                                                                       |
+| Demo dentist (owner of "Demo Dental Clinic", India / INR)                                          | `+919876543210` (SMS) or `dr.demo@dentacarve.local` (email)  | One demo case per workflow status (`DEMO-DRAFT`, `DEMO-PREVIEW-READY`, `DEMO-AWAITING-PAYMENT`, …)                                                                                                                             |
+| Pay-per-case dentist (owner of "Pay-per-case Dental Studio", India / INR, **no plan, no credits**) | `+919876500001` (SMS) or `dr.paygo@dentacarve.local` (email) | `PAYGO-PREVIEW-READY` (approve → pay by card/UPI; the Test provider locally), `PAYGO-AWAITING-PAYMENT` (card/UPI), `PAYGO-AWAITING-PAYMENT-BANK` (bank transfer + UTR), `PAYGO-PAYMENT-VERIFICATION` (transfer being verified) |
+| Demo designer (platform)                                                                           | `designer@dentacarve.local`                                  | Assigned to the demo cases                                                                                                                                                                                                     |
+| Super admin                                                                                        | `SEED_ADMIN_EMAIL` (default `admin@dentacarve.local`)        | Config centre, audit log                                                                                                                                                                                                       |
 
 Get the code: `POST /v1/auth/otp/send {"identifier":"+919876543210","purpose":"LOGIN"}` → the response
 contains `devCode` (and the API log prints it). Then `POST /v1/auth/otp/verify {challengeId, code}`.
@@ -130,7 +130,7 @@ Needs Xcode 26 + CocoaPods for iOS, and JDK 17 + the Android SDK for Android.
 - **Demo mode** (no API): `EXPO_PUBLIC_MOCK=1` / `DF_MOCK=1`, or toggle it in **Account**. Any phone or email works; the code is auto-filled in dev (`246810`). Sample cases include one ready to approve (DF-24817), and new orders move to "preview ready" after about 40 seconds.
 - **Push:** a no-op until Firebase config files exist — see `apps/mobile/docs/PUSH.md`.
 - **Screenshots** (iOS simulator, real API): `apps/mobile/docs/screens/` (login, OTP, cases, case detail, 3D preview, alerts, account, new order).
-- **Real API demo login:** `+91 98765 43210` or `dr.demo@dentaforge.local`; in dev the API returns the code and the app fills it in. `DEMO-PREVIEW-READY` opens a real STL in the 3D viewer.
+- **Real API demo login:** `+91 98765 43210` or `dr.demo@dentacarve.local`; in dev the API returns the code and the app fills it in. `DEMO-PREVIEW-READY` opens a real STL in the 3D viewer.
 - **Slow CocoaPods downloads:** if `pod install` stalls on Maven Central, reuse cached tarballs: `RCT_USE_LOCAL_RN_DEP=<reactnative-dependencies-*.tar.gz> HERMES_ENGINE_TARBALL_PATH=<hermes-ios-*.tar.gz> RCT_USE_PREBUILT_RNCORE=0 pod install` (React Native core is then built from source).
 - **Releases:** fastlane lanes in `apps/mobile/fastlane/Fastfile` (`ios beta|release`, `android beta|release`). Credentials come from environment variables and are never stored in the repo.
 

@@ -1,8 +1,8 @@
 /**
  * Integration test against a real Postgres (TEST_DATABASE_URL). Skipped when
  * not set. Setup once:
- *   createdb dentaforge_test
- *   DATABASE_URL=postgresql://$USER@localhost:5432/dentaforge_test pnpm --filter @dd/api exec prisma migrate deploy
+ *   createdb dentacarve_test
+ *   DATABASE_URL=postgresql://$USER@localhost:5432/dentacarve_test pnpm --filter @dd/api exec prisma migrate deploy
  */
 import { PrismaClient } from '@prisma/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

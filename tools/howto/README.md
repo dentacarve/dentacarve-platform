@@ -15,7 +15,7 @@ Change the text there, then re-record the video so they stay the same.
 - API on :4000 and the website on :3000, with the dev database (seeded demo accounts).
 - For phone videos: Metro on :8081 and the iOS Simulator "DF iPhone 14 Plus" with
   the dev app, signed in as the demo dentist. The dev-only link
-  `dentaforge://dev/howto?locale=xx` switches the app language and hides developer
+  `dentacarve://dev/howto?locale=xx` switches the app language and hides developer
   warnings (`apps/mobile/src/lib/devHowto.ts`; it does nothing in store builds).
 - macOS voices: Samantha (en), Majed (ar), Thomas (fr), Milena (ru). Better
   "Premium" voices can be added in System Settings → Accessibility → Spoken
