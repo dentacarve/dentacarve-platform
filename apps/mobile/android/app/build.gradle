@@ -2,9 +2,8 @@ apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
-// FCM config (the earlier app pattern), made optional: DentaCarve has no
-// Firebase project yet. Drop google-services.json into android/app/ and the
-// plugin applies automatically; without it push is a no-op in JS.
+// FCM config, optional: without google-services.json (gitignored) in android/app/
+// the plugin is not applied and push is a no-op in JS. See docs/PUSH.md.
 if (file("google-services.json").exists()) {
     apply plugin: "com.google.gms.google-services"
 }

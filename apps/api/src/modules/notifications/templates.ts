@@ -196,7 +196,7 @@ export const NOTIFICATION_TEMPLATES: TemplateDef[] = [
     description: 'Final files can be downloaded',
     variables: ['caseRef'],
     title: 'Files ready to download',
-    body: 'Payment done — the final printable files for case {caseRef} are ready to download.',
+    body: 'The final files for case {caseRef} are ready to download.',
     channels: ['IN_APP', 'PUSH', 'EMAIL'],
   },
   {

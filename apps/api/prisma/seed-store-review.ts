@@ -238,6 +238,11 @@ async function main() {
         },
       })
     ).id;
+  // The address has no mailbox: alerts go to the phone and the app, never by email.
+  await prisma.user.update({
+    where: { id: ownerId },
+    data: { notificationPrefs: { email: false } },
+  });
   const role = await prisma.role.findFirstOrThrow({ where: { code: 'ORG_OWNER' } });
   const org =
     (await prisma.organization.findFirst({
