@@ -1,0 +1,63 @@
+name: Database
+
+# Bring one environment's database up to date:
+#   1. `prisma migrate deploy` — apply new migrations (never `db push`)
+#   2. seed in sync mode       — add new settings, permissions and list items only.
+#      Prices, plans, turnaround times and permissions edited in Admin are never
+#      overwritten (SEED_SYNC in apps/api/prisma/seed.ts).
+#
+# deploy.yml calls this when apps/api/prisma or the seed data changed. Running it
+# by hand is a recovery tool, not part of a normal release.
+#
+# Secret, per GitHub Environment: DATABASE_URL_DIRECT (the direct, not pooled, URL).
+
+on:
+  workflow_call:
+    inputs:
+      environment: { required: true, type: string }
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Which database'
+        type: choice
+        options: [development, production]
+        default: development
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Migrate + add new settings (${{ inputs.environment }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.environment }}
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
+    steps:
+      - name: Guard — each database from its own branch
+        env:
+          WANT: ${{ inputs.environment == 'production' && 'main' || 'development' }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/$WANT" ]; then
+            echo "::error::This database is only updated from '$WANT', not '$GITHUB_REF_NAME'."
+            exit 1
+          fi
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::DATABASE_URL_DIRECT is not set for this environment (scripts/setup-github.sh)."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-workspace
+      - name: Apply migrations
+        working-directory: apps/api
+        run: pnpm exec prisma migrate deploy
+      - name: Add new settings
+        working-directory: apps/api
+        env:
+          SEED_SYNC: 'true'
+        run: pnpm exec prisma db seed

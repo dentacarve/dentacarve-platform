@@ -30,6 +30,7 @@ import {
 import type { Response } from 'express';
 import { z } from 'zod';
 import {
+  AllowReleaseToken,
   ApiAuth,
   type AuthContext,
   CurrentAuth,
@@ -116,6 +117,7 @@ export class OtaAdminController {
   constructor(private readonly ota: OtaService) {}
 
   @Get('app-versions')
+  @AllowReleaseToken()
   @ApiOperation({ summary: 'Native version gates per platform/channel' })
   @RequirePermission(OTA_VIEW, 'platform')
   @ApiZodResponse(z.array(AppVersionGateDtoSchema))
@@ -124,6 +126,7 @@ export class OtaAdminController {
   }
 
   @Put('app-versions/:platform')
+  @AllowReleaseToken()
   @RequirePermission(OTA_EDIT, 'platform')
   @ApiOperation({
     summary:
@@ -152,6 +155,7 @@ export class OtaAdminController {
   }
 
   @Post('ota/assets/presign')
+  @AllowReleaseToken()
   @HttpCode(200)
   @RequirePermission(OTA_EDIT, 'platform')
   @ApiOperation({
@@ -166,6 +170,7 @@ export class OtaAdminController {
   }
 
   @Post('ota/releases')
+  @AllowReleaseToken()
   @RequirePermission(OTA_EDIT, 'platform')
   @ApiOperation({
     summary:

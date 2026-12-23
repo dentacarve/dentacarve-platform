@@ -1,6 +1,7 @@
 name: CI
 
-# Every push / PR to main + development:
+# The checks behind every release. deploy.yml calls this on each push to main or
+# development and ships nothing unless it passes; it also runs on every PR:
 #   typecheck  — `pnpm typecheck` (turbo: TS packages + python compileall)
 #   lint       — `pnpm lint`
 #   test       — `pnpm test` against a throwaway Postgres 17 (API vitest
@@ -14,8 +15,7 @@ name: CI
 # No repository secrets are needed: every value below is a CI-only placeholder.
 
 on:
-  push:
-    branches: [main, development]
+  workflow_call: {}
   pull_request:
     branches: [main, development]
   workflow_dispatch: {}

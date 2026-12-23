@@ -7,6 +7,7 @@ import { type Harness, type Session, startApp, TEST_DB } from './harness';
 import { clinic, staff } from './helpers';
 
 const suite = TEST_DB ? describe : describe.skip;
+const RELEASE_TOKEN = 'e2e-release-token-0123456789abcdef0123';
 const token = (tag: string) => `e2e-${tag}-${Date.now()}-${'x'.repeat(20)}`;
 
 suite('push + OTA admin (e2e)', () => {
@@ -17,7 +18,7 @@ suite('push + OTA admin (e2e)', () => {
   const ownerToken = token('owner');
 
   beforeAll(async () => {
-    h = await startApp();
+    h = await startApp({ RELEASE_TOKEN });
     admin = await staff(h, 'SUPER_ADMIN');
     ({ owner, orgId } = await clinic(h, 'Push Clinic'));
     await h.http
@@ -72,11 +73,7 @@ suite('push + OTA admin (e2e)', () => {
     const c = r.body.campaign;
     expect(c).toMatchObject({ status: 'SENT', attempted: 1, succeeded: 1, failed: 0 });
     for (let i = 0; i < 2; i++)
-      await h.http
-        .post('/v1/me/push-opens')
-        .set(owner.auth)
-        .send({ campaignId: c.id })
-        .expect(204);
+      await h.http.post('/v1/me/push-opens').set(owner.auth).send({ campaignId: c.id }).expect(204);
     const list = await h.http.get('/v1/admin/push/campaigns').set(admin.auth).expect(200);
     const row = list.body.find((x: { id: string }) => x.id === c.id);
     expect(row).toMatchObject({ opened: 1, audienceLabel: 'Org: Push Clinic', link: '/app/new' });
@@ -154,6 +151,54 @@ suite('push + OTA admin (e2e)', () => {
     expect(page.body.items[0].tokenPreview).toMatch(/…/);
     await h.http.delete(`/v1/admin/push/devices/${mine.id}`).set(admin.auth).expect(204);
     expect(await h.prisma.pushDevice.findUnique({ where: { token: ownerToken } })).toBeNull();
+  });
+
+  it('release token: only the four pipeline calls, nothing else', async () => {
+    const ci = { Authorization: `Bearer ${RELEASE_TOKEN}` };
+    await h.http.get('/v1/admin/app-versions').set(ci).expect(200);
+    await h.http
+      .post('/v1/admin/ota/assets/presign')
+      .set(ci)
+      .send({
+        files: [
+          { sha256Hex: 'a'.repeat(64), contentType: 'application/javascript', fileExtension: 'js' },
+        ],
+      })
+      .expect(200);
+    const r = await h.http
+      .post('/v1/admin/ota/releases')
+      .set(ci)
+      .send({ runtimeVersion: `ci-${Date.now()}`, platform: 'ios', kind: 'ROLLBACK' })
+      .expect(201);
+    const row = await h.prisma.otaRelease.findUniqueOrThrow({ where: { id: r.body.id } });
+    expect(row.createdById).toBe('release-pipeline');
+    const channel = 'development';
+    await h.http
+      .put('/v1/admin/app-versions/ios')
+      .set(ci)
+      .send({
+        channel,
+        latestBuild: 5,
+        latestVersionName: '1.0.0',
+        latestIsLive: true,
+        minSupportedBuild: 0,
+        storeUrl: null,
+        message: null,
+      })
+      .expect(200);
+    // Rolling out, rolling back and every other admin or user route still need a person.
+    await h.http
+      .post(`/v1/admin/ota/releases/${r.body.id}/rollout`)
+      .set(ci)
+      .send({ rolloutPercent: 100 })
+      .expect(401);
+    await h.http.get('/v1/admin/ota/releases').set(ci).expect(401);
+    await h.http.get('/v1/me').set(ci).expect(401);
+    await h.http
+      .get('/v1/admin/app-versions')
+      .set({ Authorization: `Bearer ${RELEASE_TOKEN}x` })
+      .expect(401);
+    await h.http.get('/v1/admin/app-versions').set(owner.auth).expect(403);
   });
 
   it('OTA: archive a draft once', async () => {

@@ -4,11 +4,17 @@
  * re-checked on every request, so revoking a session or suspending a user
  * takes effect immediately (FR-011).
  */
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { type CanActivate, type ExecutionContext, Inject, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { APP_CONFIG, type AppConfig } from '../../config/config.module';
 import { AppError } from '../../common/app-error';
-import { type AuthedRequest, IS_PUBLIC } from '../../common/auth.decorators';
+import {
+  type AuthedRequest,
+  IS_PUBLIC,
+  RELEASE_ACTOR,
+  RELEASE_TOKEN_ALLOWED,
+} from '../../common/auth.decorators';
 import { verifyJwt } from '../../common/crypto';
 import { currentContext } from '../../common/request-context';
 import { PRISMA, type Db } from '../../db/prisma.module';
@@ -81,6 +87,14 @@ export async function resolveBearer(
   };
 }
 
+/** Constant-time check of the release pipeline's token (hashed first: lengths never leak). */
+export function isReleaseToken(expected: string | undefined, header: string | undefined): boolean {
+  const m = /^Bearer\s+(\S+)$/i.exec(header ?? '');
+  if (!expected || !m) return false;
+  const h = (v: string) => createHash('sha256').update(v).digest();
+  return timingSafeEqual(h(m[1]!), h(expected));
+}
+
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(
@@ -97,6 +111,15 @@ export class AuthGuard implements CanActivate {
     if (isPublic) return true;
 
     const req = ctx.switchToHttp().getRequest<AuthedRequest>();
+    const allowsRelease = this.reflector.getAllAndOverride<boolean>(RELEASE_TOKEN_ALLOWED, [
+      ctx.getHandler(),
+      ctx.getClass(),
+    ]);
+    if (allowsRelease && isReleaseToken(this.config.RELEASE_TOKEN, req.header('authorization'))) {
+      req.auth = { userId: RELEASE_ACTOR, sessionId: RELEASE_ACTOR, platform: 'ci' };
+      req.viaReleaseToken = true;
+      return true;
+    }
     const r = await resolveBearer(this.prisma, this.config, req.header('authorization'));
     if (!r.ok) throw new AppError(r.code, r.message);
     const session = r.session;

@@ -10,12 +10,13 @@ name: Post native release
 #      [skip ci], so OTA resumes for the shipped runtime.
 #   2. Update the API's version gate (PUT /v1/admin/app-versions/:platform) so
 #      the version check reports the new build as latest. It keeps the
-#      existing minSupportedBuild and sets latestIsLive=false — forcing an
-#      update / marking the build live stays a deliberate admin action.
-#      Skipped with a warning when DD_API_URL / DD_ADMIN_TOKEN are unset.
+#      existing minSupportedBuild: forcing an update stays a deliberate admin
+#      action. A store build is recorded as not live yet (review takes hours to
+#      days; mark it live in Admin → App releases); a test build is live at once.
+#      Skipped with a warning when DD_RELEASE_TOKEN is unset.
 #
 # Secrets (GitHub Environment named after the channel: development / production):
-#   DD_API_URL, DD_ADMIN_TOKEN  — as in ota-publish.yml
+#   DD_RELEASE_TOKEN  — as in ota-publish.yml
 # Variables (optional, repo or environment):
 #   IOS_STORE_URL, ANDROID_STORE_URL — store links shown by the force-update screen
 #
@@ -61,6 +62,14 @@ jobs:
     timeout-minutes: 15
     environment: ${{ inputs.channel }}
     steps:
+      - name: Guard — each channel from its own branch
+        env:
+          WANT: ${{ inputs.channel == 'production' && 'main' || 'development' }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/$WANT" ]; then
+            echo "::error::Builds for this channel are recorded on '$WANT', not '$GITHUB_REF_NAME'."
+            exit 1
+          fi
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-workspace
 
@@ -105,12 +114,12 @@ jobs:
           BUILD: ${{ inputs.build }}
           VERSION_NAME: ${{ inputs.versionName }}
           STORE_URL: ${{ inputs.platform == 'ios' && vars.IOS_STORE_URL || vars.ANDROID_STORE_URL }}
-          DD_API_URL: ${{ secrets.DD_API_URL }}
-          DD_ADMIN_TOKEN: ${{ secrets.DD_ADMIN_TOKEN }}
+          DD_API_URL: ${{ inputs.channel == 'production' && 'https://api.dentacarve.com' || 'https://api-staging.dentacarve.com' }}
+          DD_RELEASE_TOKEN: ${{ secrets.DD_RELEASE_TOKEN }}
         run: |
           set -euo pipefail
-          if [ -z "${DD_API_URL:-}" ] || [ -z "${DD_ADMIN_TOKEN:-}" ]; then
-            echo "::warning::DD_API_URL / DD_ADMIN_TOKEN not set for '$CHANNEL' — version gate not updated. Set it in the admin OTA screen."
+          if [ -z "${DD_RELEASE_TOKEN:-}" ]; then
+            echo "::warning::DD_RELEASE_TOKEN is not set for '$CHANNEL' — version gate not updated. Set it in the admin OTA screen."
             exit 0
           fi
           node .github/scripts/set-version-gate.mjs

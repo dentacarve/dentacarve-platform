@@ -6,6 +6,11 @@
  * reference lists, and the first super admin.
  *
  * Run: pnpm --filter @dd/api db:seed
+ *
+ * SEED_SYNC=true (what the release pipeline runs on staging and production):
+ * only ADD rows that do not exist yet. Plans, prices, tiers, case types, lists
+ * and role permissions an admin has changed are left exactly as they are, and
+ * neither the admin user nor demo data is touched.
  */
 import { Prisma, PrismaClient } from '@prisma/client';
 import {
@@ -38,6 +43,11 @@ import { resetDemo, seedDemo } from './seed-demo';
 
 const prisma = new PrismaClient();
 const json = (v: unknown) => v as Prisma.InputJsonValue;
+const SYNC = process.env.SEED_SYNC === 'true';
+/** Upsert `update` payload: nothing in sync mode, so admin edits survive. */
+const refresh = <T extends object>(data: T): T | Record<string, never> => (SYNC ? {} : data);
+/** Permissions created by this run: the only ones sync mode grants to roles that already exist. */
+const newPermissions = new Set<string>();
 
 async function seedModulesAndPermissions(): Promise<void> {
   for (const m of MODULE_SEEDS) {
@@ -62,6 +72,8 @@ async function seedModulesAndPermissions(): Promise<void> {
       },
     });
     for (const p of m.permissions) {
+      if (!(await prisma.permission.findUnique({ where: { code: p.code }, select: { id: true } })))
+        newPermissions.add(p.code);
       await prisma.permission.upsert({
         where: { code: p.code },
         update: { description: p.description, moduleCode: m.code },
@@ -76,15 +88,18 @@ async function seedRoles(): Promise<Map<string, string>> {
   const byCode = new Map(allPerms.map((p) => [p.code, p.id]));
   const roleIds = new Map<string, string>();
   for (const r of ROLE_SEEDS) {
+    const existed = Boolean(
+      await prisma.role.findUnique({ where: { code: r.code }, select: { id: true } }),
+    );
     const role = await prisma.role.upsert({
       where: { code: r.code },
-      update: {
+      update: refresh({
         name: r.name,
         description: r.description,
         scope: r.scope,
         isSystem: true,
         limits: r.limits ? json(r.limits) : undefined,
-      },
+      }),
       create: {
         code: r.code,
         name: r.name,
@@ -99,8 +114,10 @@ async function seedRoles(): Promise<Map<string, string>> {
     const missing = codes.filter((c) => !byCode.has(c));
     if (missing.length)
       throw new Error(`Role ${r.code} references unknown permissions: ${missing.join(', ')}`);
+    // Sync mode must not hand back a permission an admin took away from this role.
+    const grant = SYNC && existed ? codes.filter((c) => newPermissions.has(c)) : codes;
     await prisma.rolePermission.createMany({
-      data: codes.map((c) => ({ roleId: role.id, permissionId: byCode.get(c)! })),
+      data: grant.map((c) => ({ roleId: role.id, permissionId: byCode.get(c)! })),
       skipDuplicates: true,
     });
   }
@@ -115,7 +132,7 @@ async function seedReferenceLists(): Promise<void> {
       i += 10;
       await prisma.referenceListItem.upsert({
         where: { listCode_code: { listCode, code: item.code } },
-        update: { label: item.label, translations: tr(`${listCode}.${item.code}`) },
+        update: refresh({ label: item.label, translations: tr(`${listCode}.${item.code}`) }),
         create: {
           listCode,
           code: item.code,
@@ -144,7 +161,7 @@ async function seedCatalogue(): Promise<void> {
     };
     await prisma.turnaroundTier.upsert({
       where: { code: t.code },
-      update: data,
+      update: refresh(data),
       create: { code: t.code, ...data },
     });
   }
@@ -168,7 +185,7 @@ async function seedCatalogue(): Promise<void> {
     };
     const row = await prisma.caseType.upsert({
       where: { code: c.code },
-      update: data,
+      update: refresh(data),
       create: { code: c.code, ...data, qcChecklist: json(defaultQcChecklist(c.category)) },
     });
     if (row.qcChecklist === null)
@@ -306,7 +323,7 @@ async function seedPlans(): Promise<void> {
     };
     await prisma.plan.upsert({
       where: { code_version: { code: p.code, version: 1 } },
-      update: data,
+      update: refresh(data),
       create: { code: p.code, version: 1, ...data },
     });
   }
@@ -345,6 +362,11 @@ async function seedPlans(): Promise<void> {
 
 async function seedWorkflow(): Promise<void> {
   const wf = WorkflowDefinitionSchema.parse(DEFAULT_WORKFLOW);
+  const known = await prisma.workflowDefinition.findUnique({
+    where: { code_version: { code: wf.code, version: wf.version } },
+    select: { id: true },
+  });
+  if (SYNC && known) return; // an admin may have switched to another version
   await prisma.workflowDefinition.upsert({
     where: { code_version: { code: wf.code, version: wf.version } },
     update: {},
@@ -454,8 +476,9 @@ async function main(): Promise<void> {
   await seedSettings();
   await seedRxForms();
   await seedAlertRules();
-  await seedAdmin(roleIds);
-  const skipDemo = process.env.NODE_ENV === 'production' || process.env.SEED_DEMO === 'false';
+  if (!SYNC) await seedAdmin(roleIds);
+  const skipDemo =
+    SYNC || process.env.NODE_ENV === 'production' || process.env.SEED_DEMO === 'false';
   // SEED_DEMO_RESET=true: delete the demo clinics' cases/orders/payments/invoices/inbox, then re-seed them.
   const reset =
     !skipDemo && process.env.SEED_DEMO_RESET === 'true' ? await resetDemo(prisma) : undefined;
