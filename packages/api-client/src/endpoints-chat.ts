@@ -20,6 +20,9 @@ import {
   ChatThreadSchema,
   type ChatUnread,
   ChatUnreadSchema,
+  type ReportChatMessageRequest,
+  type ReportChatMessageResponse,
+  ReportChatMessageResponseSchema,
   type SendChatMessageRequest,
   type SendChatMessageResponse,
   SendChatMessageResponseSchema,
@@ -42,6 +45,12 @@ export function createChatEndpoints(http: HttpClient) {
           body,
           schema: SendChatMessageResponseSchema,
         }),
+      report: (caseId: string, messageId: string, body: ReportChatMessageRequest) =>
+        http.request<ReportChatMessageResponse>(
+          'POST',
+          `/v1/cases/${enc(caseId)}/chat/messages/${enc(messageId)}/report`,
+          { body, schema: ReportChatMessageResponseSchema },
+        ),
       markRead: (caseId: string) =>
         http.request<{ lastReadAt: string }>('POST', `/v1/cases/${enc(caseId)}/chat/read`, {
           schema: z.object({ lastReadAt: z.string() }),

@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { StyleSheet } from 'react-native';
-import { type AdminChatMessage, CHAT_REASON_LABELS } from '@dd/shared';
+import { type AdminChatMessage, CHAT_REASON_LABELS, CHAT_REPORT_LABELS } from '@dd/shared';
 import { Button, Card, Chip, Text } from '../../../components/ui';
 import { color, spacing, tones } from '../../../theme';
 import { dateTime, titleCase } from '../../format';
@@ -19,7 +19,10 @@ export const Message = memo(function Message({
   busy: boolean;
   onReview: (id: string) => void;
 }) {
-  const tone = m.moderation === 'BREACH' ? 'danger' : m.moderation === 'WARN' ? 'warning' : null;
+  const flag = m.moderation === 'BREACH' ? 'danger' : m.moderation === 'WARN' ? 'warning' : null;
+  const reports = m.reports ?? [];
+  const openReport = reports.some((r) => !r.reviewedAt);
+  const tone = openReport ? 'danger' : flag;
   const typed = m.originalBody ?? m.body;
   const muted = tone ? color.ink : color.inkMuted;
   return (
@@ -36,9 +39,9 @@ export const Message = memo(function Message({
       <Text variant="caption" color={muted}>
         {dateTime(m.createdAt)}
       </Text>
-      {tone || m.hiddenAt || m.kind !== 'TEXT' ? (
+      {flag || m.hiddenAt || m.kind !== 'TEXT' ? (
         <ChipRow>
-          {tone ? <Chip label={m.moderation} tone={tone} bordered /> : null}
+          {flag ? <Chip label={m.moderation} tone={flag} bordered /> : null}
           {m.hiddenAt ? <Chip label="Hidden from recipient" /> : null}
           {m.kind !== 'TEXT' ? <Chip label={titleCase(m.kind)} /> : null}
         </ChipRow>
@@ -56,6 +59,18 @@ export const Message = memo(function Message({
       {m.attachments.map((a) => (
         <Attachment key={a.fileId} a={a} />
       ))}
+      {reports.map((r) => (
+        <Text key={r.id} variant="caption" color={muted} selectable>
+          <Text variant="caption" weight="700" color={color.danger}>
+            {`Reported: ${CHAT_REPORT_LABELS[r.reason]}`}
+          </Text>
+          {`\n${r.reporterName ?? 'Unknown'} · ${dateTime(r.createdAt)}`}
+          {r.note ? `\n“${r.note}”` : ''}
+          {r.reviewedAt
+            ? `\nReviewed ${dateTime(r.reviewedAt)}${r.reviewedByName ? ` by ${r.reviewedByName}` : ''}`
+            : ''}
+        </Text>
+      ))}
       {m.moderationReasons.length || m.aiVerdict ? (
         <ChipRow>
           {m.moderationReasons.map((r) => (
@@ -71,12 +86,12 @@ export const Message = memo(function Message({
           {`AI reasons: ${m.aiVerdict.reasons.join(', ')}`}
         </Text>
       ) : null}
-      {tone && m.reviewedAt ? (
+      {flag && m.reviewedAt ? (
         <Text variant="caption" color={muted}>
           {`Reviewed ${dateTime(m.reviewedAt)}${m.reviewedByName ? ` by ${m.reviewedByName}` : ''}`}
         </Text>
       ) : null}
-      {tone && !m.reviewedAt ? (
+      {(flag && !m.reviewedAt) || openReport ? (
         <Button
           label="Mark reviewed"
           size="md"

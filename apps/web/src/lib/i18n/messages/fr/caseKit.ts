@@ -101,7 +101,8 @@ export const caseKit: Messages['caseKit'] = {
     designTime: '≈ {minutes} min de conception',
     blocked:
       'Ces empreintes ne peuvent pas encore être envoyées. Refaites l’empreinte ou importez de meilleurs fichiers — les problèmes sont listés ci-dessous.',
-    staffWarn: 'Le dentiste a été prévenu pour ces scans et les a envoyés quand même. Si vous ne pouvez pas concevoir à partir d’eux, demandez un nouveau scan.',
+    staffWarn:
+      'Le dentiste a été prévenu pour ces scans et les a envoyés quand même. Si vous ne pouvez pas concevoir à partir d’eux, demandez un nouveau scan.',
     blockWarn:
       'Vous pouvez tout de même envoyer, mais nos prothésistes CFAO pourront demander une nouvelle empreinte, ce qui retardera votre cas.',
     title: 'Contrôle des empreintes',
@@ -193,6 +194,18 @@ export const caseKit: Messages['caseKit'] = {
     send: 'Envoyer',
     sendAnyway: 'Envoyer quand même',
     closed: 'Ce cas est clôturé ; le chat est en lecture seule.',
+    report: 'Signaler',
+    reported: 'Signalé',
+    reportTitle: 'Signaler ce message',
+    reportBody: 'L’équipe DentaCarve l’examinera. L’autre personne ne saura pas qui l’a signalé.',
+    reportAbusive: 'Grossier ou insultant',
+    reportSpam: 'Spam ou publicité',
+    reportPrivacy: 'Divulgue des informations privées',
+    reportOther: 'Autre raison',
+    reportNote: 'Quelque chose à ajouter ? (facultatif)',
+    reportSend: 'Envoyer le signalement',
+    reportCancel: 'Annuler',
+    reportDone: 'Merci. L’équipe DentaCarve va examiner ce message.',
   },
   viewer: {
     couldNotLoad: 'Chargement impossible',

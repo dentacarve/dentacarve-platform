@@ -18,6 +18,7 @@ import { ago } from '@/lib/format';
 const FILTERS: { value: AdminChatFilter; label: string }[] = [
   { value: 'BREACH', label: 'Breach (red)' },
   { value: 'WARN', label: 'Warnings' },
+  { value: 'REPORTED', label: 'Reported' },
   { value: 'UNREVIEWED', label: 'Unreviewed' },
   { value: 'ALL', label: 'All' },
 ];
@@ -36,7 +37,7 @@ export function ChatsView() {
       <Card>
         <CardHeader
           title="Designer ↔ doctor chats"
-          description="Every chat is kept. RED = contact details or an off-platform offer that nobody has reviewed yet."
+          description="Every chat is kept. RED = a reported message, contact details or an off-platform offer that nobody has reviewed yet."
           actions={
             <div className="flex flex-wrap items-center gap-2">
               <Input
@@ -99,10 +100,13 @@ export function ChatsView() {
                         ) : null}
                         {t.breaches ? <Badge tone="danger">{t.breaches} breach</Badge> : null}
                         {t.warnings ? <Badge tone="warning">{t.warnings} warn</Badge> : null}
+                        {t.reports ? <Badge tone="danger">{t.reports} reported</Badge> : null}
                         {t.unreviewed ? (
                           <Badge tone="outline">{t.unreviewed} to review</Badge>
                         ) : null}
-                        {!t.breaches && !t.warnings ? <Badge tone="success">Clean</Badge> : null}
+                        {!t.breaches && !t.warnings && !t.reports ? (
+                          <Badge tone="success">Clean</Badge>
+                        ) : null}
                       </div>
                     </Td>
                     <Td className="text-ink-muted">{ago(t.lastMessageAt)}</Td>

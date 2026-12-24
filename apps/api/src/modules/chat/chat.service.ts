@@ -20,12 +20,16 @@ import {
   type ChatAuthorRole,
   type ChatThread,
   type ChatUnread,
+  type ReportChatMessageRequest,
+  type ReportChatMessageResponse,
   type SendChatMessageRequest,
   type SendChatMessageResponse,
   CHAT_REASON_LABELS,
+  CHAT_REPORT_LABELS,
   chatWarningText,
   moderateChatMessage,
   REVIEW_ATTACHMENT_SLOT,
+  ReportChatMessageRequestSchema,
   SendChatMessageRequestSchema,
 } from '@dd/shared';
 import { AppError } from '../../common/app-error';
@@ -167,6 +171,7 @@ export class ChatService {
         attachments: true,
         designVersionId: true,
         createdAt: true,
+        reports: { where: { reporterId: userId }, select: { id: true } },
       },
     });
     const visible = rows.filter((m) => canSee(m, viewer, userId));
@@ -186,7 +191,11 @@ export class ChatService {
       messages: visible
         .filter((m) => !since || m.createdAt > since)
         .map((m) =>
-          toDto(m, { userId, authorRole: doctors.has(m.authorId) ? 'DOCTOR' : 'DESIGN_TEAM' }),
+          toDto(m, {
+            userId,
+            authorRole: doctors.has(m.authorId) ? 'DOCTOR' : 'DESIGN_TEAM',
+            reported: m.reports.length > 0,
+          }),
         ),
       unread: unreadCount(visible, { userId, viewer, lastReadAt }),
       lastReadAt: lastRead,
@@ -417,16 +426,8 @@ export class ChatService {
       });
     const mod = await this.settings.get('chat.moderation');
     if (!mod.notifyAdminsOnBreach) return;
-    const admins = await this.prisma.membership.findMany({
-      where: {
-        status: 'ACTIVE',
-        organization: { isInternal: true },
-        role: { permissions: { some: { permission: { code: 'chat.moderate' } } } },
-      },
-      select: { userId: true },
-    });
     await this.notifications.notifyUsers(
-      admins.map((a) => a.userId).filter((id) => id !== authorId),
+      await this.moderatorIds(authorId),
       'CHAT_BREACH',
       {
         caseRef: c.reference,
@@ -437,6 +438,67 @@ export class ChatService {
       },
       { caseId: c.id, data: { messageId, source, link: `/admin/chats/${c.id}` } },
     );
+  }
+
+  /** Staff who can review chats (everyone with chat.moderate), except the person involved. */
+  private async moderatorIds(exceptUserId: string): Promise<string[]> {
+    const admins = await this.prisma.membership.findMany({
+      where: {
+        status: 'ACTIVE',
+        organization: { isInternal: true },
+        role: { permissions: { some: { permission: { code: 'chat.moderate' } } } },
+      },
+      select: { userId: true },
+    });
+    return [...new Set(admins.map((a) => a.userId))].filter((id) => id !== exceptUserId);
+  }
+
+  // ── report ─────────────────────────────────────────────────────────────
+
+  /** "Report message": kept for the admin review, moderators alerted. A repeat report changes nothing. */
+  async report(
+    caseId: string,
+    messageId: string,
+    userId: string,
+    access: AccessContext,
+    input: ReportChatMessageRequest,
+  ): Promise<ReportChatMessageResponse> {
+    const body = ReportChatMessageRequestSchema.parse(input);
+    const c = await this.loadCase(caseId);
+    const viewer = this.viewer(c, userId, access);
+    const m = await this.prisma.comment.findFirst({
+      where: { ...threadWhere(caseId), id: messageId },
+      select: { id: true, authorId: true, hiddenAt: true, kind: true },
+    });
+    // A hidden message must look the same as a missing one to the other side.
+    if (!m || !canSee(m, viewer, userId)) throw new AppError('NOT_FOUND', 'Message not found');
+    if (m.authorId === userId || m.kind === 'SYSTEM')
+      throw new AppError('PRECONDITION_FAILED', 'This message cannot be reported');
+    const { count } = await this.prisma.commentReport.createMany({
+      data: [{ commentId: m.id, reporterId: userId, reason: body.reason, note: body.note || null }],
+      skipDuplicates: true,
+    });
+    if (count === 0) return { reported: true };
+    await this.audit.record({
+      action: 'chat.reported',
+      entityType: 'Case',
+      entityId: caseId,
+      actorUserId: userId,
+      onBehalfOfOrgId: c.organizationId,
+      after: { messageId: m.id, reason: body.reason },
+    });
+    await this.notifications.notifyUsers(
+      await this.moderatorIds(userId),
+      'CHAT_REPORT',
+      {
+        caseRef: c.reference,
+        who:
+          viewer === 'customer' ? 'The doctor' : viewer === 'designer' ? 'The designer' : 'Staff',
+        reason: CHAT_REPORT_LABELS[body.reason],
+      },
+      { caseId: c.id, data: { messageId: m.id, link: `/admin/chats/${c.id}` } },
+    );
+    return { reported: true };
   }
 
   /** Push the other side (throttled per case while they have an unread chat notification). */

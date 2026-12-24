@@ -433,8 +433,8 @@ export const articles: HelpArticle[] = [
       },
       {
         id: 'filter',
-        say: 'Pick a “Filter”: “Breach (red)”, “Warnings”, “Unreviewed” or “All”.',
-        more: 'A breach means contact details or an off-platform offer. A warning is something that might be one.',
+        say: 'Pick a “Filter”: “Breach (red)”, “Warnings”, “Reported”, “Unreviewed” or “All”.',
+        more: 'A breach means contact details or an off-platform offer. A warning is something that might be one. Reported means a dentist or designer reported a message.',
       },
       {
         id: 'search',

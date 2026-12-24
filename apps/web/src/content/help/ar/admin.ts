@@ -433,8 +433,8 @@ export const articles: HelpArticle[] = [
       },
       {
         id: 'filter',
-        say: 'اختر «Filter»: «Breach (red)» أو «Warnings» أو «Unreviewed» أو «All».',
-        more: 'المخالفة (Breach) تعني بيانات تواصل أو عرضاً خارج المنصة. والتحذير شيء قد يكون كذلك.',
+        say: 'اختر «Filter»: «Breach (red)» أو «Warnings» أو «Reported» أو «Unreviewed» أو «All».',
+        more: 'المخالفة (Breach) تعني بيانات تواصل أو عرضاً خارج المنصة. والتحذير شيء قد يكون كذلك. و«Reported» تعني أن طبيبًا أو مصممًا أبلغ عن رسالة.',
       },
       {
         id: 'search',

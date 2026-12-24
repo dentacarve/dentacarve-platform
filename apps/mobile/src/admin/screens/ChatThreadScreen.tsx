@@ -87,6 +87,7 @@ export function ChatThreadScreen() {
               <KV label="Messages" value={s.messages} />
               <KV label="Breaches" value={s.breaches} />
               <KV label="Warnings" value={s.warnings} />
+              <KV label="Reported" value={s.reports ?? 0} />
               <KV label="To review" value={s.unreviewed} />
               {canCase ? (
                 <Button

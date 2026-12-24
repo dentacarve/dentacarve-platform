@@ -139,7 +139,7 @@ const LABEL: Record<ChatAuthorRole, string> = {
  */
 export function toDto(
   m: StoredMessage,
-  ctx: { userId: string; authorRole: ChatAuthorRole; label?: string },
+  ctx: { userId: string; authorRole: ChatAuthorRole; label?: string; reported?: boolean },
 ): ChatMessageDto {
   const kind = m.kind === 'VOICE' || m.kind === 'SYSTEM' ? m.kind : 'TEXT';
   const level = (
@@ -159,6 +159,7 @@ export function toDto(
     attachments: readAttachments(m.attachments),
     designVersionId: m.designVersionId,
     createdAt: m.createdAt.toISOString(),
+    ...(ctx.reported ? { reported: true } : {}),
   };
 }
 

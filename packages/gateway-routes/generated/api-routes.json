@@ -698,6 +698,10 @@
     },
     {
       "method": "POST",
+      "path": "/v1/cases/:id/chat/messages/:messageId/report"
+    },
+    {
+      "method": "POST",
       "path": "/v1/cases/:id/chat/read"
     },
     {

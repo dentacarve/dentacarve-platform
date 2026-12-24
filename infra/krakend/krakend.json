@@ -7146,6 +7146,47 @@
       ]
     },
     {
+      "endpoint": "/v1/cases/{p2}/chat/messages/{p5}/report",
+      "method": "POST",
+      "timeout": "30000ms",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "input_query_strings": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 300,
+          "every": "60s",
+          "strategy": "header",
+          "key": "Authorization"
+        }
+      },
+      "backend": [
+        {
+          "host": [
+            "{{ env `ORIGIN_URL` }}"
+          ],
+          "url_pattern": "/v1/cases/{p2}/chat/messages/{p5}/report",
+          "encoding": "no-op",
+          "method": "POST",
+          "extra_config": {
+            "modifier/martian": {
+              "header.Modifier": {
+                "scope": [
+                  "request"
+                ],
+                "name": "X-Gateway-Secret",
+                "value": "{{ env `GATEWAY_SECRET` }}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "endpoint": "/v1/cases/{p2}/chat/read",
       "method": "POST",
       "timeout": "30000ms",

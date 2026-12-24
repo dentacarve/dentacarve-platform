@@ -24,6 +24,9 @@ import {
   type ChatListQuery,
   ChatThreadSchema,
   ChatUnreadSchema,
+  ReportChatMessageRequestSchema,
+  type ReportChatMessageRequest,
+  ReportChatMessageResponseSchema,
   SendChatMessageRequestSchema,
   type SendChatMessageRequest,
   SendChatMessageResponseSchema,
@@ -85,6 +88,23 @@ export class ChatController {
     @Body(new ZodPipe(SendChatMessageRequestSchema)) body: SendChatMessageRequest,
   ) {
     return this.chat.send(id, auth.userId, access, body);
+  }
+
+  @Post('cases/:id/chat/messages/:messageId/report')
+  @HttpCode(200)
+  @RequirePermission(CHAT_PERMS, 'case')
+  @RateLimit({ limit: 10, windowSeconds: 60, by: 'user', bucket: 'chat.report' })
+  @ApiOperation({ summary: "Report the other side's message to the DentaCarve team (once each)" })
+  @ApiZodBody(ReportChatMessageRequestSchema)
+  @ApiZodResponse(ReportChatMessageResponseSchema)
+  report(
+    @CurrentAuth() auth: AuthContext,
+    @CurrentAccess() access: AccessContext,
+    @Param('id') id: string,
+    @Param('messageId') messageId: string,
+    @Body(new ZodPipe(ReportChatMessageRequestSchema)) body: ReportChatMessageRequest,
+  ) {
+    return this.chat.report(id, messageId, auth.userId, access, body);
   }
 
   @Post('cases/:id/chat/read')

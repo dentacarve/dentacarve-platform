@@ -30,4 +30,16 @@ export const chat = {
     'Contact details aren’t allowed in chat. Keep the conversation about the case. This message won’t be delivered.',
   warnHidden:
     'Contact details, links and off-platform offers are hidden. Keep the conversation about the case.',
+  report: 'Report',
+  reported: 'Reported',
+  reportTitle: 'Report this message',
+  reportBody: 'The DentaCarve team will review it. The other person is not told who reported it.',
+  reportAbusive: 'Rude or abusive',
+  reportSpam: 'Spam or advertising',
+  reportPrivacy: 'Shares private details',
+  reportOther: 'Something else',
+  reportNote: 'Anything to add? (optional)',
+  reportSend: 'Send report',
+  reportCancel: 'Cancel',
+  reportDone: 'Thank you. The DentaCarve team will review this message.',
 };

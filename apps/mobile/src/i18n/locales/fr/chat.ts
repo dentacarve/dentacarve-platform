@@ -33,4 +33,16 @@ export const chat: Messages['chat'] = {
     'Les coordonnées ne sont pas autorisées dans la discussion. Restez centré sur le cas. Ce message ne sera pas distribué.',
   warnHidden:
     'Les coordonnées, liens et offres hors plateforme sont masqués. Restez centré sur le cas.',
+  report: 'Signaler',
+  reported: 'Signalé',
+  reportTitle: 'Signaler ce message',
+  reportBody: 'L’équipe DentaCarve l’examinera. L’autre personne ne saura pas qui l’a signalé.',
+  reportAbusive: 'Grossier ou insultant',
+  reportSpam: 'Spam ou publicité',
+  reportPrivacy: 'Divulgue des informations privées',
+  reportOther: 'Autre raison',
+  reportNote: 'Quelque chose à ajouter ? (facultatif)',
+  reportSend: 'Envoyer le signalement',
+  reportCancel: 'Annuler',
+  reportDone: 'Merci. L’équipe DentaCarve va examiner ce message.',
 };
