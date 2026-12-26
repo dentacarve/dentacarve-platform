@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Push guard (installed by `pnpm install`, see "prepare" in package.json).
-#   1. Only `main` and `development` go to GitHub: both deploy, nothing else does.
-#   2. No [skip ci]-style token in the newest commit. GitHub matches it ANYWHERE in
-#      the message, even in a sentence about it, and silently skips every check and
-#      deploy. Only the release robot uses it.
+# Any branch may be pushed. Only `main` and `development` deploy, and GitHub accepts
+# pushes to those two from the owner only (see RELEASING.md); everyone else pushes
+# their own branch and opens a pull request into `development`.
+# Stopped here: a [skip ci]-style token in the newest commit of those two. GitHub matches
+# it ANYWHERE in the message, even in a sentence about it, and silently skips every check
+# and deploy.
 # stdin: <local ref> <local sha> <remote ref> <remote sha>
 zero=0000000000000000000000000000000000000000
 blocked=0
@@ -17,10 +19,6 @@ while read -r _ local_sha remote_ref _; do
         echo "✗ push stopped: the newest commit message contains a skip-ci token, so nothing would be checked or deployed. Reword it: git commit --amend" >&2
         blocked=1
       fi
-      ;;
-    refs/heads/*)
-      echo "✗ push stopped: only 'main' and 'development' go to GitHub, not '${remote_ref#refs/heads/}'." >&2
-      blocked=1
       ;;
   esac
 done

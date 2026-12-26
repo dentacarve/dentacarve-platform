@@ -80,17 +80,21 @@ released → completed.
 
 ## Working on it
 
-1. `git checkout development && git pull --rebase` before you start. More than one person pushes here, so pull again
-   right before pushing. Never force-push.
+Only the owner (GitHub account `dentacarve`) can push or merge into `main` and `development`; GitHub refuses anyone
+else. Everyone else works on their own branch, which is reviewed before it is merged.
+
+1. Start from the newest code: `git checkout development && git pull`, then `git checkout -b yourname/what-it-is`.
 2. Make the change with tests beside it. Next.js 16 differs from older versions: read `apps/web/AGENTS.md` first.
 3. Check: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`. Run API tests as `CI=true pnpm --filter @dd/api test`.
    Added or changed an API route? Run `pnpm --filter @dd/api gateway:routes` and commit the result.
 4. Try it in the real app or website, not only in tests.
-5. Push to `development`. That deploys **staging** by itself. Look at GitHub → Actions, then try it on staging.
-6. Going live is `pnpm promote "what is in it"`, which merges into `main`. **It changes the live site and sends the
-   update to real phones, so do it only when the founder says yes.** Never push to `main` directly.
+5. Push your branch and open a pull request into `development`: what changed, why, what was tested, what was not.
+   The checks run by themselves. Fix review comments on the same branch.
+6. The owner merges it. That deploys **staging** by itself; try it there.
+7. Going live is `pnpm promote "what is in it"`, owner only. **It changes the live site and sends the update to real
+   phones, so it happens only when the founder says yes.**
 
-Only `main` and `development` are pushed; a push guard blocks other branch names.
+If a push is refused, never look for a way around it: push your own branch instead.
 
 Ask a person before you: go live, submit to a store, raise an app update to more phones, change live data, send
 messages or posts to real people, spend money, or delete something you did not create.

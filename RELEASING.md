@@ -1,13 +1,35 @@
 # Releasing DentaCarve
 
-Two branches, two environments. Pushing is deploying.
+Two shared branches, two environments. A push to either one deploys.
+
+**Only the owner (the `dentacarve` account) can push or merge into `main` and `development`.** GitHub enforces it.
+Everyone else works on their own branch, and the owner reviews it before merging.
 
 | Branch        | Goes to                                            | Phone app                                                      |
 | ------------- | -------------------------------------------------- | -------------------------------------------------------------- |
 | `development` | staging.dentacarve.com, api-staging.dentacarve.com | TestFlight / Play internal testing builds, updates as a draft  |
 | `main`        | dentacarve.com, api.dentacarve.com                 | App Store / Google Play builds, updates to 20% of phones first |
 
+## Working on your own branch
+
+```bash
+git checkout development && git pull
+git checkout -b yourname/what-it-is
+# work, commit
+git push -u origin yourname/what-it-is
+```
+
+1. On GitHub, open a pull request **into `development`**. Say what changed and what you tested. The checks run by themselves.
+2. The owner reviews it. Push fixes to the same branch.
+3. When it is approved and the checks are green, the owner merges it. That deploys staging.
+4. After a look at staging, the owner runs `pnpm promote`, which puts it live.
+
+While your branch is open, take in new work with `git fetch && git merge origin/development`. Start the next task on
+a new branch.
+
 ## Everyday use
+
+"Push to `development`" below means: merge a reviewed pull request, or, for the owner, push.
 
 | You changed                                    | Do this                                                                                                            |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -37,8 +59,9 @@ Actions → _iOS native build_ / _Android native build_ → Run workflow.
 
 - **Version number:** set it once, then build both platforms with bump = `none`. Bumping in both gives the
   two apps different versions. `node apps/mobile/scripts/version.js 1.0.1`, commit, push, promote.
-- After a build, a robot commits the new _fingerprint_ to the branch. App updates only go to phones whose
-  native code matches it.
+- After a build, a robot saves the new _fingerprint_ on a branch named `release-record/…` and shows a link in the run.
+  The owner merges it into the branch the build came from. App updates only go to phones whose native code matches it,
+  so **until it is merged, that build gets no app updates**.
 - When the store approves the build, tick **Latest build is live** in Admin → App releases.
 - Google accepts automatic uploads only after the first build was uploaded by hand in Play Console. Until the
   app has been approved once, set the repository variable `PLAY_INTERNAL_STATUS` to `draft`.
@@ -70,7 +93,7 @@ from this computer's: when a store build is made here, copy the `current=` value
 
 ## Rules
 
-- Only `main` and `development` are pushed (a push guard checks this).
+- Only the owner pushes to `main` and `development`. Everyone else: own branch, pull request, review.
 - Never write a skip-ci token in a commit message, not even in a sentence about it: GitHub then skips every
   check and deploy.
 - Migrations add first and remove in a later release, because the old code runs until the new one is live. One

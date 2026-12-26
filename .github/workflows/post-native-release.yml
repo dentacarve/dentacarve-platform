@@ -6,8 +6,9 @@ name: Post native release
 # compute fingerprints in, so hashes match:
 #   1. Persist the shipped marketing version (apps/mobile/version.json) and
 #      commit the platform's fingerprint baseline
-#      (apps/mobile/fingerprints/<channel>.<platform>.fingerprint) with
-#      [skip ci], so OTA resumes for the shipped runtime.
+#      (apps/mobile/fingerprints/<channel>.<platform>.fingerprint) to the
+#      branch release-record/<channel>-<platform>. The owner merges it, and OTA
+#      resumes for the shipped runtime.
 #   2. Update the API's version gate (PUT /v1/admin/app-versions/:platform) so
 #      the version check reports the new build as latest. It keeps the
 #      existing minSupportedBuild: forcing an update stays a deliberate admin
@@ -20,9 +21,8 @@ name: Post native release
 # Variables (optional, repo or environment):
 #   IOS_STORE_URL, ANDROID_STORE_URL — store links shown by the force-update screen
 #
-# Note: pushes the baseline commit to the branch the build ran on with
-# GITHUB_TOKEN; branch protection on main must allow github-actions[bot]
-# (or commit the baseline by hand from the job summary).
+# Note: only the owner can push to main and development, so this job never does.
+# GITHUB_TOKEN must not be exempt from that rule: any branch's workflow can use it.
 
 on:
   workflow_call:
@@ -94,18 +94,12 @@ jobs:
             echo "Baseline + app version already current for $CHANNEL/$PLATFORM."
             exit 0
           fi
-          git commit -m "chore(release): $CHANNEL/$PLATFORM baseline + app version $VERSION_NAME [skip ci]"
-          # The branch moves while a native build runs; rebase and retry
-          # (the commit only touches these two files, so the rebase is clean).
-          for i in 1 2 3; do
-            if git push origin "HEAD:$BRANCH"; then exit 0; fi
-            echo "push rejected (branch moved) — rebase and retry $i/3"
-            git fetch origin "$BRANCH"
-            git rebase "origin/$BRANCH" || { git rebase --abort; exit 1; }
-            sleep $((i * 5))
-          done
-          echo "::error::Could not push the baseline to $BRANCH. Commit $FILE = $CUR by hand."
-          exit 1
+          git commit -m "chore(release): $CHANNEL/$PLATFORM baseline + app version $VERSION_NAME"
+          RECORD="release-record/$CHANNEL-$PLATFORM"
+          git push --force origin "HEAD:refs/heads/$RECORD"
+          URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BRANCH...$RECORD?expand=1"
+          echo "**Merge this record into \`$BRANCH\`** so app updates reach this build: $URL" >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning::App updates skip this build until its record is merged into $BRANCH: $URL"
 
       - name: Update version gate
         env:
