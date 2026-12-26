@@ -1,14 +1,14 @@
 # DentaCarve — monorepo
 
-Remote dental CAD design platform: iOS + Android app first, NestJS API alongside, web portal after.
-Product docs live in `docs/` (BRD, phases, tech stack); design boards in `design/`; research in
-`reports/` and `research_notes/`. Code lives alongside them in this repo.
+Remote dental CAD design platform: iOS + Android app, NestJS API and website.
+New here? Read `CLAUDE.md` for the product, the rules and how we work, and `RELEASING.md` for branches and
+deploys. Internal papers (`docs/`, `design/`, `reports/`, `research_notes/`) are private and not in git.
 
 ```
 apps/
   api/                 NestJS 10 API (/v1), Prisma + Postgres, job queue, storage/OTP/payment seams
-  mobile/              (Phase 1 — bare React Native, added next)
-  web/                 (Phase 1/3 — Next.js, added next)
+  mobile/              Bare React Native 0.85 + Expo modules: customer app + admin area (iOS, Android)
+  web/                 Next.js 16: public site, customer, designer and admin areas
 packages/
   config/              shared tsconfig bases (base, library, node, react-native, nextjs) + ESLint flat config
   design-tokens/       @dd/design-tokens — one source → TS, RN theme, CSS vars, Tailwind preset/theme, JSON
@@ -17,7 +17,7 @@ packages/
   gateway-routes/      neutral gateway routes + Cloudflare Worker (KrakenD later)
 workers/
   python/              dd_workers — preview / fitting-surface / watermark / DICOM stubs + Vercel handler
-docs/ design/ reports/ research_notes/ tools/   (product material, untouched)
+tools/                 how-to video pipeline (docs/, design/, reports/, research_notes/ are private, not in git)
 ```
 
 ## Prerequisites
@@ -147,7 +147,7 @@ Adding **apps/mobile** (bare RN + Expo modules):
 - `metro.config.js`: `watchFolders: [workspaceRoot]`, `resolver.nodeModulesPaths: [app/node_modules, root/node_modules]`,
   `resolver.unstable_enablePackageExports = true`, `resolver.unstable_conditionNames = ['react-native', 'require', 'default']`.
   RN usually needs hoisting: add `node-linker=hoisted` (or targeted `public-hoist-pattern`) to `.npmrc`.
-- Theme: `import { nativeTheme } from '@dd/design-tokens/native'` (fonts: Space Grotesk + Inter, names in `nativeTheme.font`).
+- Theme: `import { nativeTheme } from '@dd/design-tokens/native'` (fonts: Hind, Inter for Russian; names in `nativeTheme.font`).
 - API: `createApiClient({ baseUrl, getAccessToken, refresh, onUnauthorized })` from `@dd/api-client`.
 
 Adding **apps/web** (Next.js + Tailwind):
